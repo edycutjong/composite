@@ -1,0 +1,807 @@
+{
+ "alphabet-class-a": {
+  "buys_usdc_sampled": 24880,
+  "dislocation_hours_baseline_level": 10,
+  "other_pair_buy_share": 0.4772408823411666,
+  "distinct_buyers_sampled": 3228,
+  "sells_sampled": 49186,
+  "other_pair_buys": 23842,
+  "hours_with_5plus_buys": 222,
+  "level_bps": 3.541415995726993,
+  "level_usd_on_5k": 1.7707079978634965,
+  "prem_p10": -16.73190378110978,
+  "prem_p90": 28.119470161231952,
+  "weekend_median_of_hourly_bps": 1.3580497590393037,
+  "dislocation_hours": 11,
+  "worst_hours": [
+   {
+    "h": "2026-11-14T22:00:00.000Z",
+    "med": 102.41228396415059,
+    "n": 219
+   },
+   {
+    "h": "2026-11-28T11:00:00.000Z",
+    "med": 43.09880154192092,
+    "n": 71
+   },
+   {
+    "h": "2026-11-23T03:00:00.000Z",
+    "med": 34.62641422896206,
+    "n": 420
+   },
+   {
+    "h": "2026-11-16T02:00:00.000Z",
+    "med": 34.62162560573745,
+    "n": 298
+   },
+   {
+    "h": "2026-11-14T07:00:00.000Z",
+    "med": 32.29268780893246,
+    "n": 37
+   }
+  ],
+  "size_usd_p50": 22.275715209723568,
+  "size_usd_p90": 175.51659357015566,
+  "size_usd_max": 23086.040675213557,
+  "per_weekend_level": {
+   "2026-11-14": 3.4743566275996507,
+   "2026-11-21": 7.11289964023587,
+   "2026-11-28": 6.15513606470941,
+   "2026-12-05": -1.8875730384004807
+  },
+  "jobs": [
+   {
+    "coin_id": "alphabet-xstock",
+    "w": "2026-11-14",
+    "rows": 21247,
+    "calls": 175,
+    "full_hours": 9
+   },
+   {
+    "coin_id": "alphabet-xstock",
+    "w": "2026-11-21",
+    "rows": 20794,
+    "calls": 169,
+    "full_hours": 3
+   },
+   {
+    "coin_id": "alphabet-xstock",
+    "w": "2026-11-28",
+    "rows": 23496,
+    "calls": 200,
+    "full_hours": 11
+   },
+   {
+    "coin_id": "alphabet-xstock",
+    "w": "2026-12-05",
+    "rows": 33607,
+    "calls": 264,
+    "full_hours": 16
+   }
+  ],
+  "verdict": "GO"
+ },
+ "amazon": {
+  "buys_usdc_sampled": 5363,
+  "dislocation_hours_baseline_level": 16,
+  "other_pair_buy_share": 0.6279997506700742,
+  "distinct_buyers_sampled": 1635,
+  "sells_sampled": 16752,
+  "other_pair_buys": 10075,
+  "hours_with_5plus_buys": 197,
+  "level_bps": 8.372933828555418,
+  "level_usd_on_5k": 4.186466914277709,
+  "prem_p10": -9.766865840619143,
+  "prem_p90": 37.79026789623386,
+  "weekend_median_of_hourly_bps": 6.290392359580288,
+  "dislocation_hours": 16,
+  "worst_hours": [
+   {
+    "h": "2026-11-21T13:00:00.000Z",
+    "med": 82.26644780432667,
+    "n": 83
+   },
+   {
+    "h": "2026-11-15T23:00:00.000Z",
+    "med": 53.583992250754164,
+    "n": 136
+   },
+   {
+    "h": "2026-11-22T06:00:00.000Z",
+    "med": 50.183097934577425,
+    "n": 60
+   },
+   {
+    "h": "2026-11-14T07:00:00.000Z",
+    "med": 48.98427127832284,
+    "n": 55
+   },
+   {
+    "h": "2026-11-22T17:00:00.000Z",
+    "med": 45.8234375845401,
+    "n": 73
+   }
+  ],
+  "size_usd_p50": 10.036590264939203,
+  "size_usd_p90": 149.44262344150326,
+  "size_usd_max": 4013.401398591471,
+  "per_weekend_level": {
+   "2026-11-14": 17.722643715645248,
+   "2026-11-21": 20.909078142890003,
+   "2026-11-28": -1.5298999573809535,
+   "2026-12-05": 4.671356657965919
+  },
+  "jobs": [
+   {
+    "coin_id": "amazon-xstock",
+    "w": "2026-11-14",
+    "rows": 4460,
+    "calls": 99,
+    "full_hours": 1
+   },
+   {
+    "coin_id": "amazon-xstock",
+    "w": "2026-11-21",
+    "rows": 7455,
+    "calls": 116,
+    "full_hours": 11
+   },
+   {
+    "coin_id": "amazon-xstock",
+    "w": "2026-11-28",
+    "rows": 4164,
+    "calls": 101,
+    "full_hours": 1
+   },
+   {
+    "coin_id": "amazon-xstock",
+    "w": "2026-12-05",
+    "rows": 16716,
+    "calls": 119,
+    "full_hours": 53
+   }
+  ],
+  "verdict": "GO"
+ },
+ "apple": {
+  "buys_usdc_sampled": 12728,
+  "dislocation_hours_baseline_level": 3,
+  "other_pair_buy_share": 0.5282738095238095,
+  "distinct_buyers_sampled": 2489,
+  "sells_sampled": 31357,
+  "other_pair_buys": 14910,
+  "hours_with_5plus_buys": 224,
+  "level_bps": -9.331186904282252,
+  "level_usd_on_5k": -4.665593452141126,
+  "prem_p10": -19.769524779845725,
+  "prem_p90": 2.877308638649101,
+  "weekend_median_of_hourly_bps": -9.98948393570176,
+  "dislocation_hours": 3,
+  "worst_hours": [
+   {
+    "h": "2026-11-15T15:00:00.000Z",
+    "med": 33.15829525546654,
+    "n": 37
+   },
+   {
+    "h": "2026-11-15T23:00:00.000Z",
+    "med": 27.099416526443765,
+    "n": 39
+   },
+   {
+    "h": "2026-12-06T17:00:00.000Z",
+    "med": 26.83582760722336,
+    "n": 69
+   }
+  ],
+  "size_usd_p50": 7.277865500343439,
+  "size_usd_p90": 52.22920531633438,
+  "size_usd_max": 4624.594624245808,
+  "per_weekend_level": {
+   "2026-11-14": -9.620865222225161,
+   "2026-11-21": -11.546701485523059,
+   "2026-11-28": -4.296941405711463,
+   "2026-12-05": -11.559708800008561
+  },
+  "jobs": [
+   {
+    "coin_id": "apple-xstock",
+    "w": "2026-11-14",
+    "rows": 15429,
+    "calls": 113,
+    "full_hours": 34
+   },
+   {
+    "coin_id": "apple-xstock",
+    "w": "2026-11-21",
+    "rows": 16319,
+    "calls": 125,
+    "full_hours": 48
+   },
+   {
+    "coin_id": "apple-xstock",
+    "w": "2026-11-28",
+    "rows": 11268,
+    "calls": 99,
+    "full_hours": 17
+   },
+   {
+    "coin_id": "apple-xstock",
+    "w": "2026-12-05",
+    "rows": 16565,
+    "calls": 114,
+    "full_hours": 50
+   }
+  ],
+  "verdict": "RE-SCOPE"
+ },
+ "circle-internet-group": {
+  "buys_usdc_sampled": 17752,
+  "dislocation_hours_baseline_level": 27,
+  "other_pair_buy_share": 0.3745600110428601,
+  "distinct_buyers_sampled": 692,
+  "sells_sampled": 27591,
+  "other_pair_buys": 10854,
+  "hours_with_5plus_buys": 221,
+  "level_bps": 9.210972231545878,
+  "level_usd_on_5k": 4.605486115772939,
+  "prem_p10": -30.609093086140238,
+  "prem_p90": 46.014012555535274,
+  "weekend_median_of_hourly_bps": 9.465235326766575,
+  "dislocation_hours": 27,
+  "worst_hours": [
+   {
+    "h": "2026-12-06T03:00:00.000Z",
+    "med": 106.23679150987053,
+    "n": 29
+   },
+   {
+    "h": "2026-11-15T09:00:00.000Z",
+    "med": 86.21862019424054,
+    "n": 72
+   },
+   {
+    "h": "2026-11-23T03:00:00.000Z",
+    "med": 78.48370272697247,
+    "n": 83
+   },
+   {
+    "h": "2026-11-15T00:00:00.000Z",
+    "med": 70.37902203622659,
+    "n": 125
+   },
+   {
+    "h": "2026-12-06T12:00:00.000Z",
+    "med": 67.74030062320912,
+    "n": 30
+   }
+  ],
+  "size_usd_p50": 160.32591122050573,
+  "size_usd_p90": 439.26017548882146,
+  "size_usd_max": 19613.893112404647,
+  "per_weekend_level": {
+   "2026-11-14": 15.186974962999589,
+   "2026-11-21": 10.593756990537884,
+   "2026-11-28": 7.442111849977895,
+   "2026-12-05": 3.400191813505149
+  },
+  "jobs": [
+   {
+    "coin_id": "circle-xstock",
+    "w": "2026-11-14",
+    "rows": 15016,
+    "calls": 112,
+    "full_hours": 36
+   },
+   {
+    "coin_id": "circle-xstock",
+    "w": "2026-11-21",
+    "rows": 13547,
+    "calls": 116,
+    "full_hours": 27
+   },
+   {
+    "coin_id": "circle-xstock",
+    "w": "2026-11-28",
+    "rows": 11249,
+    "calls": 109,
+    "full_hours": 15
+   },
+   {
+    "coin_id": "circle-xstock",
+    "w": "2026-12-05",
+    "rows": 16757,
+    "calls": 133,
+    "full_hours": 55
+   }
+  ],
+  "verdict": "GO"
+ },
+ "coinbase": {
+  "buys_usdc_sampled": 7439,
+  "dislocation_hours_baseline_level": 28,
+  "other_pair_buy_share": 0.5832577979205545,
+  "distinct_buyers_sampled": 907,
+  "sells_sampled": 20101,
+  "other_pair_buys": 10939,
+  "hours_with_5plus_buys": 193,
+  "level_bps": 17.071015238254716,
+  "level_usd_on_5k": 8.535507619127358,
+  "prem_p10": -21.410291869439213,
+  "prem_p90": 74.54792003070753,
+  "weekend_median_of_hourly_bps": 13.298093620950358,
+  "dislocation_hours": 31,
+  "worst_hours": [
+   {
+    "h": "2026-12-05T14:00:00.000Z",
+    "med": 188.24398508533457,
+    "n": 36
+   },
+   {
+    "h": "2026-11-15T02:00:00.000Z",
+    "med": 149.43662063585217,
+    "n": 88
+   },
+   {
+    "h": "2026-12-06T12:00:00.000Z",
+    "med": 138.39834791521622,
+    "n": 59
+   },
+   {
+    "h": "2026-11-23T03:00:00.000Z",
+    "med": 113.26409611075894,
+    "n": 108
+   },
+   {
+    "h": "2026-11-15T09:00:00.000Z",
+    "med": 92.79086931128776,
+    "n": 93
+   }
+  ],
+  "size_usd_p50": 9.215853412340829,
+  "size_usd_p90": 78.69168252031322,
+  "size_usd_max": 8645.897504272923,
+  "per_weekend_level": {
+   "2026-11-14": 16.967894384984916,
+   "2026-11-21": 16.100062413602068,
+   "2026-11-28": 8.138349717106141,
+   "2026-12-05": 30.672963594164937
+  },
+  "jobs": [
+   {
+    "coin_id": "coinbase-xstock",
+    "w": "2026-11-14",
+    "rows": 11019,
+    "calls": 99,
+    "full_hours": 18
+   },
+   {
+    "coin_id": "coinbase-xstock",
+    "w": "2026-11-21",
+    "rows": 8427,
+    "calls": 115,
+    "full_hours": 8
+   },
+   {
+    "coin_id": "coinbase-xstock",
+    "w": "2026-11-28",
+    "rows": 6259,
+    "calls": 108,
+    "full_hours": 6
+   },
+   {
+    "coin_id": "coinbase-xstock",
+    "w": "2026-12-05",
+    "rows": 13151,
+    "calls": 132,
+    "full_hours": 24
+   }
+  ],
+  "verdict": "GO"
+ },
+ "meta-platforms": {
+  "buys_usdc_sampled": 7277,
+  "dislocation_hours_baseline_level": 8,
+  "other_pair_buy_share": 0.6354185178603163,
+  "distinct_buyers_sampled": 1230,
+  "sells_sampled": 21585,
+  "other_pair_buys": 14302,
+  "hours_with_5plus_buys": 172,
+  "level_bps": 3.2031760681650034,
+  "level_usd_on_5k": 1.6015880340825017,
+  "prem_p10": -11.708108441644827,
+  "prem_p90": 23.839262969695962,
+  "weekend_median_of_hourly_bps": 2.729555084586277,
+  "dislocation_hours": 9,
+  "worst_hours": [
+   {
+    "h": "2026-12-05T02:00:00.000Z",
+    "med": 39.40268460111973,
+    "n": 68
+   },
+   {
+    "h": "2026-11-22T21:00:00.000Z",
+    "med": 37.65136262153579,
+    "n": 8
+   },
+   {
+    "h": "2026-11-15T14:00:00.000Z",
+    "med": 37.43445062342366,
+    "n": 19
+   },
+   {
+    "h": "2026-11-15T23:00:00.000Z",
+    "med": 35.83995885158675,
+    "n": 66
+   },
+   {
+    "h": "2026-11-16T02:00:00.000Z",
+    "med": 33.076632404240854,
+    "n": 67
+   }
+  ],
+  "size_usd_p50": 9.624249066572672,
+  "size_usd_p90": 160.44945671975407,
+  "size_usd_max": 2939.7837341419718,
+  "per_weekend_level": {
+   "2026-11-14": 3.566835594110973,
+   "2026-11-21": 6.626648457241924,
+   "2026-11-28": 4.0187639564504,
+   "2026-12-05": -1.5151997584927912
+  },
+  "jobs": [
+   {
+    "coin_id": "meta-xstock",
+    "w": "2026-11-14",
+    "rows": 12776,
+    "calls": 97,
+    "full_hours": 26
+   },
+   {
+    "coin_id": "meta-xstock",
+    "w": "2026-11-21",
+    "rows": 8376,
+    "calls": 107,
+    "full_hours": 9
+   },
+   {
+    "coin_id": "meta-xstock",
+    "w": "2026-11-28",
+    "rows": 9981,
+    "calls": 111,
+    "full_hours": 18
+   },
+   {
+    "coin_id": "meta-xstock",
+    "w": "2026-12-05",
+    "rows": 12960,
+    "calls": 123,
+    "full_hours": 27
+   }
+  ],
+  "verdict": "GO"
+ },
+ "microsoft": {
+  "buys_usdc_sampled": 7676,
+  "dislocation_hours_baseline_level": 5,
+  "other_pair_buy_share": 0.6239393221142451,
+  "distinct_buyers_sampled": 2290,
+  "sells_sampled": 22228,
+  "other_pair_buys": 13162,
+  "hours_with_5plus_buys": 203,
+  "level_bps": 10.268531574628703,
+  "level_usd_on_5k": 5.134265787314352,
+  "prem_p10": -2.4950690155600697,
+  "prem_p90": 28.07920011081544,
+  "weekend_median_of_hourly_bps": 9.601143921460498,
+  "dislocation_hours": 5,
+  "worst_hours": [
+   {
+    "h": "2026-11-21T13:00:00.000Z",
+    "med": 94.73787855504456,
+    "n": 50
+   },
+   {
+    "h": "2026-12-05T02:00:00.000Z",
+    "med": 47.039945775333436,
+    "n": 93
+   },
+   {
+    "h": "2026-12-06T20:00:00.000Z",
+    "med": 46.78180788475483,
+    "n": 70
+   },
+   {
+    "h": "2026-11-28T15:00:00.000Z",
+    "med": 39.836861892943446,
+    "n": 31
+   },
+   {
+    "h": "2026-11-14T19:00:00.000Z",
+    "med": 36.03618663141628,
+    "n": 36
+   }
+  ],
+  "size_usd_p50": 17.851628457295572,
+  "size_usd_p90": 143.54863021534524,
+  "size_usd_max": 19179.763619493067,
+  "per_weekend_level": {
+   "2026-11-14": 8.327646623196294,
+   "2026-11-21": 6.755837523086949,
+   "2026-11-28": 7.231503562807884,
+   "2026-12-05": 18.31233409319566
+  },
+  "jobs": [
+   {
+    "coin_id": "microsoft-xstock",
+    "w": "2026-11-14",
+    "rows": 14626,
+    "calls": 108,
+    "full_hours": 34
+   },
+   {
+    "coin_id": "microsoft-xstock",
+    "w": "2026-11-21",
+    "rows": 9704,
+    "calls": 124,
+    "full_hours": 13
+   },
+   {
+    "coin_id": "microsoft-xstock",
+    "w": "2026-11-28",
+    "rows": 4683,
+    "calls": 98,
+    "full_hours": 1
+   },
+   {
+    "coin_id": "microsoft-xstock",
+    "w": "2026-12-05",
+    "rows": 14310,
+    "calls": 69,
+    "full_hours": 33
+   }
+  ],
+  "verdict": "GO"
+ },
+ "microstrategy": {
+  "buys_usdc_sampled": 15672,
+  "dislocation_hours_baseline_level": 34,
+  "other_pair_buy_share": 0.6503804037116848,
+  "distinct_buyers_sampled": 952,
+  "sells_sampled": 47068,
+  "other_pair_buys": 29578,
+  "hours_with_5plus_buys": 206,
+  "level_bps": 18.168436917695985,
+  "level_usd_on_5k": 9.084218458847992,
+  "prem_p10": -50.2172432802761,
+  "prem_p90": 101.45364823233916,
+  "weekend_median_of_hourly_bps": 14.977240725588814,
+  "dislocation_hours": 38,
+  "worst_hours": [
+   {
+    "h": "2026-11-15T02:00:00.000Z",
+    "med": 160.02232289801466,
+    "n": 236
+   },
+   {
+    "h": "2026-12-06T12:00:00.000Z",
+    "med": 155.27510859733695,
+    "n": 135
+   },
+   {
+    "h": "2026-12-05T03:00:00.000Z",
+    "med": 118.59153689513846,
+    "n": 147
+   },
+   {
+    "h": "2026-11-15T09:00:00.000Z",
+    "med": 101.53296453263127,
+    "n": 143
+   },
+   {
+    "h": "2026-12-05T05:00:00.000Z",
+    "med": 100.96211045876879,
+    "n": 104
+   }
+  ],
+  "size_usd_p50": 16.460401289543135,
+  "size_usd_p90": 116.83042755614979,
+  "size_usd_max": 9910.200312142933,
+  "per_weekend_level": {
+   "2026-11-14": 5.270765176059733,
+   "2026-11-21": 13.784140553985136,
+   "2026-11-28": 14.332031196677697,
+   "2026-12-05": 32.34003688911802
+  },
+  "jobs": [
+   {
+    "coin_id": "microstrategy-xstock",
+    "w": "2026-11-14",
+    "rows": 22207,
+    "calls": 186,
+    "full_hours": 8
+   },
+   {
+    "coin_id": "microstrategy-xstock",
+    "w": "2026-11-21",
+    "rows": 17213,
+    "calls": 160,
+    "full_hours": 5
+   },
+   {
+    "coin_id": "microstrategy-xstock",
+    "w": "2026-11-28",
+    "rows": 12677,
+    "calls": 138,
+    "full_hours": 0
+   },
+   {
+    "coin_id": "microstrategy-xstock",
+    "w": "2026-12-05",
+    "rows": 40449,
+    "calls": 328,
+    "full_hours": 23
+   }
+  ],
+  "verdict": "GO"
+ },
+ "nvidia": {
+  "buys_usdc_sampled": 44524,
+  "dislocation_hours_baseline_level": 10,
+  "other_pair_buy_share": 0.5398661710037175,
+  "distinct_buyers_sampled": 8299,
+  "sells_sampled": 99602,
+  "other_pair_buys": 54459,
+  "hours_with_5plus_buys": 224,
+  "level_bps": 0.8680178549447248,
+  "level_usd_on_5k": 0.4340089274723624,
+  "prem_p10": -21.529889057662068,
+  "prem_p90": 21.2727894026421,
+  "weekend_median_of_hourly_bps": 1.2127721418675463,
+  "dislocation_hours": 10,
+  "worst_hours": [
+   {
+    "h": "2026-11-21T11:00:00.000Z",
+    "med": 67.60396506492184,
+    "n": 175
+   },
+   {
+    "h": "2026-11-14T20:00:00.000Z",
+    "med": 53.85584056762038,
+    "n": 238
+   },
+   {
+    "h": "2026-12-06T14:00:00.000Z",
+    "med": 45.53998250234503,
+    "n": 227
+   },
+   {
+    "h": "2026-11-22T21:00:00.000Z",
+    "med": 44.878911835970484,
+    "n": 140
+   },
+   {
+    "h": "2026-11-22T22:00:00.000Z",
+    "med": 39.85795743721043,
+    "n": 175
+   }
+  ],
+  "size_usd_p50": 21.060118355726217,
+  "size_usd_p90": 218.0582995455657,
+  "size_usd_max": 12901.768596881135,
+  "per_weekend_level": {
+   "2026-11-14": 3.296269464270196,
+   "2026-11-21": 6.388113587472155,
+   "2026-11-28": -1.2789532987844687,
+   "2026-12-05": -4.404881706837616
+  },
+  "jobs": [
+   {
+    "coin_id": "nvidia-xstock",
+    "w": "2026-11-14",
+    "rows": 50400,
+    "calls": 168,
+    "full_hours": 56
+   },
+   {
+    "coin_id": "nvidia-xstock",
+    "w": "2026-11-21",
+    "rows": 49777,
+    "calls": 168,
+    "full_hours": 51
+   },
+   {
+    "coin_id": "nvidia-xstock",
+    "w": "2026-11-28",
+    "rows": 49900,
+    "calls": 323,
+    "full_hours": 53
+   },
+   {
+    "coin_id": "nvidia-xstock",
+    "w": "2026-12-05",
+    "rows": 50400,
+    "calls": 354,
+    "full_hours": 56
+   }
+  ],
+  "verdict": "GO"
+ },
+ "tesla": {
+  "buys_usdc_sampled": 36797,
+  "dislocation_hours_baseline_level": 4,
+  "other_pair_buy_share": 0.48404327615733816,
+  "distinct_buyers_sampled": 7509,
+  "sells_sampled": 75228,
+  "other_pair_buys": 35613,
+  "hours_with_5plus_buys": 224,
+  "level_bps": 0.5839136871466089,
+  "level_usd_on_5k": 0.2919568435733044,
+  "prem_p10": -12.985945234362806,
+  "prem_p90": 15.277603192580536,
+  "weekend_median_of_hourly_bps": 0.06129018909728501,
+  "dislocation_hours": 4,
+  "worst_hours": [
+   {
+    "h": "2026-11-23T03:00:00.000Z",
+    "med": 48.54232789306412,
+    "n": 338
+   },
+   {
+    "h": "2026-11-15T09:00:00.000Z",
+    "med": 29.38887135002677,
+    "n": 268
+   },
+   {
+    "h": "2026-11-16T02:00:00.000Z",
+    "med": 29.35715972102182,
+    "n": 213
+   },
+   {
+    "h": "2026-11-15T23:00:00.000Z",
+    "med": 28.5455305925586,
+    "n": 144
+   }
+  ],
+  "size_usd_p50": 14.676818045169249,
+  "size_usd_p90": 218.23728982008228,
+  "size_usd_max": 57042.558335587455,
+  "per_weekend_level": {
+   "2026-11-14": 4.17403184234999,
+   "2026-11-21": 1.9076841523490984,
+   "2026-11-28": -2.6885282878819083,
+   "2026-12-05": -1.3070524008140794
+  },
+  "jobs": [
+   {
+    "coin_id": "tesla-xstock",
+    "w": "2026-11-14",
+    "rows": 30725,
+    "calls": 209,
+    "full_hours": 14
+   },
+   {
+    "coin_id": "tesla-xstock",
+    "w": "2026-11-21",
+    "rows": 47427,
+    "calls": 363,
+    "full_hours": 46
+   },
+   {
+    "coin_id": "tesla-xstock",
+    "w": "2026-11-28",
+    "rows": 30513,
+    "calls": 218,
+    "full_hours": 23
+   },
+   {
+    "coin_id": "tesla-xstock",
+    "w": "2026-12-05",
+    "rows": 40137,
+    "calls": 309,
+    "full_hours": 23
+   }
+  ],
+  "verdict": "RE-SCOPE"
+ }
+}

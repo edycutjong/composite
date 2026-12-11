@@ -21,12 +21,13 @@ for (const f of files) {
   const { job, rows } = rd(f);
   const chart = rd(`chart-${job.id}.json.gz`).tokenized_prices;
   const m = meta[job.mint]; if (!m) continue;
-  const s = (byStock[job.id] ??= { buys: [], hours: {}, jobs: [], sellsN: 0, otherPairBuys: 0, buyers: new Set(), txs: new Set() });
+  const s = (byStock[job.id] ??= { buys: [], hours: {}, jobs: [], sellsN: 0, otherPairBuys: 0, usdcBuyPrints: 0, buyers: new Set(), txs: new Set() });
   s.jobs.push({ coin_id: job.coin_id, w: job.w, rows: job.rows, calls: job.calls, full_hours: job.full_hours });
   for (const d of rows) {
     const a = d.attributes; const t = Date.parse(a.block_timestamp);
     if (a.to_token_address !== job.mint) { if (a.from_token_address === job.mint) s.sellsN++; continue; }
     if (a.from_token_address !== USDC) { s.otherPairBuys++; continue; }
+    s.usdcBuyPrints++;
     if (s.txs.has(a.tx_hash)) continue; s.txs.add(a.tx_hash); // one trade per tx_hash (first print)
     const usdc = interp(usdcChart, t) ?? 1; const ref = interp(chart, t);
     const shares = Number(a.to_token_amount) * multAt(m, t / 1000);
@@ -46,9 +47,11 @@ for (const [id, s] of Object.entries(byStock)) {
   const hourMeds = Object.entries(s.hours).filter(([, v]) => v.length >= 5).map(([h, v]) => ({ h, med: med(v), n: v.length }));
   const wkMed = med(hourMeds.map((x) => x.med));
   const disloc = hourMeds.filter((x) => x.med >= wkMed + 25);
+  const levelAll = med(s.buys.map((b) => b.prem));
+  const dislocAltBaseline = hourMeds.filter((x) => x.med >= levelAll + 25).length; // sensitivity: baseline = level
   const level = med(s.buys.map((b) => b.prem));
   const verdict = disloc.length >= 5 ? 'GO' : (disloc.length >= 1 || level >= 20) ? 'RE-SCOPE' : 'DROP-CANDIDATE';
-  out[id] = { buys_usdc_sampled: s.buys.length, distinct_buyers_sampled: s.buyers.size, sells_sampled: s.sellsN, other_pair_buys: s.otherPairBuys,
+  out[id] = { buys_usdc_sampled: s.buys.length, dislocation_hours_baseline_level: dislocAltBaseline, other_pair_buy_share: s.otherPairBuys / (s.otherPairBuys + s.usdcBuyPrints), distinct_buyers_sampled: s.buyers.size, sells_sampled: s.sellsN, other_pair_buys: s.otherPairBuys,
     hours_with_5plus_buys: hourMeds.length, level_bps: level, level_usd_on_5k: level == null ? null : level / 1e4 * 5000,
     prem_p10: q(s.buys.map((b) => b.prem), 0.1), prem_p90: q(s.buys.map((b) => b.prem), 0.9), weekend_median_of_hourly_bps: wkMed,
     dislocation_hours: disloc.length, worst_hours: disloc.sort((a, b) => b.med - a.med).slice(0, 5),
@@ -57,4 +60,4 @@ for (const [id, s] of Object.entries(byStock)) {
     jobs: s.jobs, verdict };
 }
 fs.writeFileSync(path.join(DIR, 'analysis.json'), JSON.stringify(out, null, 1));
-for (const [id, r] of Object.entries(out)) console.log(id.padEnd(22), 'buys', r.buys_usdc_sampled, 'buyers', r.distinct_buyers_sampled, 'level', r.level_bps?.toFixed(1), 'p10/p90', r.prem_p10?.toFixed(1), r.prem_p90?.toFixed(1), 'wkMed', r.weekend_median_of_hourly_bps?.toFixed(1), 'disloc', r.dislocation_hours, 'size p50/p90', r.size_usd_p50?.toFixed(0), r.size_usd_p90?.toFixed(0), r.verdict, JSON.stringify(r.per_weekend_level));
+for (const [id, r] of Object.entries(out)) console.log(id.padEnd(22), 'altDisloc', r.dislocation_hours_baseline_level, 'otherPairShare', r.other_pair_buy_share.toFixed(3), 'buys', r.buys_usdc_sampled, 'buyers', r.distinct_buyers_sampled, 'level', r.level_bps?.toFixed(1), 'p10/p90', r.prem_p10?.toFixed(1), r.prem_p90?.toFixed(1), 'wkMed', r.weekend_median_of_hourly_bps?.toFixed(1), 'disloc', r.dislocation_hours, 'size p50/p90', r.size_usd_p50?.toFixed(0), r.size_usd_p90?.toFixed(0), r.verdict, JSON.stringify(r.per_weekend_level));
