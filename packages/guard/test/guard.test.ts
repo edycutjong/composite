@@ -2,7 +2,7 @@
 // architecture step 5 (USUAL vs POLICY), units from the mint account, the memo/decision16 format, and the on-chain
 // min-out arithmetic.
 import { describe, expect, it } from 'vitest';
-import { decodeRouteArgs, evaluate, lockLine, memoText, parseMemo, type GuardInput, type JupQuote } from '../src/index.js';
+import { decodeRouteArgs, evaluate, lockLine, memoText, parseMemo, verifyReceipt, type GuardInput, type JupQuote } from '../src/index.js';
 
 const NOW = new Date('2026-12-12T03:00:40Z');
 const SHA = 'a'.repeat(64);
@@ -167,4 +167,26 @@ describe('memo, decision16, on-chain min-out', () => {
     expect(r?.slippage_bps).toBe(4);
     expect(decodeRouteArgs({ programId: 'x', accounts: [], data: b.toString('base64') }, '1', '2')).toBeNull();
   });
+});
+
+describe('I4 — receipt verification', () => {
+  const ok = evaluate(input(12));
+  const base = {
+    kind: 'T1' as const, memo_onchain: ok.memo, tx_err: null,
+    receipt: { memo: ok.memo, snapshot_sha256: SHA, decision16: ok.decision16, decision_canon: ok.decision_canon, verdict: ok.verdict },
+    stored_snapshot_sha256: SHA, rederived_snapshot_sha256: SHA,
+  };
+  it('a consistent receipt passes every check', () => {
+    const v = verifyReceipt(base);
+    expect(v.pass).toBe(true);
+    expect(v.checks).toHaveLength(7);
+  });
+  it.each([
+    ['a different on-chain memo', { memo_onchain: ok.memo!.replace('|FILL|', '|REFUSE:USUAL|') }],
+    ['a failed transaction', { tx_err: { InstructionError: [2, 'Custom(6001)'] } }],
+    ['a snapshot that is not stored', { stored_snapshot_sha256: null }],
+    ['raw pages that re-derive a different hash', { rederived_snapshot_sha256: 'b'.repeat(64) }],
+    ['tampered decision inputs', { receipt: { ...base.receipt, decision_canon: { ...ok.decision_canon!, tau: '5.00' } } }],
+    ['a FILL memo filed as a refusal receipt', { kind: 'T2' as const }],
+  ])('fails on %s', (_n, over) => expect(verifyReceipt({ ...base, ...over } as typeof base).pass).toBe(false));
 });

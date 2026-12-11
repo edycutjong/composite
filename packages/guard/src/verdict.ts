@@ -95,6 +95,8 @@ export interface GuardResult {
   snapshot_sha256: string;
   snapshot_age_s: number;
   decision16: string | null;
+  /** The exact strings decision16 hashes — stored with a receipt so /verify recomputes it bit-for-bit. */
+  decision_canon: DecisionCanon | null;
   memo: string | null;
 }
 
@@ -104,18 +106,23 @@ export function tauRange(structural_bps: number | null): [number, number] {
   return [-Math.max(structural_bps ?? 0, 0), 100];
 }
 
-/** decision16 (step 6): first 16 hex of sha256 over the canonical decision inputs, fixed-decimal strings. */
-export function decision16(d: {
+export type DecisionCanon = Record<'params_version' | 'side' | 'size_usd' | 'u' | 'move_bps' | 'structural_bps' | 'tau' | 'cap' | 'L' | 'eff' | 'premium_bps' | 'min_out', string | null>;
+
+/** The canonical decision inputs (step 6): fixed-decimal strings, in this key order. Stored with every receipt. */
+export function decisionCanon(d: {
   params_version: string; side: string; size_usd: number; u: number; move_bps: number; structural_bps: number; tau: number;
   cap: number | null; L: number; eff: number; premium_bps: number; min_out: string | null;
-}): string {
-  const canon = JSON.stringify({
+}): DecisionCanon {
+  return {
     params_version: d.params_version, side: d.side, size_usd: fx(d.size_usd, 2), u: fx(d.u, 2), move_bps: fx(d.move_bps, 2),
     structural_bps: fx(d.structural_bps, 2), tau: fx(d.tau, 2), cap: fx(d.cap, 2), L: fx(d.L, 2), eff: fx(d.eff, 6),
     premium_bps: fx(d.premium_bps, 2), min_out: d.min_out,
-  });
-  return sha256Hex(canon).slice(0, 16);
+  };
 }
+
+/** decision16 = first 16 hex of sha256 over the canonical JSON of the decision inputs. */
+export const decision16FromCanon = (c: DecisionCanon): string => sha256Hex(JSON.stringify(c)).slice(0, 16);
+export const decision16 = (d: Parameters<typeof decisionCanon>[0]): string => decision16FromCanon(decisionCanon(d));
 
 /** Memo text: composite:v1|<side>|<mint>|<snapshot_sha256>|<verdict>|<decision16> (≈ 150 B). */
 export function memoText(side: string, mint: string, snapshotSha: string, verdict: GuardVerdict, d16: string): string {
@@ -195,9 +202,10 @@ export function evaluate(inp: GuardInput): GuardResult {
     min_out = ((BigInt(inp.quote.outAmount) * BigInt(10_000 - slippage_bps)) / 10_000n).toString();
   }
   const pv = inp.calib.params_version;
-  const d16 = verdict === 'FILL' || verdict.startsWith('REFUSE')
-    ? decision16({ params_version: pv, side: 'buy', size_usd: inp.size_usd, u: u!, move_bps: move!, structural_bps: structural!, tau, cap, L: L!, eff: eff!, premium_bps: premium!, min_out })
+  const canon = verdict === 'FILL' || verdict.startsWith('REFUSE')
+    ? decisionCanon({ params_version: pv, side: 'buy', size_usd: inp.size_usd, u: u!, move_bps: move!, structural_bps: structural!, tau, cap, L: L!, eff: eff!, premium_bps: premium!, min_out })
     : null;
+  const d16 = canon ? decision16FromCanon(canon) : null;
   return {
     verdict, reasons, stock_id: s.stock_id, size_usd: inp.size_usd, usd_in, ui_out, eff, P,
     premium_bps: r2(premium), u_bps: r2(u), move_bps: r2(move), structural_bps: structural, structural_src: inp.calib.structural_src,
@@ -207,7 +215,7 @@ export function evaluate(inp: GuardInput): GuardResult {
     tau_to_pass: premium != null && L0 != null && premium - L0 <= 100 ? r2(Math.max(tmin, premium - L0)) : null,
     better_than_usual: premium != null && structural != null && u != null && premium < structural - u,
     slippage_bps, min_out, snapshot_sha256: s.sha256, snapshot_age_s: Math.round(age_s),
-    decision16: d16, memo: d16 ? memoText('buy', inp.mint.mint, s.sha256, verdict, d16) : null,
+    decision16: d16, decision_canon: canon, memo: d16 ? memoText('buy', inp.mint.mint, s.sha256, verdict, d16) : null,
   };
 }
 

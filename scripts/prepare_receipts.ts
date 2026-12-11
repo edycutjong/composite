@@ -95,7 +95,7 @@ async function pickRefusal(): Promise<Judged | null> {
 
 const receiptJson = (kind: 'T1' | 'T2', j: Judged) => ({
   kind, stock: j.stock, size_usd: j.usd, verdict: j.res.verdict, memo: j.res.memo, snapshot_sha256: j.res.snapshot_sha256, snapshot_minute: j.snapshot_minute,
-  decision16: j.res.decision16, params_version: DRY != null && !frozen ? 'DRY-RUN-not-frozen' : frozen?.params_version ?? 'uncalibrated', decision_inputs: {
+  decision16: j.res.decision16, decision_canon: j.res.decision_canon, params_version: DRY != null && !frozen ? 'DRY-RUN-not-frozen' : frozen?.params_version ?? 'uncalibrated', decision_inputs: {
     side: 'buy', size_usd: j.usd, u: j.res.u_bps, move_bps: j.res.move_bps, structural_bps: j.res.structural_bps, tau: j.tau, cap: j.cap, L: j.res.L_bps,
     eff: j.res.eff, premium_bps: j.res.premium_bps, min_out: j.res.min_out,
   }, quote: { inAmount: j.quote.inAmount, outAmount: j.quote.outAmount, fetched_at: j.fetched_at, route: routeLabels(j.quote) }, slippage_bps: j.res.slippage_bps,
