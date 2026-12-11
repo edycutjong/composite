@@ -1,0 +1,23 @@
+{
+  "name": "composite",
+  "private": true,
+  "version": "0.1.0",
+  "description": "One fair price per tokenized stock while NYSE sleeps, and a Solana swap that refuses to trade through it.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.12.1",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "capture": "node apps/collector/raw-capture.mjs --out ./collector-out",
+    "collector": "tsx apps/collector/src/main.ts",
+    "kill-test": "tsx scripts/kill_test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

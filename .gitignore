@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+.next/
+dist/
+coverage/
+.DS_Store
+*.tsbuildinfo
+.vercel/
+collector-out/
+/data/
+*.sqlite
