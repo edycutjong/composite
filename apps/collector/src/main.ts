@@ -7,8 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
-import { PARAMS, type Reference, type VenueTable } from '@composite/engine';
-import { computeReference } from '@composite/engine';
+import { computeReference, ENGINE_VERSION, finalizeSnapshot, loadFrozen, PARAMS_VERSION, regimeOf, type Reference, type VenueTable } from '@composite/engine';
 import { readTick, type RawRecord, type RawTick, type MintInfo } from './derive.js';
 import { multAt, readMintMeta, type MintMeta } from './mint.js';
 import { normaliseTrade } from './trades.js';
@@ -18,6 +17,12 @@ const arg = (n: string, d?: string) => { const i = args.indexOf(n); return i >= 
 const RAW = path.resolve(arg('--raw', './collector-out')!);
 const ONCE = args.includes('--once');
 const SINCE = arg('--since');
+// I8: --rederive re-derives every stored tick in [--from, --to) with the current (frozen) engine + params and UPDATES
+// snapshots and quote premiums in place; trades, call logs and key reads are untouched.
+const REDERIVE = args.includes('--rederive');
+const RFROM = arg('--from'), RTO = arg('--to');
+const frozen = loadFrozen();
+const PV = frozen?.params_version ?? PARAMS_VERSION;
 const venues: VenueTable = JSON.parse(fs.readFileSync(new URL('../../../config/venues.json', import.meta.url), 'utf8'));
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 3 });
@@ -61,23 +66,29 @@ async function processTick(client: pg.PoolClient, rel: string, tick: RawTick, mi
       stock_id: id, now, tickers: pages.flatMap((r) => r.body?.tickers ?? []), derivatives: derivs,
       solanaMints: (mints[id]?.solana ?? []).map((m) => m.mint), venues,
       mintMeta: mm ? { mint: mm.mint, dec: mm.decimals, mult: String(multAt(mm, now.getTime() / 1000)) } : null,
+      ...(frozen?.stocks[id] ? { floorBps: frozen.stocks[id]!.floor_bps } : {}),
     });
     refs.set(id, ref);
-    const prev = await client.query('select ref_price from snapshots where stock_id=$1 and ts_minute < $2 order by ts_minute desc limit 1', [id, ref.ts_minute]);
-    const prevP = prev.rows[0]?.ref_price != null ? Number(prev.rows[0].ref_price) : null;
-    const move = ref.P != null && prevP != null ? Math.abs(ref.P - prevP) / ref.P * 1e4 : null;
-    let verdict = ref.verdict; const reasons = [...ref.reasons];
-    if (verdict === 'OK' && move != null && move > PARAMS.cap_bps) { verdict = 'STALE'; reasons.push('reference-moving'); }
+    const prevRow = await client.query('select ref_price, ts from snapshots where stock_id=$1 and ts_minute < $2 order by ts_minute desc limit 1', [id, ref.ts_minute]);
+    const pr = prevRow.rows[0];
+    const fin = finalizeSnapshot(ref, pr ? { P: pr.ref_price == null ? null : Number(pr.ref_price), ts: new Date(pr.ts).toISOString() } : null);
+    const move = fin.move_bps, verdict = fin.verdict, reasons = fin.reasons;
     await client.query(
       `insert into snapshots (stock_id, ts, ts_minute, engine_version, params_version, ref_price, ref_price_spot, u_raw_bps, u_bps, mad_w,
          n_venues, n_classes, n_eff, top_issuer_share, ref_age_s, move_bps, verdict_ref, reasons, fill_armed, cg_aggregate, usdc_usd, sha256,
-         counts, venues, constituents, raw_file)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26)
-       on conflict (stock_id, ts_minute) do nothing`,
-      [id, ref.ts, ref.ts_minute, ref.engine_version, ref.params_version, ref.P, ref.P_spot, ref.u_raw_bps, ref.u_bps, ref.mad_w,
-        ref.n_venues, ref.n_classes, ref.n_eff, ref.top_issuer_share, ref.ref_age_s, move, verdict, reasons, ref.fill_armed && verdict === 'OK',
+         counts, venues, constituents, raw_file, identity_only_excluded, regime)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28)
+       on conflict (stock_id, ts_minute) do ${REDERIVE ? `update set ts=excluded.ts, engine_version=excluded.engine_version, params_version=excluded.params_version,
+         ref_price=excluded.ref_price, ref_price_spot=excluded.ref_price_spot, u_raw_bps=excluded.u_raw_bps, u_bps=excluded.u_bps, mad_w=excluded.mad_w,
+         n_venues=excluded.n_venues, n_classes=excluded.n_classes, n_eff=excluded.n_eff, top_issuer_share=excluded.top_issuer_share, ref_age_s=excluded.ref_age_s,
+         move_bps=excluded.move_bps, verdict_ref=excluded.verdict_ref, reasons=excluded.reasons, fill_armed=excluded.fill_armed, cg_aggregate=excluded.cg_aggregate,
+         usdc_usd=excluded.usdc_usd, sha256=excluded.sha256, counts=excluded.counts, venues=excluded.venues, constituents=excluded.constituents,
+         raw_file=excluded.raw_file, identity_only_excluded=excluded.identity_only_excluded, regime=excluded.regime
+       where snapshots.raw_file = excluded.raw_file` : 'nothing'}`,
+      [id, ref.ts, ref.ts_minute, ref.engine_version, PV, ref.P, ref.P_spot, ref.u_raw_bps, ref.u_bps, ref.mad_w,
+        ref.n_venues, ref.n_classes, ref.n_eff, ref.top_issuer_share, ref.ref_age_s, move, verdict, reasons, fin.fill_armed,
         agg[id] ?? null, usdc, ref.sha256, JSON.stringify(ref.counts), JSON.stringify(ref.venues.map((v) => [v.venue_id, v.venue_class, v.price, v.vol_usd, v.age_s, v.n_rows, Number(v.weight.toFixed(6))])),
-        JSON.stringify(compact(ref)), rel],
+        JSON.stringify(compact(ref)), rel, ref.identity_only_excluded, regimeOf(ref.ts_minute)],
     );
   }
   // Jupiter quotes: eff = usd_in·usdc / ui_out, ui_out = raw·mult/10^dec from the mint account (never assumed).
@@ -92,12 +103,15 @@ async function processTick(client: pg.PoolClient, rel: string, tick: RawTick, mi
     await client.query(
       `insert into jup_quotes (stock_id, ts, ts_minute, mint, size_usd, in_amount, out_amount, other_amount_threshold, slippage_bps, price_impact_pct,
          route, eff_usd, premium_bps, premium_spot_bps, premium_agg_bps, status, raw_file)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) on conflict do nothing`,
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) on conflict (stock_id, ts_minute, size_usd, mint) do ${REDERIVE
+         ? 'update set eff_usd=excluded.eff_usd, premium_bps=excluded.premium_bps, premium_spot_bps=excluded.premium_spot_bps, premium_agg_bps=excluded.premium_agg_bps where jup_quotes.raw_file = excluded.raw_file'
+         : 'nothing'}`,
       [q.stock, q.fetched_at, tick.tick_start, q.mint, q.size_usd, b.inAmount ?? null, b.outAmount ?? null, b.otherAmountThreshold ?? null,
         b.slippageBps ?? null, b.priceImpactPct ?? null, route ? JSON.stringify(route) : null, eff,
         bps(eff, ref?.P), bps(eff, ref?.P_spot), bps(eff, agg[q.stock!]), q.status ?? 0, rel],
     );
   }
+  if (REDERIVE) return refs;
   // Solana trades: direction from addresses (buy ⇔ to_token = the stock mint), price of the stock leg, per share via mult.
   const trades: Record<string, unknown>[] = [];
   for (const t of recs.filter((r) => r.kind === 'token_trades' && r.status === 200)) {
@@ -139,8 +153,15 @@ async function pass() {
   const state = JSON.parse(fs.readFileSync(path.join(RAW, 'state.json'), 'utf8'));
   const mints: Record<string, MintInfo> = state.mints ?? {};
   await ensureMintMeta(Object.values(mints).flatMap((m) => m.solana.map((s) => s.mint)));
-  const done = new Set((await pool.query('select file from raw_ticks')).rows.map((r) => r.file));
-  const files = [...tickFiles(path.join(RAW, 'raw'))].map((f) => path.relative(RAW, f)).filter((f) => !done.has(f));
+  const done = REDERIVE ? new Set<string>() : new Set((await pool.query('select file from raw_ticks')).rows.map((r) => r.file));
+  const inRange = (rel: string) => {
+    if (!REDERIVE) return true;
+    const m = /(\d{4}-\d{2}-\d{2})T(\d{2})(\d{2})Z/.exec(path.basename(rel));
+    if (!m) return false;
+    const t = Date.parse(`${m[1]}T${m[2]}:${m[3]}:00Z`);
+    return (!RFROM || t >= Date.parse(RFROM)) && (!RTO || t < Date.parse(RTO));
+  };
+  const files = [...tickFiles(path.join(RAW, 'raw'))].map((f) => path.relative(RAW, f)).filter((f) => !done.has(f) && inRange(f));
   let n = 0; const latest: Record<string, any> = {};
   for (const rel of files) {
     const tick = readTick(path.join(RAW, rel));
@@ -160,13 +181,13 @@ async function pass() {
   }
   const lastSnap = (await pool.query('select stock_id, max(ts) ts from snapshots group by stock_id')).rows;
   const hb = { ts: new Date().toISOString(), processed: n, pending_before: files.length, snapshot_age_s: Object.fromEntries(lastSnap.map((r) => [r.stock_id, Math.round((Date.now() - new Date(r.ts).getTime()) / 1000)])), latest, mint_meta: [...mintMeta.values()].map((m) => ({ mint: m.mint, dec: m.decimals, mult: m.mult, new_mult: m.new_mult, eff_ts: m.new_mult_effective_ts })) };
-  fs.writeFileSync(path.join(RAW, 'deriver-heartbeat.json'), JSON.stringify(hb, null, 1));
+  if (!REDERIVE) fs.writeFileSync(path.join(RAW, 'deriver-heartbeat.json'), JSON.stringify(hb, null, 1));
   if (n) log(`processed ${n} ticks; snapshot ages ${JSON.stringify(hb.snapshot_age_s)}`);
 }
 
-const migration = fs.readFileSync(new URL('../sql/001_init.sql', import.meta.url), 'utf8');
-await pool.query(migration);
-log(`deriver start pid=${process.pid} raw=${RAW}`);
+for (const m of ['001_init.sql', '002_engine_v1.sql']) await pool.query(fs.readFileSync(new URL(`../sql/${m}`, import.meta.url), 'utf8'));
+log(`deriver start pid=${process.pid} raw=${RAW} engine=${ENGINE_VERSION} params=${PV}${REDERIVE ? ` REDERIVE ${RFROM ?? '…'} → ${RTO ?? '…'}` : ''}`);
+if (REDERIVE) { await pass(); await pool.end(); process.exit(0); }
 for (;;) {
   try { await pass(); } catch (e) { log(`pass error: ${(e as Error).stack}`); }
   if (ONCE) break;
