@@ -167,14 +167,16 @@ export function structuralFromTape(obs: TapeObs[], minQuiet = 20): Record<string
 // ---------------------------------------------------------------- lag-aligned premium test (spec §Success Metrics)
 
 export interface LagObs { stock_id: string; size_usd: number; raw: number; at60: number | null; at120: number | null }
-export interface LagCell { n: number; raw_p50: number | null; at60_p50: number | null; at120_p50: number | null; falls_50pct: boolean }
+export interface LagCell { n: number; raw_p50: number | null; at60_p50: number | null; at120_p50: number | null; raw60_p50: number | null; raw120_p50: number | null; falls_50pct: boolean }
 
+// Each aligned median is compared with the raw median of the SAME paired subset (quotes that have the later snapshot).
 const lagCell = (os: LagObs[]): LagCell => {
   const raw = median(os.map((o) => o.raw));
-  const a60 = median(os.map((o) => o.at60).filter((x): x is number => x != null));
-  const a120 = median(os.map((o) => o.at120).filter((x): x is number => x != null));
-  const falls = (a: number | null) => raw != null && a != null && Math.abs(raw) > 0 && Math.abs(a) <= 0.5 * Math.abs(raw);
-  return { n: os.length, raw_p50: r2(raw), at60_p50: r2(a60), at120_p50: r2(a120), falls_50pct: falls(a60) || falls(a120) };
+  const p60 = os.filter((o) => o.at60 != null), p120 = os.filter((o) => o.at120 != null);
+  const a60 = median(p60.map((o) => o.at60!)), r60 = median(p60.map((o) => o.raw));
+  const a120 = median(p120.map((o) => o.at120!)), r120 = median(p120.map((o) => o.raw));
+  const falls = (r: number | null, a: number | null) => r != null && a != null && Math.abs(r) > 0 && Math.abs(a) <= 0.5 * Math.abs(r);
+  return { n: os.length, raw_p50: r2(raw), at60_p50: r2(a60), at120_p50: r2(a120), raw60_p50: r2(r60), raw120_p50: r2(r120), falls_50pct: falls(r60, a60) || falls(r120, a120) };
 };
 
 /**

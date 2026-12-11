@@ -190,3 +190,31 @@ describe('I4 — receipt verification', () => {
     ['a FILL memo filed as a refusal receipt', { kind: 'T2' as const }],
   ])('fails on %s', (_n, over) => expect(verifyReceipt({ ...base, ...over } as typeof base).pass).toBe(false));
 });
+
+describe('review fixes (pre-freeze QA r1)', () => {
+  it('the worst price min-out allows never exceeds the line (1,000 random FILLs)', () => {
+    let s = 11;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; };
+    let n = 0;
+    for (let i = 0; i < 1000; i++) {
+      const r = evaluate(input(rnd() * 30 - 15, { tau_bps: Math.round(rnd() * 100), cap_bps: rnd() < 0.3 ? 5 + rnd() * 60 : null }));
+      if (r.verdict !== 'FILL') continue;
+      n++;
+      const line = r.cap_bps != null ? Math.min(r.L_bps!, r.cap_bps) : r.L_bps!;
+      expect(r.worst_premium_bps!).toBeLessThanOrEqual(line + 0.01);
+    }
+    expect(n).toBeGreaterThan(100);
+  });
+  it('slippage is the largest integer keeping the worst fill inside the line (p=30, L=50 → 19, not 20)', () => {
+    const r = evaluate(input(30, { tau_bps: 33 })); // L = 17 + 33 = 50
+    expect(r.L_bps).toBe(50);
+    expect(r.slippage_bps).toBe(19);
+  });
+  it('a negative τ on an uncalibrated size returns NO_REFERENCE instead of throwing', () => {
+    const r = evaluate(input(5, { tau_bps: -5, calib: { params_version: 'p', floor_bps: 5, floor_ok: true, structural_bps: null, structural_src: 'none' } }));
+    expect(r.verdict).toBe('NO_REFERENCE');
+  });
+  it('better-than-usual is only ever flagged on a FILL', () => {
+    expect(evaluate(input(2, { cap_bps: 1 })).better_than_usual).toBe(false);
+  });
+});

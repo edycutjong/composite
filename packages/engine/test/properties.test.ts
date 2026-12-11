@@ -201,3 +201,30 @@ describe('calibration maths', () => {
     expect(venuePrices(r.constituents).find((v) => v.venue_id === 'binance')!.price).toBe(100.5);
   });
 });
+
+describe('review fixes (pre-freeze QA r1)', () => {
+  it('a spot market and a perp market of the same exchange never merge into one venue price', () => {
+    const v2: VenueTable = { ...venues, tickers: { ...venues.tickers, bybit: { class: 'CEX_SPOT' } }, perps: { ...venues.perps, 'Bybit (Futures)': { class: 'PERP_INDEX' } } };
+    const d = { ...perp('Bybit (Futures)', 101, 5e6), exchange_id: 'bybit' };
+    const r = computeReference({ ...input([tk('bybit', 100, 1e6), tk('kraken', 100, 1e6), tk('okx', 100, 1e6)], [d]), venues: v2 });
+    const ids = r.venues.map((v) => v.venue_id);
+    expect(ids).toContain('bybit');
+    expect(ids).toContain('perp:bybit');
+    expect(r.venues.find((v) => v.venue_id === 'bybit')!.venue_class).toBe('CEX_SPOT');
+  });
+  it('n_eff < 4 is shown but labelled NO_REFERENCE (thin), never armed', () => {
+    const r = computeReference(input([tk('binance', 100, 1e7), tk('kraken', 100.01, 2e6), tk('okx', 100.02, 1e6)], [perp('Binance (Futures)', 100, 1e6)]));
+    expect(r.n_eff!).toBeLessThan(4);
+    expect(r.P).not.toBeNull();
+    expect(r.verdict).toBe('NO_REFERENCE');
+    expect(r.reasons).toContain('thin');
+    expect(r.fill_armed).toBe(false);
+  });
+  it('the lag test compares each aligned median with the same paired quotes', () => {
+    // two quotes have no later snapshot; their large raw premiums must not inflate the comparison
+    const o = (raw: number, a60: number | null) => ({ stock_id: 's', size_usd: 50, raw, at60: a60, at120: null });
+    const t = lagAlignedTest([o(4, 3), o(4, 3), o(4, 3), o(100, null), o(100, null)]);
+    expect(t.pooled.raw60_p50).toBe(4);
+    expect(t.headline).toBe('beyond-usual');
+  });
+});

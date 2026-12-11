@@ -88,5 +88,8 @@ export async function buildGuardedSwap(r: Rpc, user: string, judged: JupQuote, s
   ];
   const alts = await loadAlts(r, si.addressLookupTableAddresses ?? []);
   const built = await buildV0(r, payer, ixs, alts);
-  return { ...built, memo_bytes: Buffer.byteLength(memo, 'utf8'), route_args: decodeRouteArgs(si.swapInstruction, q.inAmount, q.outAmount), alts: alts.length, quote: q };
+  const route_args = decodeRouteArgs(si.swapInstruction, q.inAmount, q.outAmount);
+  // The instruction must carry exactly the judged quote and the verdict's slippage; anything else is refused.
+  if (route_args && route_args.slippage_bps !== slippageBps) throw new Error(`swap instruction slippage ${route_args.slippage_bps} ≠ verdict ${slippageBps}`);
+  return { ...built, memo_bytes: Buffer.byteLength(memo, 'utf8'), route_args, alts: alts.length, quote: q };
 }

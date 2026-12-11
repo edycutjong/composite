@@ -81,7 +81,7 @@ export function perpRows(input: ReferenceInput): Constituent[] {
       else if (age == null || age > p.perp_age_max_s) status = 'stale-age';
       else if (d.volume_24h == null || d.volume_24h < p.min_vol_usd) status = 'low-volume';
       return {
-        venue_id: d.exchange_id || d.market, venue_name: d.market, venue_class: cls, coin_id: null, base: d.symbol, target: 'INDEX',
+        venue_id: `perp:${d.exchange_id || d.market}`, venue_name: d.market, venue_class: cls, coin_id: null, base: d.symbol, target: 'INDEX',
         price_usd: idx, vol_usd: d.volume_24h ?? null, spread_pct: null, age_s: age, status,
       };
     });
@@ -146,7 +146,11 @@ export function computeReference(input: ReferenceInput): Reference {
   const u_bps = u_raw_bps == null ? null : Math.max(u_raw_bps, input.floorBps ?? p.floor_bps);
   const n_eff = venues.length ? 1 / venues.reduce((s, v) => s + v.weight * v.weight, 0) : null;
   const n_classes = new Set(venues.map((v) => v.venue_class)).size;
-  const ref_age_s = venues.length ? weightedMedian(venues.map((v) => ({ v: v.age_s, w: v.weight }))) : null;
+  const ref_age_s = venues.length ? weightedMedian(venues.flatMap((v) => {
+    const rs = rows.filter((r) => r.status === 'eligible' && r.venue_id === v.venue_id);
+    const vol = rs.reduce((s, r) => s + (r.vol_usd ?? 0), 0);
+    return rs.map((r) => ({ v: r.age_s ?? Infinity, w: vol > 0 ? v.weight * ((r.vol_usd ?? 0) / vol) : v.weight / rs.length }));
+  })) : null;
   // Top issuer share: weight carried by the single most-weighted coin_id across eligible spot rows.
   const issuer = new Map<string, number>();
   for (const v of venues) {
@@ -164,8 +168,8 @@ export function computeReference(input: ReferenceInput): Reference {
   if (P == null || venues.length < p.min_venues || n_classes < p.min_classes) { verdict = 'NO_REFERENCE'; reasons.push('thin'); }
   else if (u_raw_bps! > p.cap_bps) { verdict = 'NO_REFERENCE'; reasons.push('venues-disagree'); }
   else if (ref_age_s != null && ref_age_s > p.ref_age_max_s) { verdict = 'STALE'; reasons.push('ref-age'); }
-  const fill_armed = verdict === 'OK' && (n_eff ?? 0) >= p.fill_min_n_eff && identity_only_excluded === 0;
-  if (verdict === 'OK' && (n_eff ?? 0) < p.fill_min_n_eff) reasons.push('thin-n-eff');
+  if (verdict === 'OK' && (n_eff ?? 0) < p.fill_min_n_eff) { verdict = 'NO_REFERENCE'; reasons.push('thin', 'n-eff'); }
+  const fill_armed = verdict === 'OK' && identity_only_excluded === 0;
   if (identity_only_excluded > 0) reasons.push('venue-table-mismatch');
 
   const ts = input.now.toISOString();

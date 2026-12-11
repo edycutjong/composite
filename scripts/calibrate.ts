@@ -55,7 +55,8 @@ out('| stock | snapshots | recomputes | floor_bps | coverage | coverage at 25 bp
 out('|---|---|---|---|---|---|---|');
 const floors: Record<string, ReturnType<typeof floorFromStability>> = {};
 for (const s of CORE) {
-  const snaps = w1.snaps.filter((x) => x.stock_id === s && x.verdict !== 'NO_REFERENCE');
+  // Every minute with a computable P and ≥ 2 venues — including venues-disagree and thin minutes: the band never selects its own sample.
+  const snaps = w1.snaps.filter((x) => x.stock_id === s && x.P != null && x.venues.length >= 2);
   const fr = floorFromStability(snaps.map((x) => ({ P: x.P, u_raw_bps: x.u_raw_bps, venues: x.venues })));
   floors[s] = fr;
   out(`| ${s} | ${fr.n_snapshots} | ${fr.n_recomputes} | ${fr.floor_bps} | ${(fr.coverage * 100).toFixed(1)} % | ${(fr.coverage_at_max * 100).toFixed(1)} % | ${fr.can_arm ? 'yes' : 'NO'} |`);
@@ -97,7 +98,7 @@ const lag = lagAlignedTest(lagObs);
 out();
 out('## Lag-aligned premium test (spec §Success Metrics, pre-registered)');
 out();
-out(`Pooled over quiet quotes (n = ${lag.pooled.n}): median premium vs P(t) ${f(lag.pooled.raw_p50, 2)} bps · vs P(t+60 s) ${f(lag.pooled.at60_p50, 2)} · vs P(t+120 s) ${f(lag.pooled.at120_p50, 2)} → falls ≥ 50 %: ${lag.pooled.falls_50pct ? 'YES' : 'no'} → headline **${lag.headline}**.`);
+out(`Pooled over quiet quotes (n = ${lag.pooled.n}): median premium vs P(t) ${f(lag.pooled.raw_p50, 2)} bps · vs P(t+60 s) ${f(lag.pooled.at60_p50, 2)} (same quotes vs P(t): ${f(lag.pooled.raw60_p50, 2)}) · vs P(t+120 s) ${f(lag.pooled.at120_p50, 2)} (same quotes vs P(t): ${f(lag.pooled.raw120_p50, 2)}) → falls ≥ 50 %: ${lag.pooled.falls_50pct ? 'YES' : 'no'} → headline **${lag.headline}**.`);
 out();
 out('| stock | size | n | vs P(t) | vs P(t+60) | vs P(t+120) | ≥ 50 % drop |');
 out('|---|---|---|---|---|---|---|');

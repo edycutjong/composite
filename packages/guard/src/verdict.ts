@@ -92,6 +92,8 @@ export interface GuardResult {
   /** Only on FILL: the slippage that makes Jupiter's min-out encode the line (floor(min(L, cap) − premium)). */
   slippage_bps: number | null;
   min_out: string | null;
+  /** On FILL: the premium at the worst price min-out allows (always ≤ the line). */
+  worst_premium_bps: number | null;
   snapshot_sha256: string;
   snapshot_age_s: number;
   decision16: string | null;
@@ -145,7 +147,8 @@ export function evaluate(inp: GuardInput): GuardResult {
   const reasons: string[] = [];
   const structural = inp.calib.structural_bps;
   const [tmin, tmax] = tauRange(structural);
-  if (!(tau >= tmin - 1e-9 && tau <= tmax + 1e-9)) throw new RangeError(`tolerance ${tau} bps outside [${tmin}, ${tmax}]`);
+  // (uncalibrated size → no range to check; the verdict is NO_REFERENCE 'uncalibrated-size' below)
+  if (structural != null && !(tau >= tmin - 1e-9 && tau <= tmax + 1e-9)) throw new RangeError(`tolerance ${tau} bps outside [${tmin}, ${tmax}]`);
   if (inp.side !== 'buy') throw new Error('sell side is out of scope (no calibrated sell offset)');
 
   // Step 4 — effective price from the quote, units from the mint account (never assumed).
@@ -193,13 +196,21 @@ export function evaluate(inp: GuardInput): GuardResult {
   else verdict = 'FILL';
 
   const gap = premium != null && L != null ? premium - L : null;
+  let worst_premium_bps: number | null = null;
   let slippage_bps: number | null = null;
   let min_out: string | null = null;
   if (verdict === 'FILL') {
     const line = cap != null ? Math.min(L!, cap) : L!;
-    slippage_bps = Math.max(0, Math.floor(line - premium!));
+    // Largest integer s whose worst fill stays inside the line: the worst price is eff/(1 − s/1e4), so
+    // (1 + premium/1e4)/(1 − s/1e4) ≤ 1 + line/1e4  ⇔  s ≤ 1e4·(1 − (1 + premium/1e4)/(1 + line/1e4)).
+    // s = 0 (headroom < 1 bp) is a FILL whose min-out is the quoted amount itself: Jupiter accepts slippageBps 0 (P1a).
+    slippage_bps = Math.max(0, Math.floor(1e4 * (1 - (1 + premium! / 1e4) / (1 + line / 1e4)) + 1e-9));
     // Same arithmetic as Jupiter's on-chain check: out ≥ quoted_out · (10000 − slippage_bps) / 10000.
     min_out = ((BigInt(inp.quote.outAmount) * BigInt(10_000 - slippage_bps)) / 10_000n).toString();
+    // The spec's /verify assertion, checked here too: the worst price the chain can fill is inside the line.
+    const worstEff = usd_in! / ((Number(min_out) * mult) / 10 ** dec);
+    worst_premium_bps = (worstEff / P! - 1) * 1e4;
+    if (worst_premium_bps > line + 1e-6) throw new Error(`min-out would allow ${worst_premium_bps} bps > line ${line}`);
   }
   const pv = inp.calib.params_version;
   const canon = verdict === 'FILL' || verdict.startsWith('REFUSE')
@@ -213,8 +224,8 @@ export function evaluate(inp: GuardInput): GuardResult {
     gap_usd: gap != null && usd_in != null ? Math.round(gap / 1e4 * usd_in * 100) / 100 : null,
     premium_usd: premium != null && usd_in != null ? Math.round(premium / 1e4 * usd_in * 100) / 100 : null,
     tau_to_pass: premium != null && L0 != null && premium - L0 <= 100 ? r2(Math.max(tmin, premium - L0)) : null,
-    better_than_usual: premium != null && structural != null && u != null && premium < structural - u,
-    slippage_bps, min_out, snapshot_sha256: s.sha256, snapshot_age_s: Math.round(age_s),
+    better_than_usual: verdict === 'FILL' && premium != null && structural != null && u != null && premium < structural - u,
+    slippage_bps, min_out, worst_premium_bps: r2(worst_premium_bps), snapshot_sha256: s.sha256, snapshot_age_s: Math.round(age_s),
     decision16: d16, decision_canon: canon, memo: d16 ? memoText('buy', inp.mint.mint, s.sha256, verdict, d16) : null,
   };
 }
