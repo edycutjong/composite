@@ -1,0 +1,84 @@
+// Minimal Solana JSON-RPC + transaction assembly. Server-side only: RPC_URL / RPC_TOKEN never reach a browser.
+// This module never holds a private key: it builds UNSIGNED transactions and simulates them (sigVerify off).
+import {
+  AddressLookupTableAccount, ComputeBudgetProgram, PublicKey, TransactionInstruction, TransactionMessage, VersionedTransaction,
+} from '@solana/web3.js';
+
+export const MEMO_PROGRAM = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr';
+export const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+export const TX_MAX_BYTES = 1232;
+
+export interface Rpc { url: string; headers: Record<string, string> }
+
+export function rpcFromEnv(env: NodeJS.ProcessEnv = process.env): Rpc {
+  if (!env.RPC_URL) throw new Error('RPC_URL not set (server-side env)');
+  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  if (env.RPC_TOKEN) headers['x-token'] = env.RPC_TOKEN;
+  return { url: env.RPC_URL, headers };
+}
+
+export async function rpc<T = any>(r: Rpc, method: string, params: unknown[]): Promise<T> {
+  const res = await fetch(r.url, { method: 'POST', headers: r.headers, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: AbortSignal.timeout(25_000) });
+  const j: any = await res.json();
+  if (j.error) throw new Error(`${method}: ${JSON.stringify(j.error)}`);
+  return j.result as T;
+}
+
+export interface JupIx { programId: string; accounts: { pubkey: string; isSigner: boolean; isWritable: boolean }[]; data: string }
+export const toIx = (ix: JupIx) => new TransactionInstruction({
+  programId: new PublicKey(ix.programId),
+  keys: ix.accounts.map((a) => ({ pubkey: new PublicKey(a.pubkey), isSigner: a.isSigner, isWritable: a.isWritable })),
+  data: Buffer.from(ix.data, 'base64'),
+});
+
+/** Memo instruction signed by the wallet, so the receipt is attributable to the signer. */
+export const memoIx = (text: string, signer: PublicKey) => new TransactionInstruction({
+  programId: new PublicKey(MEMO_PROGRAM), keys: [{ pubkey: signer, isSigner: true, isWritable: false }], data: Buffer.from(text, 'utf8'),
+});
+
+export async function loadAlts(r: Rpc, addrs: string[]): Promise<AddressLookupTableAccount[]> {
+  const out: AddressLookupTableAccount[] = [];
+  for (const a of addrs) {
+    const info: any = await rpc(r, 'getAccountInfo', [a, { encoding: 'base64' }]);
+    if (info?.value) out.push(new AddressLookupTableAccount({ key: new PublicKey(a), state: AddressLookupTableAccount.deserialize(Buffer.from(info.value.data[0], 'base64')) }));
+  }
+  return out;
+}
+
+export interface BuiltTx { tx: VersionedTransaction; bytes: number; base64: string; blockhash: string; lastValidBlockHeight: number; n_ix: number }
+
+export async function buildV0(r: Rpc, payer: PublicKey, ixs: TransactionInstruction[], alts: AddressLookupTableAccount[] = []): Promise<BuiltTx> {
+  const bh: any = await rpc(r, 'getLatestBlockhash', [{ commitment: 'confirmed' }]);
+  const msg = new TransactionMessage({ payerKey: payer, recentBlockhash: bh.value.blockhash, instructions: ixs }).compileToV0Message(alts);
+  const tx = new VersionedTransaction(msg); // unsigned: signature slots are zero-filled, so the size equals the signed size
+  const raw = tx.serialize();
+  return { tx, bytes: raw.length, base64: Buffer.from(raw).toString('base64'), blockhash: bh.value.blockhash, lastValidBlockHeight: bh.value.lastValidBlockHeight, n_ix: ixs.length };
+}
+
+/** Memo-only refusal receipt (T2): a small priority fee + the memo. No transfer, no swap. */
+export async function buildMemoOnly(r: Rpc, payer: PublicKey, memo: string, microLamports = 20_000): Promise<BuiltTx> {
+  return buildV0(r, payer, [
+    ComputeBudgetProgram.setComputeUnitLimit({ units: 30_000 }),
+    ComputeBudgetProgram.setComputeUnitPrice({ microLamports }),
+    memoIx(memo, payer),
+  ]);
+}
+
+export interface SimResult { ok: boolean; err: unknown; unitsConsumed: number | null; logs: string[]; preBalanceNote?: string }
+
+/** Read-only simulation against mainnet: no signature verification, recent blockhash replaced. Moves no funds. */
+export async function simulate(r: Rpc, base64: string): Promise<SimResult> {
+  const res: any = await rpc(r, 'simulateTransaction', [base64, { encoding: 'base64', sigVerify: false, replaceRecentBlockhash: true, commitment: 'confirmed' }]);
+  const v = res?.value ?? {};
+  return { ok: v.err == null, err: v.err ?? null, unitsConsumed: v.unitsConsumed ?? null, logs: v.logs ?? [] };
+}
+
+/** Memo text of a confirmed transaction (for /verify): reads the Memo program's log line. */
+export async function memoOfTx(r: Rpc, sig: string): Promise<{ memo: string | null; slot: number | null; blockTime: number | null; err: unknown; signer: string | null } | null> {
+  const tx: any = await rpc(r, 'getTransaction', [sig, { encoding: 'json', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
+  if (!tx) return null;
+  const line = (tx.meta?.logMessages ?? []).find((l: string) => l.startsWith('Program log: Memo (len '));
+  const memo = line ? line.replace(/^Program log: Memo \(len \d+\): /, '').replace(/^"|"$/g, '').replace(/\\"/g, '"') : null;
+  const keys = tx.transaction?.message?.accountKeys ?? [];
+  return { memo, slot: tx.slot ?? null, blockTime: tx.blockTime ?? null, err: tx.meta?.err ?? null, signer: keys[0] ?? null };
+}

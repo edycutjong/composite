@@ -1,0 +1,170 @@
+// Guard tests: invariant I3 (FILL is impossible without every freshness/quality precondition), the verdict algebra of
+// architecture step 5 (USUAL vs POLICY), units from the mint account, the memo/decision16 format, and the on-chain
+// min-out arithmetic.
+import { describe, expect, it } from 'vitest';
+import { decodeRouteArgs, evaluate, lockLine, memoText, parseMemo, type GuardInput, type JupQuote } from '../src/index.js';
+
+const NOW = new Date('2026-12-12T03:00:40Z');
+const SHA = 'a'.repeat(64);
+const MINT = 'Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh';
+// P = 180; $50 in (USDC at 1.0) buys 0.2775… shares at the premium we choose.
+function input(premium_bps: number, over: Partial<GuardInput> = {}, snap: Partial<GuardInput['snapshot']> = {}): GuardInput {
+  const P = 180, usd = 50;
+  const eff = P * (1 + premium_bps / 1e4);
+  const outRaw = Math.round((usd / eff) * 1e8);
+  return {
+    side: 'buy', size_usd: usd, now: NOW, usdc_usd: 1,
+    snapshot: { stock_id: 'nvidia', ts: '2026-12-12T03:00:05Z', sha256: SHA, P, u_raw_bps: 3, move_bps: 2, ref_age_s: 150, n_venues: 12, n_classes: 3, n_eff: 7.5, verdict_ref: 'OK', identity_only_excluded: 0, ...snap },
+    quote: { inAmount: String(usd * 1e6), outAmount: String(outRaw), routeLabels: ['Meteora DLMM'], fetched_at: '2026-12-12T03:00:39Z' },
+    mint: { mint: MINT, dec: 8, mult: '1' },
+    calib: { params_version: 'params-test', floor_bps: 5, floor_ok: true, structural_bps: 10, structural_src: 'own' },
+    ...over,
+  };
+}
+// Line at τ = 0: u = max(3, 5) = 5, move 2, structural 10 → L0 = 17 bps.
+
+describe('verdict algebra (step 5)', () => {
+  it('inside the line → FILL with min-out encoding the line', () => {
+    const r = evaluate(input(12));
+    expect(r.verdict).toBe('FILL');
+    expect(r.L0_bps).toBe(17);
+    expect(r.premium_bps).toBeCloseTo(12, 1);
+    // premium_bps is displayed at 2 dp; the slippage uses the unrounded premium
+    expect(r.slippage_bps!).toBeLessThanOrEqual(17 - r.premium_bps! + 0.01);
+    expect(r.slippage_bps!).toBeGreaterThan(17 - r.premium_bps! - 1.01);
+    const out = BigInt(input(12).quote.outAmount);
+    expect(r.min_out).toBe(((out * BigInt(10_000 - r.slippage_bps!)) / 10_000n).toString());
+    expect(r.memo).toBe(memoText('buy', MINT, SHA, 'FILL', r.decision16!));
+    expect(r.decision16).toMatch(/^[0-9a-f]{16}$/);
+  });
+  it('beyond the usual line → REFUSE:USUAL with the dollar cost of the gap', () => {
+    const r = evaluate(input(40));
+    expect(r.verdict).toBe('REFUSE:USUAL');
+    expect(r.gap_bps).toBeCloseTo(23, 1);
+    expect(Math.abs(r.gap_usd! - (r.gap_bps! / 1e4) * 50)).toBeLessThanOrEqual(0.0051); // cents
+    expect(r.tau_to_pass).toBeCloseTo(23, 1);
+    expect(r.slippage_bps).toBeNull();
+    expect(r.memo).toContain('|REFUSE:USUAL|');
+  });
+  it('a strict tolerance refuses an inside-usual quote as REFUSE:POLICY, never REFUSE:USUAL', () => {
+    const r = evaluate(input(12, { tau_bps: -10 }));
+    expect(r.verdict).toBe('REFUSE:POLICY');
+    expect(r.memo).toContain('|REFUSE:POLICY|');
+    expect(r.L_bps).toBe(7);
+  });
+  it('an absolute cap is a second policy: REFUSE:POLICY, and on FILL min-out uses min(L, cap)', () => {
+    expect(evaluate(input(12, { cap_bps: 8 })).verdict).toBe('REFUSE:POLICY');
+    const r = evaluate(input(6, { cap_bps: 8 }));
+    expect(r.verdict).toBe('FILL');
+    expect(r.slippage_bps!).toBeLessThanOrEqual(8 - r.premium_bps! + 0.01);
+    expect(r.slippage_bps!).toBeGreaterThan(8 - r.premium_bps! - 1.01);
+  });
+  it('a looser tolerance may accept beyond-usual (user choice) and still reports the gross premium', () => {
+    const r = evaluate(input(40, { tau_bps: 30 }));
+    expect(r.verdict).toBe('FILL');
+    expect(r.premium_usd).toBeCloseTo(0.2, 2);
+  });
+  it('τ outside [−max(structural,0), +100] is rejected', () => {
+    expect(() => evaluate(input(12, { tau_bps: -11 }))).toThrow(RangeError);
+    expect(() => evaluate(input(12, { tau_bps: 101 }))).toThrow(RangeError);
+  });
+  it('better than usual is flagged when premium < structural − u', () => {
+    expect(evaluate(input(2)).better_than_usual).toBe(true);
+    expect(evaluate(input(8)).better_than_usual).toBe(false);
+  });
+  it('units come from the mint account: the Token-2022 multiplier lowers eff by its factor', () => {
+    const a = evaluate(input(12));
+    const b = evaluate(input(12, { mint: { mint: MINT, dec: 8, mult: '1.0028200945446666' } }));
+    expect(a.eff! / b.eff!).toBeCloseTo(1.0028200945446666, 10);
+    expect(evaluate(input(12, { mint: { mint: MINT, dec: 8, mult: '1', cg_decimals: 6 } })).verdict).toBe('NO_REFERENCE');
+  });
+  it('USDC/USD is applied, never assumed 1.0000', () => {
+    const a = evaluate(input(12, { usdc_usd: 0.9997 }));
+    expect(a.usd_in).toBeCloseTo(49.985, 6);
+    expect(a.premium_bps!).toBeLessThan(evaluate(input(12)).premium_bps!);
+  });
+  it('sell side is out of scope', () => {
+    expect(() => evaluate({ ...input(12), side: 'sell' as 'buy' })).toThrow();
+  });
+});
+
+describe('I3 — FILL is impossible without every precondition', () => {
+  const cases: [string, Partial<GuardInput>, Partial<GuardInput['snapshot']>, string][] = [
+    ['snapshot older than 150 s', { now: new Date('2026-12-12T03:02:36Z') }, {}, 'STALE'],
+    ['fewer than 3 venues', {}, { n_venues: 2 }, 'NO_REFERENCE'],
+    ['fewer than 2 classes', {}, { n_classes: 1 }, 'NO_REFERENCE'],
+    ['n_eff below 4', {}, { n_eff: 3.99 }, 'NO_REFERENCE'],
+    ['u_raw above cap', {}, { u_raw_bps: 50.01 }, 'NO_REFERENCE'],
+    ['ref_age above 240 s', {}, { ref_age_s: 241 }, 'STALE'],
+    ['reference moving', {}, { move_bps: 50.5 }, 'STALE'],
+    ['move unknown', {}, { move_bps: null }, 'STALE'],
+    ['identity-gate mismatch', {}, { identity_only_excluded: 1 }, 'NO_REFERENCE'],
+    ['no reference', {}, { P: null }, 'NO_REFERENCE'],
+    ['stored verdict NO_REFERENCE', {}, { verdict_ref: 'NO_REFERENCE' }, 'NO_REFERENCE'],
+    ['stored verdict STALE', {}, { verdict_ref: 'STALE' }, 'STALE'],
+    ['unstable estimate (floor > 25 bps)', { calib: { params_version: 'p', floor_bps: 25, floor_ok: false, structural_bps: 10, structural_src: 'own' } }, {}, 'NO_REFERENCE'],
+    ['uncalibrated size', { calib: { params_version: 'p', floor_bps: 5, floor_ok: true, structural_bps: null, structural_src: 'none' } }, {}, 'NO_REFERENCE'],
+  ];
+  it.each(cases)('%s → %s', (_n, over, snap, want) => {
+    const r = evaluate(input(1, over, snap));
+    expect(r.verdict).toBe(want);
+    expect(r.slippage_bps).toBeNull();
+    expect(r.memo).toBeNull();
+  });
+  it('randomised: whenever the verdict is FILL, every precondition held (1,000 cases)', () => {
+    let s = 7;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; };
+    let fills = 0;
+    for (let i = 0; i < 1000; i++) {
+      const snap = {
+        n_venues: Math.floor(rnd() * 6), n_classes: Math.floor(rnd() * 4), n_eff: rnd() * 8, u_raw_bps: rnd() * 70,
+        ref_age_s: rnd() * 400, move_bps: rnd() < 0.1 ? null : rnd() * 70, identity_only_excluded: rnd() < 0.1 ? 1 : 0,
+      };
+      const ageS = rnd() * 220;
+      const r = evaluate(input(rnd() * 30 - 5, { now: new Date(Date.parse('2026-12-12T03:00:05Z') + ageS * 1000), tau_bps: Math.round(rnd() * 40) }, snap));
+      if (r.verdict === 'FILL') {
+        fills++;
+        expect(ageS).toBeLessThanOrEqual(150);
+        expect(snap.n_venues).toBeGreaterThanOrEqual(3);
+        expect(snap.n_classes).toBeGreaterThanOrEqual(2);
+        expect(snap.n_eff).toBeGreaterThanOrEqual(4);
+        expect(snap.u_raw_bps).toBeLessThanOrEqual(50);
+        expect(snap.ref_age_s).toBeLessThanOrEqual(240);
+        expect(snap.move_bps).not.toBeNull();
+        expect(snap.move_bps!).toBeLessThanOrEqual(50);
+        expect(snap.identity_only_excluded).toBe(0);
+        expect(r.premium_bps!).toBeLessThanOrEqual(r.L_bps! + 0.01);
+      }
+    }
+    expect(fills).toBeGreaterThan(0); // the property is not vacuous
+  });
+});
+
+describe('memo, decision16, on-chain min-out', () => {
+  it('memo round-trips and fits the ≈ 150 B budget', () => {
+    const r = evaluate(input(40));
+    const m = parseMemo(r.memo!)!;
+    expect(m).toEqual({ side: 'buy', mint: MINT, snapshot_sha256: SHA, verdict: 'REFUSE:USUAL', decision16: r.decision16 });
+    expect(Buffer.byteLength(r.memo!)).toBeLessThanOrEqual(160);
+    expect(parseMemo('composite:v1|buy|x|nothex|FILL|abc')).toBeNull();
+  });
+  it('decision16 is deterministic and changes with any decision input', () => {
+    expect(evaluate(input(12)).decision16).toBe(evaluate(input(12)).decision16);
+    expect(evaluate(input(12, { tau_bps: 1 })).decision16).not.toBe(evaluate(input(12)).decision16);
+  });
+  it('lockLine writes Jupiter\'s own min-out arithmetic into the judged quote', () => {
+    const q = { outAmount: '27654321', otherAmountThreshold: '27654321', slippageBps: 0 } as unknown as JupQuote;
+    const l = lockLine(q, 4);
+    expect(l.slippageBps).toBe(4);
+    expect(l.otherAmountThreshold).toBe(((27654321n * 9996n) / 10000n).toString());
+    expect(q.slippageBps).toBe(0); // the judged response itself is not mutated
+    expect(() => lockLine(q, -1)).toThrow();
+  });
+  it('decodeRouteArgs finds (in, quoted_out, slippage) in instruction data', () => {
+    const b = Buffer.alloc(8 + 5 + 19);
+    b.writeBigUInt64LE(50_000_000n, 13); b.writeBigUInt64LE(27654321n, 21); b.writeUInt16LE(4, 29);
+    const r = decodeRouteArgs({ programId: 'x', accounts: [], data: b.toString('base64') }, '50000000', '27654321');
+    expect(r?.slippage_bps).toBe(4);
+    expect(decodeRouteArgs({ programId: 'x', accounts: [], data: b.toString('base64') }, '1', '2')).toBeNull();
+  });
+});

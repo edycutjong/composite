@@ -1,1 +1,2 @@
-{ "name": "@composite/guard", "version": "0.1.0", "private": true, "type": "module", "main": "src/index.ts", "license": "MIT" }
+{ "name": "@composite/guard", "version": "0.1.0", "private": true, "type": "module", "main": "src/index.ts", "license": "MIT",
+  "dependencies": { "@composite/engine": "workspace:*", "@solana/web3.js": "^1.99.0" } }

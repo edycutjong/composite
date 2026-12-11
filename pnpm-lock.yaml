@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@composite/engine':
+        specifier: workspace:*
+        version: link:packages/engine
+      '@composite/guard':
+        specifier: workspace:*
+        version: link:packages/guard
       '@solana/web3.js':
         specifier: ^1.99.0
         version: 1.99.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
@@ -46,7 +52,14 @@ importers:
 
   packages/engine: {}
 
-  packages/guard: {}
+  packages/guard:
+    dependencies:
+      '@composite/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@solana/web3.js':
+        specifier: ^1.99.0
+        version: 1.99.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
 
 packages:
 

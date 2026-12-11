@@ -14,7 +14,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "capture": "node apps/collector/raw-capture.mjs --out ./collector-out",
     "collector": "tsx apps/collector/src/main.ts",
-    "kill-test": "tsx scripts/kill_test.ts"
+    "kill-test": "tsx scripts/kill_test.ts",
+    "guard": "tsx scripts/guard_cli.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
@@ -25,6 +26,8 @@
   },
   "dependencies": {
     "@solana/web3.js": "^1.99.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "@composite/engine": "workspace:*",
+    "@composite/guard": "workspace:*"
   }
 }
