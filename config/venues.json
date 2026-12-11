@@ -1,0 +1,649 @@
+{
+ "version": "2026-12-11-seed",
+ "rules": "scripts/seed_venues.mjs",
+ "tickers": {
+  "aero-slipstream-base": {
+   "class": "DEX_EVM",
+   "name": "Aero Slipstream (Base)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "aero-slipstream-robinhood": {
+   "class": "DEX_EVM",
+   "name": "Aero Slipstream (Robinhood)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "aerodrome-slipstream-3": {
+   "class": "DEX_EVM",
+   "name": "Aerodrome Slipstream 3",
+   "note": "EVM contract-address pairs observed"
+  },
+  "alandale-cl": {
+   "class": "DEX_EVM",
+   "name": "Alandale (CL)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "arcus-spot": {
+   "class": "DEX_EVM",
+   "name": "Arcus",
+   "note": "EVM contract-address pairs observed"
+  },
+  "biconomy": {
+   "class": "CEX_SPOT",
+   "name": "Biconomy.com",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "bigone": {
+   "class": "CEX_SPOT",
+   "name": "BigONE",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "binance": {
+   "class": "CEX_SPOT",
+   "name": "Binance",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "bingx": {
+   "class": "CEX_SPOT",
+   "name": "BingX",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "bitget": {
+   "class": "CEX_SPOT",
+   "name": "Bitget",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "bittime": {
+   "class": "CEX_SPOT",
+   "name": "Bittime",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "blofin_spot": {
+   "class": "CEX_SPOT",
+   "name": "BloFin",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "bybit_spot": {
+   "class": "CEX_SPOT",
+   "name": "Bybit",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "byreal": {
+   "class": "DEX_SOLANA",
+   "name": "Byreal",
+   "note": "Solana-address pairs observed"
+  },
+  "cex": {
+   "class": "CEX_SPOT",
+   "name": "CEX.IO",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "coinup": {
+   "class": "CEX_SPOT",
+   "name": "CoinUp.io",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "coinw": {
+   "class": "CEX_SPOT",
+   "name": "CoinW",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "communityv3": {
+   "class": "DEX_EVM",
+   "name": "CommunityV3",
+   "note": "EVM contract-address pairs observed"
+  },
+  "dinari": {
+   "class": "CEX_SPOT",
+   "name": "Dinari",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "ekubo-v3-robinhood": {
+   "class": "DEX_EVM",
+   "name": "Ekubo V3 (Robinhood)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "fluxion": {
+   "class": "DEX_EVM",
+   "name": "Fluxion",
+   "note": "EVM contract-address pairs observed"
+  },
+  "gate": {
+   "class": "CEX_SPOT",
+   "name": "Gate",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "giga-v3": {
+   "class": "DEX_EVM",
+   "name": "GIGA V3",
+   "note": "EVM contract-address pairs observed"
+  },
+  "hadron": {
+   "class": "DEX_SOLANA",
+   "name": "Hadron",
+   "note": "Solana-address pairs observed"
+  },
+  "hydrex-integral": {
+   "class": "DEX_EVM",
+   "name": "Hydrex Integral",
+   "note": "EVM contract-address pairs observed"
+  },
+  "hyperliquid-spot": {
+   "class": "DEX_EVM",
+   "name": "Hyperliquid",
+   "note": "non-Solana on-chain order book"
+  },
+  "kcex": {
+   "class": "CEX_SPOT",
+   "name": "KCEX",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "kraken": {
+   "class": "CEX_SPOT",
+   "name": "Kraken",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "lbank": {
+   "class": "CEX_SPOT",
+   "name": "LBank",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "manifest": {
+   "class": "DEX_SOLANA",
+   "name": "Manifest",
+   "note": "Solana-address pairs observed"
+  },
+  "matcha_base": {
+   "class": "DEX_EVM",
+   "name": "Matcha (Base)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "meteora": {
+   "class": "DEX_SOLANA",
+   "name": "Meteora",
+   "note": "Solana-address pairs observed"
+  },
+  "meteora-damm-v2": {
+   "class": "DEX_SOLANA",
+   "name": "Meteora DAMM V2",
+   "note": "Solana-address pairs observed"
+  },
+  "meteora-dlmm-pro": {
+   "class": "DEX_SOLANA",
+   "name": "Meteora DLMM Pro",
+   "note": "Solana-address pairs observed"
+  },
+  "metric-bsc": {
+   "class": "DEX_EVM",
+   "name": "Metric (BSC)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "metric-robinhood": {
+   "class": "DEX_EVM",
+   "name": "Metric (Robinhood)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "mxc": {
+   "class": "CEX_SPOT",
+   "name": "MEXC",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "nado-spot": {
+   "class": "DEX_EVM",
+   "name": "Nado (Spot)",
+   "note": "non-Solana on-chain order book"
+  },
+  "nami": {
+   "class": "DEX_EVM",
+   "name": "Nami",
+   "note": "EVM contract-address pairs observed"
+  },
+  "nest": {
+   "class": "DEX_EVM",
+   "name": "Nest",
+   "note": "EVM contract-address pairs observed"
+  },
+  "ondo_global_markets": {
+   "class": "CEX_SPOT",
+   "name": "Ondo Stocks",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "orangex": {
+   "class": "CEX_SPOT",
+   "name": "OrangeX",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "orca": {
+   "class": "DEX_SOLANA",
+   "name": "Orca",
+   "note": "Solana-address pairs observed"
+  },
+  "pancakeswap-infinity-clmm": {
+   "class": "DEX_EVM",
+   "name": "Pancakeswap Infinity CLMM (BSC)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "pancakeswap-v3-base": {
+   "class": "DEX_EVM",
+   "name": "PancakeSwap V3 (Base)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "pancakeswap-v3-bsc": {
+   "class": "DEX_EVM",
+   "name": "PancakeSwap V3 (BSC)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "pancakeswap-v3-solana": {
+   "class": "DEX_SOLANA",
+   "name": "Pancakeswap V3 (Solana)",
+   "note": "Solana-address pairs observed"
+  },
+  "pancakeswap_new": {
+   "class": "DEX_EVM",
+   "name": "PancakeSwap (v2)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "pionex": {
+   "class": "CEX_SPOT",
+   "name": "Pionex",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "poloniex": {
+   "class": "CEX_SPOT",
+   "name": "Poloniex",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "raindex": {
+   "class": "DEX_EVM",
+   "name": "Raindex",
+   "note": "EVM contract-address pairs observed"
+  },
+  "ramses-dlmm-robinhood": {
+   "class": "DEX_EVM",
+   "name": "Ramses DLMM (Robinhood)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "ramses-v3-robinhood": {
+   "class": "DEX_EVM",
+   "name": "Ramses V3 (Robinhood)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "raydium-clmm": {
+   "class": "DEX_SOLANA",
+   "name": "Raydium (CLMM)",
+   "note": "Solana-address pairs observed"
+  },
+  "raydium2": {
+   "class": "DEX_SOLANA",
+   "name": "Raydium",
+   "note": "Solana-address pairs observed"
+  },
+  "rialto": {
+   "class": "DEX_EVM",
+   "name": "Rialto",
+   "note": "EVM contract-address pairs observed"
+  },
+  "robinhood-chain-lighter-spot": {
+   "class": "DEX_EVM",
+   "name": "Robinhood Chain Lighter (Spot)",
+   "note": "non-Solana on-chain order book"
+  },
+  "solidly-v3-base": {
+   "class": "DEX_EVM",
+   "name": "Solidly V3 (Base)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "toobit": {
+   "class": "CEX_SPOT",
+   "name": "Toobit",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "uniswap-bsc": {
+   "class": "DEX_EVM",
+   "name": "Uniswap V3 (BSC)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "uniswap-v3-base": {
+   "class": "DEX_EVM",
+   "name": "Uniswap V3 (Base)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "uniswap-v3-robinhood": {
+   "class": "DEX_EVM",
+   "name": "Uniswap V3 (Robinhood)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "uniswap-v3-x-layer": {
+   "class": "DEX_EVM",
+   "name": "Uniswap V3 (x Layer)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "uniswap-v4-base": {
+   "class": "DEX_EVM",
+   "name": "Uniswap V4 (Base)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "uniswap-v4-bsc": {
+   "class": "DEX_EVM",
+   "name": "Uniswap V4 (BSC)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "uniswap-v4-ethereum": {
+   "class": "DEX_EVM",
+   "name": "Uniswap V4 (Ethereum)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "uniswap-v4-monad": {
+   "class": "DEX_EVM",
+   "name": "Uniswap V4 (Monad)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "uniswap-v4-robinhood": {
+   "class": "DEX_EVM",
+   "name": "Uniswap V4 (Robinhood)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "uniswap_v2": {
+   "class": "DEX_EVM",
+   "name": "Uniswap V2 (Ethereum)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "uniswap_v3": {
+   "class": "DEX_EVM",
+   "name": "Uniswap V3 (Ethereum)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "uniswap_v3_arbitrum": {
+   "class": "DEX_EVM",
+   "name": "Uniswap V3 (Arbitrum One)",
+   "note": "EVM contract-address pairs observed"
+  },
+  "up-v3": {
+   "class": "DEX_EVM",
+   "name": "Up V3",
+   "note": "EVM contract-address pairs observed"
+  },
+  "valr": {
+   "class": "CEX_SPOT",
+   "name": "VALR",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "weex": {
+   "class": "CEX_SPOT",
+   "name": "WEEX",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "xbo_com": {
+   "class": "CEX_SPOT",
+   "name": "XBO.com",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "xt": {
+   "class": "CEX_SPOT",
+   "name": "XT.COM",
+   "note": "symbol pairs only (centralized / issuer venue)"
+  },
+  "zerofi": {
+   "class": "DEX_SOLANA",
+   "name": "ZeroFi",
+   "note": "Solana-address pairs observed"
+  }
+ },
+ "perps": {
+  "Aevo": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "AlphaX (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "ApeX Omni": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Arcus (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Aster (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "BTSE (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "BULK": {
+   "class": "PERP_SOLANA",
+   "note": "Solana-hosted perp venue"
+  },
+  "BYDFi (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Backpack (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "BigONE Futures": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Binance (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "BingX (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "BitKan (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Bitget Futures": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Bitrue (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Bitunix Futures": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "BloFin (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Bybit (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "CoinW (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Coincall": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Crypto.com Exchange (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Decibel": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Deepcoin (Derivatives)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Deribit": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Dipcoin (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "EVEDEX": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Extended": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Flipster": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "GMX Perpetuals V2 (Solana)": {
+   "class": "PERP_SOLANA",
+   "note": "Solana-hosted perp venue"
+  },
+  "GRVT": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Gate (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Gate DEX": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "HTX Futures": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Helix (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Hotcoin (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Hyperliquid (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "KCEX (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Kraken (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "KuCoin Futures": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "LBank (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "LeveX (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Lighter": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "MEXC (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Nado": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "OKX (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Ondo Perps": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "OrangeX Futures": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Orderly (Derivatives)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Ourbit (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Pacifica": {
+   "class": "PERP_SOLANA",
+   "note": "Solana-hosted perp venue"
+  },
+  "Paradex": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Phemex (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Phoenix": {
+   "class": "PERP_SOLANA",
+   "note": "Solana-hosted perp venue"
+  },
+  "RISEx": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Robinhood Chain Lighter (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Storm Trade": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Tapbit (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Toobit Futures": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "Variational Omni": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "WEEX (Futures)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "WhiteBIT Futures": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "XT.COM (Derivatives)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "edgeX": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  },
+  "gTrade (Arbitrum)": {
+   "class": "PERP_INDEX",
+   "note": "non-Solana perp venue; uses its published index"
+  }
+ }
+}
