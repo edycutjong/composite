@@ -51,7 +51,7 @@ script ran (just after the window): 26 s (bar < 150 s).
 | Probe | Result |
 |---|---|
 | Key identity | `/key`: plan "Other", 500 req/min, 500,000 monthly credits (the key in `~/.config/coingecko/`, never printed) |
-| `/rwas/{id}/tickers`, `/derivatives?rwa_ids=`, token trades | tickers and derivatives: HTTP 200 on all 38 calls of this run (682 derivative rows for the 10 stocks); token trades: the collector's calls from 20:03 to 21:08 UTC were all HTTP 200 (`cg_calls`) |
+| `/rwas/{id}/tickers`, `/derivatives?rwa_ids=`, token trades | all 15 ticker and derivatives calls of this run (12 ticker pages, 3 derivatives pages, 682 derivative rows) returned HTTP 200; the run made 38 CoinGecko calls in total; token trades: the collector's calls from 20:03 to 21:08 UTC were all HTTP 200 (`cg_calls`) |
 | `order=last_traded_at_desc` early stop | stopping at the first page whose oldest row is older than 300 s loses **0** eligible rows on NVDA and TSLA, the only two stocks with a second page (the other 8 fit on page 1, so nothing could be lost) |
 | `depth=true` | accepted; `cost_to_move_up_usd` on 170 of 181 NVDA rows (47 of them eligible). Recorded, not used yet |
 | Jupiter quote with `slippageBps=0` | accepted: `otherAmountThreshold` = `outAmount` = 3,912,616,163 for $5,000 USDC → NVDAx (route GoonFi V2 > BisonFi > Meteora DLMM). The min-out can encode the guard's line to within 1 bp (`slippageBps` is an integer) |
@@ -65,23 +65,25 @@ script ran (just after the window): 26 s (bar < 150 s).
 
 ## 4. What the kill test changed
 1. **The multiplier is not cosmetic.** A Jupiter quote priced without the multiplier reads NVDAx about 28 bps dearer than it is.
-   A pre-build probe on 2026-12-09 measured NVDAx buy quotes at +24.9 to +35.4 bps over CoinGecko's aggregate; most of that
+   A pre-build probe on 2026-12-09 measured four NVDAx buy quotes at one minute (00:56 UTC, $50–$25k) at +24.9 to +35.4 bps over CoinGecko's
+   aggregate; most of that
    range is this unit effect (subtracting 28.2 bps leaves −3.3 to +7.2).
    With the multiplier applied, the NVDAx $500 buy quote sat at a median of −6.0 bps vs the reference in the first recorded hour.
    Every effective price in the collector reads the multiplier from the mint account; the guard (being built) will refuse when
    it can't read it.
 2. **CoinGecko's trade feed needs re-pricing** before it can be compared with anything: its token amounts skip the multiplier, and its
    USD prices valued USDC at $1.0036 on the checked print (`docs/DX-LOG.md` #1–2).
-3. **The tape cannot see every route venue.** The proprietary AMMs that carry most Jupiter routes (GoonFi V2, BisonFi, Scorch,
-   Deriverse) are absent from the trade feed (`docs/DX-LOG.md` #4). The tape (being built) will report this; the guard is not affected
-   (it judges the quote itself).
+3. **The tape cannot see every route venue.** Five proprietary AMMs on Jupiter's routes (GoonFi V2, BisonFi, Scorch,
+   Deriverse, Denali) are absent from the trade feed, and at least one of them is in about 70 % of the recorded quotes (TSLA 100 %,
+   NVDA 97 %, MSTR 86 %, GOOGL 11 %; `docs/DX-LOG.md` #4). The tape (being built) will report this; the guard (being built) will
+   not be affected (it will judge the quote itself).
 4. **Size is where the premium lives.** First recorded hour, median buy premium vs the reference by size (bps): MSTR $50 +24.6 →
    $25k +154.2; GOOGL +1.2 → +30.7; NVDA −8.0 → +1.9; TSLA −3.0 → +4.6. The premium rises with size, so a size-aware guard can reach a
    different verdict at a different size on the same minute.
 
 ## 5. Core stock selection
-All ten pass. Kept the four named as expected candidates in the pre-build architecture (written after the 2026-12-09 probe, before the kill
-test and the backfill): **NVDA, TSLA, MSTR, GOOGL**. NVDA, TSLA and GOOGL hold three of the four
+All ten pass. Selected after this run: **NVDA, TSLA, MSTR, GOOGL**, the four our build plan named as expected candidates. NVDA, TSLA and GOOGL hold three of the four
 deepest Solana pools among the ten ($1.3M–$2.35M; CRCL is the other). MSTR's pool is smaller ($0.7M) and is kept for its
 behaviour: the steepest size curve and 38 weekend dislocation hours in the backfill (`docs/BACKFILL.md`). Together they span
-what is worth showing: MSTR's steep curve, GOOGL's moderate one, and NVDA/TSLA quoting near the reference. AAPL and CRCL were recorded as hedges until this run; their collection stopped at 21:05 UTC.
+what is worth showing: MSTR's steep curve, GOOGL's moderate one, and NVDA/TSLA quoting near the reference. AAPL and CRCL were recorded as hedges until this run (last snapshot 21:02 UTC; the collector restarted without them at
+21:05 UTC).
