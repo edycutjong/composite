@@ -7,6 +7,9 @@ import {
 export const MEMO_PROGRAM = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr';
 export const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 export const TX_MAX_BYTES = 1232;
+/** Memo v2 with one signer and a ~155 B composite memo measured 69,680 CU on mainnet simulation (2026-12-11); budget 90k. */
+export const MEMO_CU = 90_000;
+export const COMPUTE_BUDGET_PROGRAM = 'ComputeBudget111111111111111111111111111111';
 
 export interface Rpc { url: string; headers: Record<string, string> }
 
@@ -58,7 +61,7 @@ export async function buildV0(r: Rpc, payer: PublicKey, ixs: TransactionInstruct
 /** Memo-only refusal receipt (T2): a small priority fee + the memo. No transfer, no swap. */
 export async function buildMemoOnly(r: Rpc, payer: PublicKey, memo: string, microLamports = 20_000): Promise<BuiltTx> {
   return buildV0(r, payer, [
-    ComputeBudgetProgram.setComputeUnitLimit({ units: 30_000 }),
+    ComputeBudgetProgram.setComputeUnitLimit({ units: MEMO_CU + 10_000 }),
     ComputeBudgetProgram.setComputeUnitPrice({ microLamports }),
     memoIx(memo, payer),
   ]);

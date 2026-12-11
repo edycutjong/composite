@@ -2,8 +2,8 @@
 // The quote is fetched with slippageBps = 0 (accepted, P1a kill test: otherAmountThreshold = outAmount); after the
 // verdict, slippageBps = floor(min(L, cap) − premium) is written into that response so Jupiter's on-chain min-out
 // encodes the line and the swap reverts rather than fill above it. A sign-time re-quote re-runs the whole guard.
-import { PublicKey } from '@solana/web3.js';
-import { buildV0, loadAlts, memoIx, toIx, USDC_MINT, type BuiltTx, type JupIx, type Rpc } from './solana.js';
+import { ComputeBudgetProgram, PublicKey } from '@solana/web3.js';
+import { buildV0, COMPUTE_BUDGET_PROGRAM, loadAlts, MEMO_CU, memoIx, toIx, USDC_MINT, type BuiltTx, type JupIx, type Rpc } from './solana.js';
 
 export const JUP_BASE = process.env.JUPITER_BASE || 'https://lite-api.jup.ag/swap/v1';
 export const JUP_PROGRAM = 'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4';
@@ -74,8 +74,13 @@ export async function buildGuardedSwap(r: Rpc, user: string, judged: JupQuote, s
   const q = lockLine(judged, slippageBps);
   const si = await swapInstructions(q, user);
   const payer = new PublicKey(user);
+  // Jupiter's dynamic CU limit covers the swap only; the memo needs its own budget, so the limit is replaced (ix tag 2 =
+  // SetComputeUnitLimit) by the swap's measured limit + MEMO_CU. Jupiter's price instruction is kept as is.
+  const cb = (si.computeBudgetInstructions ?? []).filter((ix) => !(ix.programId === COMPUTE_BUDGET_PROGRAM && Buffer.from(ix.data, 'base64')[0] === 2));
+  const swapCu = si.computeUnitLimit ?? 300_000;
   const ixs = [
-    ...(si.computeBudgetInstructions ?? []).map(toIx),
+    ComputeBudgetProgram.setComputeUnitLimit({ units: Math.min(1_400_000, swapCu + MEMO_CU) }),
+    ...cb.map(toIx),
     ...(si.setupInstructions ?? []).map(toIx),
     toIx(si.swapInstruction),
     ...(si.cleanupInstruction ? [toIx(si.cleanupInstruction)] : []),
