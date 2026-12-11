@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { cmp, fx, sha256Hex } from './canonical.js';
 import { ENGINE_VERSION, PARAMS, PARAMS_VERSION, type Params } from './params.js';
 import { capWeights, median, weightedMedian } from './stats.js';
 import type { Constituent, DerivativeRow, Reference, RowStatus, RwaTicker, VenueClass, VenuePrice } from './types.js';
@@ -21,6 +21,8 @@ export interface ReferenceInput {
   mintMeta?: { mint: string; dec: number; mult: string } | null;
   venues: VenueTable;
   params?: Params;
+  /** Per-stock frozen floor (config/params.json); defaults to params.floor_bps. Not part of the hash (step 6). */
+  floorBps?: number;
 }
 
 // Solana addresses arrive UPPER-CASED in ticker rows (probe row 9), so a base58 regex cannot be used:
@@ -99,7 +101,7 @@ export function venuePrices(rows: Constituent[]): Omit<VenuePrice, 'weight'>[] {
   }));
 }
 
-function weigh(vs: Omit<VenuePrice, 'weight'>[], p: Params): VenuePrice[] {
+export function weigh(vs: Omit<VenuePrice, 'weight'>[], p: Params): VenuePrice[] {
   const n = vs.length;
   if (n === 0) return [];
   const itemCap = n <= 1 ? 1 : Math.max(p.venue_cap_floor, 1 / (n - 1));
@@ -107,14 +109,25 @@ function weigh(vs: Omit<VenuePrice, 'weight'>[], p: Params): VenuePrice[] {
   return vs.map((v, i) => ({ ...v, weight: w[i]! }));
 }
 
-const fx = (x: number | null | undefined, dp: number) => (x == null || !Number.isFinite(x) ? null : x.toFixed(dp));
+/** Rows that can never enter the reference: Solana-hosted by venue class or by the identity gate (step 2). */
+export const isSolanaHosted = (c: Pick<Constituent, 'status'>) => c.status === 'solana-venue' || c.status === 'solana-identity';
 
+/**
+ * Snapshot hash (architecture step 6): sha256 of canonical JSON over the reference's INPUTS and the reference.
+ * Solana-hosted rows are recorded and displayed beside the snapshot but are not inputs of `P`, so they are not hashed
+ * (invariant I1: adding, removing or perturbing a Solana-hosted row leaves P, u and the hash unchanged).
+ * Order = byte-order on (venue_id, coin_id, base, target, price) — never locale collation.
+ */
 export function snapshotHash(r: Pick<Reference, 'stock_id' | 'ts_minute' | 'engine_version' | 'constituents' | 'P' | 'u_raw_bps'>, mintMeta: ReferenceInput['mintMeta']): string {
-  const cs = [...r.constituents]
-    .sort((a, b) => (a.venue_id + '\u0000' + (a.coin_id ?? '') + '\u0000' + a.base + '\u0000' + a.target).localeCompare(b.venue_id + '\u0000' + (b.coin_id ?? '') + '\u0000' + b.base + '\u0000' + b.target))
-    .map((c) => ({ venue_id: c.venue_id, coin_id: c.coin_id, base: c.base, target: c.target, class: c.venue_class, price: fx(c.price_usd, 6), vol: fx(c.vol_usd, 2), age_s: c.age_s, status: c.status }));
-  const canon = JSON.stringify({ stock_id: r.stock_id, ts_minute: r.ts_minute, engine_version: r.engine_version, constituents: cs, mint_meta: mintMeta ?? null, P: fx(r.P, 6), u_raw: fx(r.u_raw_bps, 2) });
-  return createHash('sha256').update(canon).digest('hex');
+  const key = (c: Constituent) => [c.venue_id, c.coin_id ?? '', c.base, c.target, fx(c.price_usd, 6) ?? '', fx(c.vol_usd, 2) ?? '', String(c.age_s ?? '')].join('\u0000');
+  const cs = r.constituents
+    .filter((c) => !isSolanaHosted(c))
+    .map((c) => ({ c, k: key(c) }))
+    .sort((a, b) => cmp(a.k, b.k))
+    .map(({ c }) => ({ venue_id: c.venue_id, coin_id: c.coin_id, base: c.base, target: c.target, class: c.venue_class, price: fx(c.price_usd, 6), vol: fx(c.vol_usd, 2), age_s: c.age_s, status: c.status }));
+  const mm = mintMeta ? { mint: mintMeta.mint, dec: mintMeta.dec, mult: mintMeta.mult } : null;
+  const canon = JSON.stringify({ stock_id: r.stock_id, ts_minute: r.ts_minute, engine_version: r.engine_version, constituents: cs, mint_meta: mm, P: fx(r.P, 6), u_raw: fx(r.u_raw_bps, 2) });
+  return sha256Hex(canon);
 }
 
 export function computeReference(input: ReferenceInput): Reference {
@@ -130,7 +143,7 @@ export function computeReference(input: ReferenceInput): Reference {
   const P_spot = weightedMedian(spot.map((v) => ({ v: v.price, w: v.weight })));
   const mad_w = P == null ? null : weightedMedian(venues.map((v) => ({ v: Math.abs(v.price - P), w: v.weight })));
   const u_raw_bps = P == null || mad_w == null ? null : (p.k * 1.4826 * mad_w) / P * 1e4;
-  const u_bps = u_raw_bps == null ? null : Math.max(u_raw_bps, p.floor_bps);
+  const u_bps = u_raw_bps == null ? null : Math.max(u_raw_bps, input.floorBps ?? p.floor_bps);
   const n_eff = venues.length ? 1 / venues.reduce((s, v) => s + v.weight * v.weight, 0) : null;
   const n_classes = new Set(venues.map((v) => v.venue_class)).size;
   const ref_age_s = venues.length ? weightedMedian(venues.map((v) => ({ v: v.age_s, w: v.weight }))) : null;
@@ -164,4 +177,34 @@ export function computeReference(input: ReferenceInput): Reference {
     verdict, reasons, fill_armed, venues, constituents: rows, counts, identity_only_excluded, unclassified_venues,
     sha256: snapshotHash(base, input.mintMeta),
   };
+}
+
+/** P recomputed from a venue list (used by the leave-one-venue-out floor calibration). */
+export function referenceFromVenues(vs: Omit<VenuePrice, 'weight'>[], p: Params = PARAMS): number | null {
+  return weightedMedian(weigh(vs, p).map((v) => ({ v: v.price, w: v.weight })));
+}
+
+export interface SnapshotState {
+  move_bps: number | null;
+  verdict: Reference['verdict'];
+  reasons: string[];
+  fill_armed: boolean;
+}
+
+/**
+ * Time-dependent part of a snapshot: the reference's own move since the previous snapshot (step 5) and the final
+ * reference verdict. `move_bps > cap_bps` → STALE ("reference moving"). The previous snapshot must be at most
+ * `snapshot_max_age_s` older, otherwise move is unknown → STALE ("no-previous"): FILL never arms on an unmeasured move.
+ */
+export function finalizeSnapshot(ref: Pick<Reference, 'P' | 'verdict' | 'reasons' | 'fill_armed' | 'ts'>, prev: { P: number | null; ts: string } | null, p: Params = PARAMS): SnapshotState {
+  const reasons = [...ref.reasons];
+  let verdict = ref.verdict;
+  let move_bps: number | null = null;
+  const prevOk = prev && prev.P != null && Date.parse(ref.ts) - Date.parse(prev.ts) <= p.snapshot_max_age_s * 1000;
+  if (ref.P != null && prevOk) move_bps = (Math.abs(ref.P - prev!.P!) / ref.P) * 1e4;
+  if (verdict === 'OK') {
+    if (move_bps == null) { verdict = 'STALE'; reasons.push('no-previous'); }
+    else if (move_bps > p.cap_bps) { verdict = 'STALE'; reasons.push('reference-moving'); }
+  }
+  return { move_bps, verdict, reasons, fill_armed: ref.fill_armed && verdict === 'OK' };
 }

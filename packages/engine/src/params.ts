@@ -1,6 +1,6 @@
 // Engine parameters (architecture §Guard maths). Starting values; the calibration window may change
 // structural_*, min_vol_usd and floor_bps ONCE before any figure is reported, logged with a new params_version.
-export const ENGINE_VERSION = 'engine-v0.1';
+export const ENGINE_VERSION = 'engine-v1.0';
 export const PARAMS_VERSION = 'params-v0.1-precal';
 
 export const PARAMS = {
