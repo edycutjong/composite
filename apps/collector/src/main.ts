@@ -11,6 +11,7 @@ import { PARAMS, type Reference, type VenueTable } from '@composite/engine';
 import { computeReference } from '@composite/engine';
 import { readTick, type RawRecord, type RawTick, type MintInfo } from './derive.js';
 import { multAt, readMintMeta, type MintMeta } from './mint.js';
+import { normaliseTrade } from './trades.js';
 
 const args = process.argv.slice(2);
 const arg = (n: string, d?: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -19,7 +20,6 @@ const ONCE = args.includes('--once');
 const SINCE = arg('--since');
 const venues: VenueTable = JSON.parse(fs.readFileSync(new URL('../../../config/venues.json', import.meta.url), 'utf8'));
 
-const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 3 });
 const log = (m: string) => fs.appendFileSync(path.join(RAW, 'deriver.log'), `${new Date().toISOString()} ${m}\n`);
 
@@ -105,27 +105,14 @@ async function processTick(client: pg.PoolClient, rel: string, tick: RawTick, mi
     const mm = mintMeta.get(mint);
     for (const d of t.body?.data ?? []) {
       const a = d.attributes ?? {};
-      const buy = a.to_token_address === mint, sell = a.from_token_address === mint;
-      const direction = buy ? 'buy' : sell ? 'sell' : 'unknown';
-      const legUsd = Number(buy ? a.price_to_in_usd : a.price_from_in_usd);
-      const legAmt = Number(buy ? a.to_token_amount : a.from_token_amount);
-      const counterMint = buy ? a.from_token_address : a.to_token_address;
-      const counterAmt = Number(buy ? a.from_token_amount : a.to_token_amount);
-      const mult = mm ? multAt(mm, Date.parse(a.block_timestamp) / 1000) : null;
-      // GeckoTerminal amounts are raw/10^dec (no scaled-UI multiplier — checked on-chain, kill test), so shares = amount·mult.
-      // Its USD leg prices value USDC at its own USDC price (observed $1.0036 vs CoinGecko 0.9997), so USDC-paired prints are
-      // re-priced from the amounts with CoinGecko's USDC/USD of the same tick; other pairs keep GeckoTerminal's USD price (labelled).
-      const shares = mult && legAmt > 0 ? legAmt * mult : null;
-      const usdcPaired = counterMint === USDC_MINT && usdc != null;
-      const priceGt = mult && legUsd > 0 ? legUsd / mult : null;
-      const priceAmt = usdcPaired && shares ? (counterAmt * usdc!) / shares : null;
+      const n = normaliseTrade(a, mint, mm, usdc);
       trades.push({
         id: d.id, stock_id: t.stock, mint, coin_id: (t as any).coin_id ?? null, pool_address: a.pool_address ?? null, pool_dex: a.pool_dex ?? null,
-        ts: a.block_timestamp, tx_hash: a.tx_hash, tx_from: a.tx_from_address ?? null, kind: a.kind ?? null, direction,
-        kind_agrees: a.kind ? a.kind === direction : null, is_anomalous: a.is_anomalous ?? null,
-        price_usd: priceAmt ?? priceGt, price_src: priceAmt != null ? 'usdc-amounts' : 'gt-usd', price_usd_gt: priceGt,
-        counter_mint: counterMint ?? null, counter_amount: counterAmt || null,
-        volume_usd: Number(a.volume_in_usd) || null, stock_amount: shares, seen_in_file: rel,
+        ts: a.block_timestamp, tx_hash: a.tx_hash, tx_from: a.tx_from_address ?? null, kind: a.kind ?? null, direction: n.direction,
+        kind_agrees: n.kind_agrees, is_anomalous: a.is_anomalous ?? null,
+        price_usd: n.price_usd, price_src: n.price_src, price_usd_gt: n.price_usd_gt,
+        counter_mint: n.counter_mint, counter_amount: n.counter_amount,
+        volume_usd: Number(a.volume_in_usd) || null, stock_amount: n.shares, seen_in_file: rel,
       });
     }
   }
