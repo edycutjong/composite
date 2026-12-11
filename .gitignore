@@ -12,3 +12,5 @@ coverage/
 collector-out/
 /data/
 *.sqlite
+scripts/backfill/raw/
+scripts/backfill/*.json

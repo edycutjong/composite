@@ -83,4 +83,4 @@ Earlier attempts on the same day: one with backward paging over the whole window
 covered only the window's last hours, a biased sample) and one sequential stratified run (565 calls; its two finished NVDA jobs
 are reused above). WP-1 total ≈ 3.8k calls, under its 11k cap.
 
-Reproduce: the scripts live in the project kitchen (not this repo); the raw pages are kept there as gzip files, one per stock and weekend.
+Reproduce: `COINGECKO_API_KEY=… PRIMARY_ONLY=1 node scripts/backfill/backfill.mjs` (≈ 3k calls), then `node scripts/backfill/analyze.mjs` and `node scripts/backfill/report.mjs`; run `pnpm tsx scripts/backfill/mintmeta.ts` first (mint decimals + multipliers read on-chain, USDC/USD chart). Raw pages go to `scripts/backfill/raw/` (git-ignored, ~150 MB).
