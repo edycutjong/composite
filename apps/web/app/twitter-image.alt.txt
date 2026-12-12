@@ -1,1 +1,1 @@
-Composite refuses a $5,000 MSTRx buy at the recorded 05:06 UTC quote: +74.20 bps over the fair price against a line of 63.01 — $36.82 above fair, $5.56 beyond the line.
+Composite refuses a $5,000 MSTRx buy at the recorded Sat 12 Dec 05:06 UTC quote (replay): +74.20 bps over the fair price against its line of 63.01 — $36.82 over fair, $5.56 of it past the line. No swap built.
