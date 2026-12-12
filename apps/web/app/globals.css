@@ -1,4 +1,4 @@
-/* Composite — paper-ticker-tape on salmon financial paper (specs/design.md §4; palette pasted, never edited here).
+/* Composite — paper-ticker-tape on salmon financial paper.
    --before / --after appear ONLY on stamps, the verdict line and tape deviation marks. No shadows, no gradients,
    no rounded cards: slips have square corners and a perforated edge. */
 :root {
@@ -86,7 +86,7 @@ input[type='range']:focus-visible { outline: 2px solid var(--ink); outline-offse
 .seg button { font-family: var(--font-data), monospace; font-size: 14px; min-height: 40px; padding: 6px 14px; background: transparent; border: 0; color: var(--ink); cursor: pointer; transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out); }
 .seg button + button { border-left: 1.5px solid var(--ink); }
 .seg button[aria-pressed='true'] { background: var(--ink); color: var(--tape); }
-.seg button:hover:not([aria-pressed='true']):not(:disabled) { background: var(--tape); }
+.seg button:hover:not([aria-pressed='true']):not(:disabled) { background: color-mix(in srgb, var(--rule) 45%, transparent); }
 .seg button:disabled { color: var(--muted); cursor: not-allowed; text-decoration: line-through; }
 
 /* ---------------------------------------------------------------- guard layout */
@@ -199,6 +199,10 @@ input[type='range']:focus-visible { outline: 2px solid var(--ink); outline-offse
 .integr summary::-webkit-details-marker { display: none; }
 .integr summary::before { content: '+'; display: inline-block; width: 14px; transition: transform 160ms var(--ease-out); }
 .integr[open] summary::before { content: '−'; }
+.integr summary { transition: color 140ms var(--ease-out); text-underline-offset: 4px; }
+.integr summary:hover { text-decoration: underline; text-decoration-thickness: 1.5px; }
+.integr summary:hover::before { transform: scale(1.3); }
+.integr summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .foot { border-top: 1px solid var(--rule); margin-top: 40px; padding: 18px 24px 28px; max-width: 1240px; margin-left: auto; margin-right: auto; font-size: 15px; color: var(--muted); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
 /* ---------------------------------------------------------------- tape page */

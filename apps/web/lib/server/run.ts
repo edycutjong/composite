@@ -30,7 +30,7 @@ export function clampInputs(r: GuardRequest) {
 }
 
 /**
- * The replay hero minute, by the written rule (specs/seed-data.md, not taste): among recorded minutes AFTER the
+ * The replay hero minute, by a written rule, not taste: among recorded minutes AFTER the
  * calibration cut, with quotes at all 4 sizes, the US regular session closed, ≥ 3 eligible non-Solana venues and
  * ≥ 2 classes, the minute where the $5,000 buy's gap (premium − L at τ = 0) is largest; ties → earliest. If no
  * minute has gap > 0 it is still the largest-gap minute (it then shows FILL ARMED, honestly). Cached 10 min per stock.

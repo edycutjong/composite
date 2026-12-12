@@ -293,7 +293,7 @@ for (const [lbl, t0s, t1s] of [['first US session (Mon 01:00 UTC)', '2026-12-14T
   monday[lbl] = rows;
 }
 
-// replay hero minute per stock, by the written rule (specs/seed-data.md): after the calibration cut, quotes at all 4
+// replay hero minute per stock, by the written rule: after the calibration cut, quotes at all 4
 // sizes, regular session closed, ≥ 3 venues and ≥ 2 classes, judged (FILL/REFUSE) → the largest $5,000 gap (premium − L,
 // τ = 0), ties earliest; the median minute is printed beside it so the reader sees the hero is a tail.
 const replay: Record<string, unknown> = {};
@@ -390,7 +390,7 @@ for (const s of CORE) { const v: any = (accuracy[s] as any).vs_coingecko_aggrega
 md.push('', `(c) **Monday-open test** — distance (bps) of each overnight series at the last closed minute from P_spot one hour after the session opens:`, '');
 for (const [lbl, rows] of Object.entries(monday)) { md.push(`- ${lbl}: ${CORE.map((s) => { const r: any = (rows as any)[s]; return r === 'pending' ? `${TICKER[s]} pending` : `${TICKER[s]} P ${sg(r.P)} · P_spot ${sg(r.P_spot)} · perp ${sg(r.perp_median)} · Jupiter $500 ${sg(r.jupiter_500)}`; }).join('; ')}`); }
 
-md.push('', `## Replay hero minute (rule in specs/seed-data.md, applied by this script)`, '', `| stock | candidate minutes | hero minute | hero gap at $5,000 | median minute | median gap |`, `|---|---|---|---|---|---|`);
+md.push('', `## Replay hero minute (rule: after the calibration cut, all 4 sizes quoted, NYSE closed, ≥ 3 venues and ≥ 2 classes, a judged FILL/REFUSE minute → the largest $5,000 gap = premium − line at τ = 0, ties earliest)`, '', `| stock | candidate minutes | hero minute | hero gap at $5,000 | median minute | median gap |`, `|---|---|---|---|---|---|`);
 for (const s of CORE) { const x: any = replay[s]; md.push(`| ${TICKER[s]} | ${x.candidates} | ${x.hero ? `${x.hero.minute} (${x.hero.verdict})` : '–'} | ${x.hero ? sg(x.hero.gap_bps) : '–'} | ${x.median ? `${x.median.minute} (${x.median.verdict})` : '–'} | ${x.median ? sg(x.median.gap_bps) : '–'} |`); }
 md.push('', `## Coverage and precision limits`, '',
   `- Trades: ${counts.rows_all_mints} feed rows in the window; the tape uses the primary xStocks mint's USDC-paired prints (${counts.rows_primary_usdc} rows → ${report.counts.tx_buys} buy / ${report.counts.tx_sells} sell transactions, one per tx_hash). Excluded and counted: ${counts.rows_other_mints} rows of other issuers' mints (a different token is a different instrument), ${counts.rows_primary_not_usdc} primary-mint rows not paired with USDC, ${counts.anomalous} anomalous prints; direction comes from addresses, and the feed's own \`kind\` disagreed on ${counts.kind_disagrees} rows.`,
