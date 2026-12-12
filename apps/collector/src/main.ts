@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
 import { computeReference, ENGINE_VERSION, finalizeSnapshot, loadFrozen, PARAMS_VERSION, regimeOf, type Reference, type VenueTable } from '@composite/engine';
-import { readTick, type RawRecord, type RawTick, type MintInfo } from './derive.js';
+import { partialPages, readTick, type RawRecord, type RawTick, type MintInfo } from './derive.js';
 import { multAt, readMintMeta, type MintMeta } from './mint.js';
 import { normaliseTrade } from './trades.js';
 
@@ -72,7 +72,15 @@ async function processTick(client: pg.PoolClient, rel: string, tick: RawTick, mi
     const prevRow = await client.query('select ref_price, ts from snapshots where stock_id=$1 and ts_minute < $2 order by ts_minute desc limit 1', [id, ref.ts_minute]);
     const pr = prevRow.rows[0];
     const fin = finalizeSnapshot(ref, pr ? { P: pr.ref_price == null ? null : Number(pr.ref_price), ts: new Date(pr.ts).toISOString() } : null);
-    const move = fin.move_bps, verdict = fin.verdict, reasons = fin.reasons;
+    const move = fin.move_bps;
+    let verdict = fin.verdict, reasons = fin.reasons, fillArmed = fin.fill_armed;
+    // A partial tick is still recorded (and hashed as computed) but never FILL-armed: STALE 'partial-pages:…'.
+    const partial = partialPages(recs, id);
+    if (partial) {
+      reasons = [...reasons, partial];
+      if (verdict === 'OK') verdict = 'STALE';
+      fillArmed = false;
+    }
     await client.query(
       `insert into snapshots (stock_id, ts, ts_minute, engine_version, params_version, ref_price, ref_price_spot, u_raw_bps, u_bps, mad_w,
          n_venues, n_classes, n_eff, top_issuer_share, ref_age_s, move_bps, verdict_ref, reasons, fill_armed, cg_aggregate, usdc_usd, sha256,
@@ -86,7 +94,7 @@ async function processTick(client: pg.PoolClient, rel: string, tick: RawTick, mi
          raw_file=excluded.raw_file, identity_only_excluded=excluded.identity_only_excluded, regime=excluded.regime
        where snapshots.raw_file = excluded.raw_file` : 'nothing'}`,
       [id, ref.ts, ref.ts_minute, ref.engine_version, PV, ref.P, ref.P_spot, ref.u_raw_bps, ref.u_bps, ref.mad_w,
-        ref.n_venues, ref.n_classes, ref.n_eff, ref.top_issuer_share, ref.ref_age_s, move, verdict, reasons, fin.fill_armed,
+        ref.n_venues, ref.n_classes, ref.n_eff, ref.top_issuer_share, ref.ref_age_s, move, verdict, reasons, fillArmed,
         agg[id] ?? null, usdc, ref.sha256, JSON.stringify(ref.counts), JSON.stringify(ref.venues.map((v) => [v.venue_id, v.venue_class, v.price, v.vol_usd, v.age_s, v.n_rows, Number(v.weight.toFixed(6))])),
         JSON.stringify(compact(ref)), rel, ref.identity_only_excluded, regimeOf(ref.ts_minute)],
     );

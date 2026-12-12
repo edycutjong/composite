@@ -20,6 +20,17 @@ export function readTick(file: string): RawTick {
   return JSON.parse(zlib.gunzipSync(fs.readFileSync(file)).toString('utf8'));
 }
 
+/**
+ * A tick with a failed page (HTTP error, timeout, credit-ceiling skip) is partial for a stock: perp venues on a failed
+ * derivatives page, or a later ticker page of that stock, are missing, so its reference would come from a subset.
+ * Returns the reason, or null when every page the capture asked for came back 200.
+ */
+export function partialPages(recs: RawRecord[], stock: string): string | null {
+  if (recs.some((r) => r.kind === 'derivatives' && r.status !== 200)) return 'partial-pages:derivatives';
+  if (recs.some((r) => r.kind === 'tickers' && r.stock === stock && r.status !== 200)) return 'partial-pages:tickers';
+  return null;
+}
+
 export interface MintInfo { solana: { coin_id: string; mint: string }[]; primary: string | null }
 
 export function deriveTick(tick: RawTick, venues: VenueTable, mints: Record<string, MintInfo>): Reference[] {
