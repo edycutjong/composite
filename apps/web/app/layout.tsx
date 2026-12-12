@@ -12,7 +12,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://composite-sand.vercel.app'),
   title: 'Composite — a fair price for tokenized stocks while NYSE sleeps',
   description: 'One fair price per tokenized stock from the non-Solana venues CoinGecko lists, and a Solana swap that refuses to trade through it. Powered by CoinGecko API.',
-  openGraph: { title: 'Composite', description: 'A Solana swap that refuses to trade through the fair price — with the reason and the dollar cost.', siteName: 'Composite' },
+  openGraph: { title: 'Composite', description: 'A Solana swap that refuses to trade through the fair price — with the reason and the dollar cost.', siteName: 'Composite', type: 'website', url: '/' },
+  // og:image / twitter:image / icons come from the app/ file conventions (opengraph-image.png, twitter-image.png, icon.svg, apple-icon.png);
+  // Next appends a content hash to their URLs, so a re-rendered card is never served from a platform's stale cache.
+  twitter: { card: 'summary_large_image', title: 'Composite', description: 'A Solana swap that refuses to trade through the fair price — with the reason and the dollar cost.' },
 };
 export const viewport: Viewport = { themeColor: '#F3DFD0', width: 'device-width', initialScale: 1 };
 
