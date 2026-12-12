@@ -14,7 +14,8 @@ export interface RawRecord {
   mint?: string;
   size_usd?: number;
 }
-export interface RawTick { schema: string; tick_start: string; tick: number; records: RawRecord[] }
+/** v1.1 adds `mints`: the token map in force when the tick was captured (prefer it over the mutable state.json). */
+export interface RawTick { schema: string; tick_start: string; tick: number; records: RawRecord[]; mints?: Record<string, MintInfo> }
 
 export function readTick(file: string): RawTick {
   return JSON.parse(zlib.gunzipSync(fs.readFileSync(file)).toString('utf8'));

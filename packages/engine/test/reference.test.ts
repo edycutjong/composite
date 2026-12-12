@@ -86,3 +86,21 @@ describe('reference', () => {
     expect(c.sha256).not.toBe(a.sha256);
   });
 });
+
+// a2a arch r01: the freeze is enforced in code — a params.ts edit after the freeze stops every consumer.
+import { writeFileSync } from 'node:fs';
+import { assertFrozenMatchesCode, loadFrozen } from '../src/frozen.js';
+import { ENGINE_VERSION, PARAMS } from '../src/params.js';
+describe('freeze enforcement (I8)', () => {
+  const f = { params_version: 'params-test', engine_version: ENGINE_VERSION, global: { ...PARAMS } as Record<string, unknown> } as Parameters<typeof assertFrozenMatchesCode>[0];
+  it('the committed freeze matches the code', () => expect(loadFrozen()?.params_version).toMatch(/^params-v1\.0-/));
+  it('matching params pass', () => expect(() => assertFrozenMatchesCode(f)).not.toThrow());
+  it('a drifted param throws', () => expect(() => assertFrozenMatchesCode({ ...f, global: { ...f.global, min_vol_usd: 1 } } as unknown as typeof f)).toThrow(/min_vol_usd/));
+  it('another engine version throws', () => expect(() => assertFrozenMatchesCode({ ...f, engine_version: 'engine-v0.9' })).toThrow(/engine/));
+  it('a missing file is "not frozen"; a corrupt one throws', () => {
+    expect(loadFrozen('/nonexistent/params.json')).toBeNull();
+    const tmp = `${process.env.TMPDIR ?? '/tmp'}/composite-bad-params.json`;
+    writeFileSync(tmp, '{"params_version": "x", ');
+    expect(() => loadFrozen(tmp)).toThrow();
+  });
+});

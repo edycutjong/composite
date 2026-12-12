@@ -20,7 +20,7 @@ const arg = (name, dflt) => {
 const ONCE = args.includes('--once');
 const OUT = path.resolve(arg('--out', './collector-out'));
 
-const CG_BASE = 'https://pro-api.coingecko.com/api/v3';
+const CG_BASE = process.env.CAPTURE_CG_BASE || 'https://pro-api.coingecko.com/api/v3'; // override only for fault-injection tests
 const JUP_BASE = process.env.JUPITER_BASE || 'https://lite-api.jup.ag/swap/v1';
 const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 
@@ -32,7 +32,9 @@ const TICK_MS = 60_000;
 const TRADES_EVERY = 5; // ticks
 const META_EVERY = 60; // ticks (token map + /key)
 const MAX_TICKER_PAGES = 5;
-const CREDIT_CEILING = Number(process.env.CAPTURE_CREDIT_CEILING || 110_000); // own CoinGecko calls
+const CREDIT_CEILING = Number(process.env.CAPTURE_CREDIT_CEILING || 110_000); // own CoinGecko calls (retries included)
+// The key is shared with other projects: stop when the key's own monthly remainder (read hourly from /key) falls below this.
+const SHARED_RESERVE = Number(process.env.CAPTURE_SHARED_RESERVE || 25_000);
 const MIN_FREE_GIB = 5;
 
 function loadKey() {
@@ -75,6 +77,8 @@ async function get(source, url, headers = {}) {
   try {
     const res = await fetch(url, { headers: { accept: 'application/json', ...headers }, signal: AbortSignal.timeout(25_000) });
     rec.status = res.status;
+    const ra = res.headers.get('retry-after');
+    if (ra) rec.retry_after = ra;
     const text = await res.text();
     rec.ms = Date.now() - t0;
     rec.received_at = new Date().toISOString();
@@ -86,10 +90,26 @@ async function get(source, url, headers = {}) {
   }
   return rec;
 }
+// 429 / 5xx / network error → up to 2 retries inside the minute: Retry-After honoured (≤ 10 s), else 1.5 s·2^n + jitter.
+// One shared cooldown so a 429 on one page pauses the parallel calls too. Every attempt counts against the ceiling; the
+// failed attempts are kept on the record (`retries`) so the archive shows what happened.
+let cooldownUntil = 0;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function cg(pathq) {
-  if (state.cg_calls >= CREDIT_CEILING) return { source: 'coingecko', url: CG_BASE + pathq, skipped: 'credit-ceiling' };
-  state.cg_calls++;
-  return get('coingecko', CG_BASE + pathq, { 'x-cg-pro-api-key': KEY });
+  const url = CG_BASE + pathq;
+  const retries = [];
+  for (let attempt = 0; ; attempt++) {
+    if (state.cg_calls >= CREDIT_CEILING) return { source: 'coingecko', url, skipped: 'credit-ceiling', retries };
+    if (cooldownUntil > Date.now()) await sleep(cooldownUntil - Date.now());
+    state.cg_calls++;
+    const r = await get('coingecko', url, { 'x-cg-pro-api-key': KEY });
+    const transient = r.status === 429 || r.status === 0 || r.status >= 500;
+    if (!transient || attempt === 2) { if (retries.length) r.retries = retries; return r; }
+    retries.push({ status: r.status, ms: r.ms, at: r.fetched_at, ...(r.retry_after ? { retry_after: r.retry_after } : {}) });
+    const wait = Math.min(10_000, Number(r.retry_after) > 0 ? Number(r.retry_after) * 1000 : 1500 * 2 ** attempt + Math.floor(Math.random() * 500));
+    if (r.status === 429) cooldownUntil = Math.max(cooldownUntil, Date.now() + wait);
+    await sleep(wait);
+  }
 }
 async function jup(pathq) {
   state.jup_calls++;
@@ -161,7 +181,9 @@ function writeTick(tickStart, recs) {
   // Never overwrite: a restart inside the same minute writes a second file for that minute.
   let file = path.join(dir, `${iso.slice(0, 16).replace(/[:]/g, '')}Z.json.gz`);
   if (fs.existsSync(file)) file = file.replace(/\.json\.gz$/, `-t${state.ticks}.json.gz`);
-  const payload = { schema: 'composite.raw.v1', tick_start: iso, tick: state.ticks, records: recs };
+  // v1.1: the token map in force is archived with every tick (state.json is overwritten hourly), so a re-derivation
+  // never depends on today's CoinGecko token list. Zero extra calls.
+  const payload = { schema: 'composite.raw.v1.1', tick_start: iso, tick: state.ticks, mints: state.mints, records: recs };
   fs.writeFileSync(file + '.tmp', zlib.gzipSync(JSON.stringify(payload)));
   fs.renameSync(file + '.tmp', file);
   return file;
@@ -178,6 +200,11 @@ async function runTick(tickStart) {
   const stocks = hedgeTick ? [...CORE, ...HEDGE] : CORE;
   if (n % META_EVERY === 0 || Object.keys(state.mints).length < CORE.length + HEDGE.length) {
     const k = await cg('/key'); k.kind = 'key'; recs.push(k);
+    const remaining = Number(k.body?.current_remaining_monthly_calls);
+    if (k.status === 200 && Number.isFinite(remaining) && remaining < SHARED_RESERVE) {
+      log(`SHARED RESERVE: key has ${remaining} monthly calls left < ${SHARED_RESERVE} — stopping after this tick (other projects share it)`);
+      stopping = true;
+    }
     await refreshMints([...CORE, ...HEDGE].filter((id) => n % META_EVERY === 0 || !state.mints[id]), recs);
   }
   const cgJobs = [

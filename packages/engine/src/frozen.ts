@@ -3,7 +3,7 @@
 // re-derives every stored snapshot.
 import fs from 'node:fs';
 import { bucketFor, SIZE_BUCKETS, type SizeBucket } from './calibrate.js';
-import { PARAMS } from './params.js';
+import { ENGINE_VERSION, PARAMS } from './params.js';
 
 export interface StockCalibration {
   floor_bps: number;
@@ -30,8 +30,23 @@ export interface FrozenParams {
 
 export const PARAMS_FILE = new URL('../../../config/params.json', import.meta.url);
 
+/**
+ * The frozen calibration, enforced: no file → null (not frozen yet); a file that does not parse, or whose engine version
+ * or global params differ from the code's, throws — the freeze is checked in code, not asserted in prose (I8). A change
+ * to params.ts after the freeze therefore stops the deriver, the guard CLI, the receipts script and the verifier.
+ */
 export function loadFrozen(file: URL | string = PARAMS_FILE): FrozenParams | null {
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')) as FrozenParams; } catch { return null; }
+  if (!fs.existsSync(file)) return null;
+  const f = JSON.parse(fs.readFileSync(file, 'utf8')) as FrozenParams;
+  assertFrozenMatchesCode(f);
+  return f;
+}
+
+export function assertFrozenMatchesCode(f: Pick<FrozenParams, 'params_version' | 'engine_version' | 'global'>, engineVersion = ENGINE_VERSION, params: Record<string, unknown> = PARAMS as unknown as Record<string, unknown>): void {
+  const g = (f.global ?? {}) as Record<string, unknown>;
+  const diffs = [...new Set([...Object.keys(g), ...Object.keys(params)])].filter((k) => g[k] !== params[k]).map((k) => `${k}: frozen ${String(g[k])} ≠ code ${String(params[k])}`);
+  if (f.engine_version !== engineVersion) diffs.unshift(`engine: frozen ${f.engine_version} ≠ code ${engineVersion}`);
+  if (diffs.length) throw new Error(`code drifted from the freeze ${f.params_version}: ${diffs.join('; ')} — revert, or re-freeze as a new params_version and --rederive (I8)`);
 }
 
 /** structural_bps for a stock at a size (next larger bucket). null → that stock/size cannot arm FILL. */

@@ -178,7 +178,7 @@ async function pass() {
     const client = await pool.connect();
     try {
       await client.query('begin');
-      const refs = await processTick(client, rel, tick, mints);
+      const refs = await processTick(client, rel, tick, tick.mints ?? mints);
       await client.query('commit');
       for (const [id, r] of refs) latest[id] = { ts: r.ts, P: r.P, u_bps: r.u_bps, verdict: r.verdict, n_eff: r.n_eff, ref_age_s: r.ref_age_s };
       n++;

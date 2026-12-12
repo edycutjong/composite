@@ -34,7 +34,8 @@ const bad: string[] = [];
 for (const [file, rs] of byFile) {
   const p = path.join(RAW, file);
   if (!fs.existsSync(p)) { missingRaw += rs.length; continue; }
-  const { snaps } = deriveTickFull(readTick(p), { venues, mints, mintMeta }, new Map());
+  const tick = readTick(p);
+  const { snaps } = deriveTickFull(tick, { venues, mints: tick.mints ?? mints, mintMeta }, new Map());
   for (const r of rs) {
     if (r.engine_version !== ENGINE_VERSION) { older++; continue; }
     const s = snaps.find((x) => x.stock_id === r.stock_id);
@@ -44,4 +45,8 @@ for (const [file, rs] of byFile) {
 }
 console.log(`verify_offline ${from} → ${to}${stock ? ` (${stock})` : ''}: ${rows.length} stored snapshots · ${ENGINE_VERSION} rows re-derived: ${match} match, ${mismatch} mismatch · older-engine rows skipped: ${older} · raw file missing: ${missingRaw}`);
 for (const b of bad) console.log(`  MISMATCH ${b}`);
-process.exit(mismatch ? 1 : 0);
+// A verifier that skipped rows is not a pass: older-engine rows, missing raw pages or an empty window all fail
+// (pass --allow-older only while a --rederive is in progress).
+const allowOlder = process.argv.includes('--allow-older');
+if (!mismatch && (match === 0 || missingRaw > 0 || (older > 0 && !allowOlder))) console.log(`  FAIL: ${match === 0 ? 'nothing re-derived' : missingRaw ? `${missingRaw} rows without raw pages` : `${older} older-engine rows (re-derive them, or --allow-older)`}`);
+process.exit(mismatch || match === 0 || missingRaw > 0 || (older > 0 && !allowOlder) ? 1 : 0);
