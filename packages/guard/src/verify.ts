@@ -16,6 +16,13 @@ export interface VerifyInput {
   recheck: DecisionRecheckInput | null;
   /** T1 only: the signer's balance changes read from the confirmed transaction (fillOfTx). */
   fill?: { usdc_spent_raw: string; stock_received_raw: string } | null;
+  /** From the transaction's instructions (parseTxInstructions / memoOfTx): who paid, who signed the memo. */
+  fee_payer?: string | null;
+  memo_signers?: string[];
+  /** The wallet the receipt says signed (fixtures/receipts.json `wallet`). */
+  wallet?: string | null;
+  /** T1: route args decoded from the on-chain Jupiter instruction with the receipt's (inAmount, outAmount). */
+  onchain_route?: { slippage_bps: number } | null;
 }
 
 export interface DecisionRecheckInput {
@@ -89,11 +96,20 @@ export function verifyReceipt(v: VerifyInput): { pass: boolean; checks: VerifyCh
   add('stored raw pages re-derive the same hash (frozen engine)', m != null && v.rederived_snapshot_sha256 === m.snapshot_sha256, v.rederived_snapshot_sha256 ?? 'not re-derived');
   const d = v.receipt.decision_canon ? decision16FromCanon(v.receipt.decision_canon) : null;
   add('decision16 recomputes from the stored decision inputs', m != null && d === m.decision16, d ?? 'no decision inputs');
+  const payer = v.fee_payer ?? null;
+  add('memo signed by the fee payer = the receipt wallet', payer != null && (v.memo_signers ?? []).includes(payer) && (v.wallet == null || v.wallet === payer), `payer ${payer ?? '–'} · memo signers ${(v.memo_signers ?? []).join(',') || '–'}`);
   const canon = v.receipt.decision_canon;
   if (!canon || !v.recheck) add('decision re-derives from the stored snapshot', false, 'no stored snapshot / frozen params supplied');
   else {
     checks.push(...recheckDecision(canon, m?.verdict ?? v.receipt.verdict, v.recheck));
-    if (v.kind === 'T1') checks.push(...fillChecks(canon, v.recheck.quote, v.fill, v.recheck.snapshot.P));
+    if (v.kind === 'T1') {
+      // The on-chain instruction, not the memo, is what Jupiter enforced: its quoted_out and slippage must give the
+      // min-out the decision stored (a memo saying L = 11 bps over a swap allowing 500 bps fails here).
+      const ra = v.onchain_route ?? null;
+      const minOut = ra ? ((BigInt(v.recheck.quote.outAmount) * BigInt(10_000 - ra.slippage_bps)) / 10_000n).toString() : null;
+      add('the on-chain swap instruction carries the judged quote and the line\'s min-out', ra != null && minOut === canon.min_out, ra ? `slippage ${ra.slippage_bps} bps → min-out ${minOut} (stored ${canon.min_out})` : 'judged (in, quoted_out) not found in a Jupiter instruction');
+      checks.push(...fillChecks(canon, v.recheck.quote, v.fill, v.recheck.snapshot.P));
+    }
   }
   return { pass: checks.every((c) => c.pass), checks };
 }

@@ -2,7 +2,8 @@
 // architecture step 5 (USUAL vs POLICY), units from the mint account, the memo/decision16 format, and the on-chain
 // min-out arithmetic.
 import { describe, expect, it } from 'vitest';
-import { assertSwapIxs, signTimeCheck, decision16FromCanon, decodeRouteArgs, evaluate, fillOfTx, JUP_PROGRAM, lockLine, memoText, parseMemo, USDC_MINT, verifyReceipt, type GuardInput, type JupQuote, type SwapIxs } from '../src/index.js';
+import { Keypair, PublicKey, TransactionInstruction, TransactionMessage, VersionedTransaction } from '@solana/web3.js';
+import { assertSwapIxs, signTimeCheck, decision16FromCanon, decodeRouteArgs, evaluate, fillOfTx, JUP_PROGRAM, lockLine, MEMO_PROGRAM, memoText, parseMemo, parseTxInstructions, USDC_MINT, verifyReceipt, type GuardInput, type JupQuote, type SwapIxs } from '../src/index.js';
 
 const NOW = new Date('2026-12-12T03:00:40Z');
 const SHA = 'a'.repeat(64);
@@ -231,6 +232,23 @@ describe('a2a arch r01 — dollar figures are exact, not bps × size', () => {
   });
 });
 
+describe('a2a arch r01 — /verify reads instructions, not logs', () => {
+  it('parseTxInstructions: memo text + signers from the Memo program only; Jupiter data; fee payer', () => {
+    const payer = Keypair.generate().publicKey, spoofer = new PublicKey('Evi1Program11111111111111111111111111111111');
+    const jupData = Buffer.alloc(32, 7);
+    const msg = new TransactionMessage({ payerKey: payer, recentBlockhash: '11111111111111111111111111111111', instructions: [
+      new TransactionInstruction({ programId: spoofer, keys: [], data: Buffer.from('composite:v1|buy|forged') }), // could print a fake "Memo" log line
+      new TransactionInstruction({ programId: new PublicKey(JUP_PROGRAM), keys: [{ pubkey: payer, isSigner: true, isWritable: true }], data: jupData }),
+      new TransactionInstruction({ programId: new PublicKey(MEMO_PROGRAM), keys: [{ pubkey: payer, isSigner: true, isWritable: false }], data: Buffer.from('composite:v1|buy|real') }),
+    ] }).compileToV0Message();
+    const b64 = Buffer.from(new VersionedTransaction(msg).serialize()).toString('base64');
+    const t = parseTxInstructions(b64);
+    expect(t.fee_payer).toBe(payer.toBase58());
+    expect(t.memos).toEqual([{ text: 'composite:v1|buy|real', signers: [payer.toBase58()] }]);
+    expect(t.jupiter).toEqual([jupData.toString('base64')]);
+  });
+});
+
 describe('a2a arch r01 — sign-time re-quote (requote_drift_bps was defined, never used)', () => {
   const shown = evaluate(input(5));
   it('a fresh FILL within 10 bps signs', () => expect(signTimeCheck(shown, evaluate(input(12))).ok).toBe(true));
@@ -243,6 +261,7 @@ describe('a2a arch r01 — sign-time re-quote (requote_drift_bps was defined, ne
 });
 
 describe('I4 — receipt verification', () => {
+  const PAYER = 'Fu11UserWa11et1111111111111111111111111111';
   const inp = input(12);
   const ok = evaluate(inp);
   const recheck = { snapshot: { P: 180, u_raw_bps: 3, move_bps: 2 }, calib: { floor_bps: 5, structural_bps: 10 }, quote: { inAmount: inp.quote.inAmount, outAmount: inp.quote.outAmount } };
@@ -251,6 +270,7 @@ describe('I4 — receipt verification', () => {
     receipt: { memo: ok.memo, snapshot_sha256: SHA, decision16: ok.decision16, decision_canon: ok.decision_canon, verdict: ok.verdict },
     stored_snapshot_sha256: SHA, rederived_snapshot_sha256: SHA, recheck,
     fill: { usdc_spent_raw: inp.quote.inAmount, stock_received_raw: inp.quote.outAmount },
+    fee_payer: PAYER, memo_signers: [PAYER], wallet: PAYER, onchain_route: { slippage_bps: ok.slippage_bps! },
   };
   // A forger who edits the stored decision AND rewrites memo + decision16 to match passes the hash checks — not the re-run.
   const forged = (edit: Partial<NonNullable<typeof ok.decision_canon>>) => {
@@ -261,11 +281,11 @@ describe('I4 — receipt verification', () => {
   it('a consistent receipt passes every check', () => {
     const v = verifyReceipt(base);
     expect(v.pass).toBe(true);
-    expect(v.checks).toHaveLength(14); // 7 hash/memo + 5 decision re-run + 2 on-chain fill
+    expect(v.checks).toHaveLength(16); // 7 hash/memo + memo signer + 5 decision re-run + on-chain route + 2 on-chain fill
   });
   it('a consistent refusal receipt (T2) passes without a fill', () => {
     const inp2 = input(40); const r = evaluate(inp2);
-    const v = verifyReceipt({ kind: 'T2', memo_onchain: r.memo, tx_err: null, receipt: { memo: r.memo, snapshot_sha256: SHA, decision16: r.decision16, decision_canon: r.decision_canon, verdict: r.verdict }, stored_snapshot_sha256: SHA, rederived_snapshot_sha256: SHA, recheck: { ...recheck, quote: { inAmount: inp2.quote.inAmount, outAmount: inp2.quote.outAmount } } });
+    const v = verifyReceipt({ kind: 'T2', memo_onchain: r.memo, tx_err: null, receipt: { memo: r.memo, snapshot_sha256: SHA, decision16: r.decision16, decision_canon: r.decision_canon, verdict: r.verdict }, stored_snapshot_sha256: SHA, rederived_snapshot_sha256: SHA, recheck: { ...recheck, quote: { inAmount: inp2.quote.inAmount, outAmount: inp2.quote.outAmount } }, fee_payer: PAYER, memo_signers: [PAYER] });
     expect(v.pass).toBe(true);
     expect(v.checks.find((c) => c.name.startsWith('verdict follows'))?.detail).toContain('REFUSE:USUAL');
   });
@@ -278,6 +298,10 @@ describe('I4 — receipt verification', () => {
     ['a fill below min-out', { fill: { usdc_spent_raw: inp.quote.inAmount, stock_received_raw: (BigInt(ok.min_out!) - 1n).toString() } }],
     ['more USDC spent than judged', { fill: { usdc_spent_raw: (BigInt(inp.quote.inAmount) + 1n).toString(), stock_received_raw: inp.quote.outAmount } }],
     ['a T1 whose fill cannot be read', { fill: null }],
+    ['a memo signed by someone other than the fee payer', { memo_signers: ['Other1111111111111111111111111111111111111'] }],
+    ['a receipt filed under another wallet', { wallet: 'Other1111111111111111111111111111111111111' }],
+    ['a swap whose on-chain slippage is looser than the line (memo says one thing, Jupiter enforced another)', { onchain_route: { slippage_bps: 500 } }],
+    ['a T1 whose Jupiter instruction does not carry the judged quote', { onchain_route: null }],
   ])('the re-run fails on %s', (_n, over) => expect(verifyReceipt({ ...base, ...over } as typeof base).pass).toBe(false));
   it('fillOfTx reads the signer\'s own deltas (stock ATA created in the tx → no pre balance)', () => {
     const W = 'Fu11UserWa11et1111111111111111111111111111', other = 'Other1111111111111111111111111111111111111';

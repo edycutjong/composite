@@ -87,13 +87,48 @@ export function fillOfTx(tx: any, owner: string, stockMint: string): TxFill | nu
   return { usdc_spent_raw: (sum(pre, USDC_MINT) - sum(post, USDC_MINT)).toString(), stock_received_raw: (sum(post, stockMint) - sum(pre, stockMint)).toString() };
 }
 
-/** Memo text of a confirmed transaction (for /verify): reads the Memo program's log line; with a stock mint, also the signer's fill. */
-export async function memoOfTx(r: Rpc, sig: string, stockMint?: string): Promise<{ memo: string | null; slot: number | null; blockTime: number | null; err: unknown; signer: string | null; fill: TxFill | null } | null> {
-  const tx: any = await rpc(r, 'getTransaction', [sig, { encoding: 'json', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
+export interface TxInstructions {
+  fee_payer: string;
+  /** Every Memo-program instruction: its UTF-8 data and the accounts it names as signers. */
+  memos: { text: string; signers: string[] }[];
+  /** Data (base64) of every instruction that runs Jupiter v6. */
+  jupiter: string[];
+}
+
+/**
+ * Read a serialized transaction's own instructions (pure). /verify trusts these bytes, never a log line: any program
+ * in a transaction can print "Program log: Memo (len …)", but only the Memo program's instruction data is the memo.
+ * Program ids and signers are always static keys in a v0 message, so lookup tables are not needed here.
+ */
+export function parseTxInstructions(base64: string, jupProgram = 'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4'): TxInstructions {
+  const msg = VersionedTransaction.deserialize(Buffer.from(base64, 'base64')).message;
+  const keys = msg.staticAccountKeys.map((k) => k.toBase58());
+  const nSigners = msg.header.numRequiredSignatures;
+  const out: TxInstructions = { fee_payer: keys[0]!, memos: [], jupiter: [] };
+  for (const ix of msg.compiledInstructions) {
+    const program = keys[ix.programIdIndex];
+    if (program === MEMO_PROGRAM) out.memos.push({ text: Buffer.from(ix.data).toString('utf8'), signers: ix.accountKeyIndexes.filter((i) => i < nSigners).map((i) => keys[i]!) });
+    else if (program === jupProgram) out.jupiter.push(Buffer.from(ix.data).toString('base64'));
+  }
+  return out;
+}
+
+/** A confirmed transaction for /verify: its instructions (memo from the instruction data), status, and the fee payer's fill. */
+export async function memoOfTx(r: Rpc, sig: string, stockMint?: string): Promise<{ memo: string | null; memos: number; memo_signers: string[]; jupiter: string[]; slot: number | null; blockTime: number | null; err: unknown; signer: string | null; fill: TxFill | null } | null> {
+  let tx: any;
+  try {
+    tx = await rpc(r, 'getTransaction', [sig, { encoding: 'base64', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
+  } catch (e) {
+    // Composite builds v0 transactions; a newer version (-32015) cannot be one of its receipts → "not found", not a crash.
+    if (String(e).includes('-32015')) return null;
+    throw e;
+  }
   if (!tx) return null;
-  const line = (tx.meta?.logMessages ?? []).find((l: string) => l.startsWith('Program log: Memo (len '));
-  const memo = line ? line.replace(/^Program log: Memo \(len \d+\): /, '').replace(/^"|"$/g, '').replace(/\\"/g, '"') : null;
-  const keys = tx.transaction?.message?.accountKeys ?? [];
-  const signer: string | null = keys[0] ?? null;
-  return { memo, slot: tx.slot ?? null, blockTime: tx.blockTime ?? null, err: tx.meta?.err ?? null, signer, fill: stockMint && signer ? fillOfTx(tx, signer, stockMint) : null };
+  const ixs = parseTxInstructions(tx.transaction[0]);
+  const composite = ixs.memos.filter((m) => m.text.startsWith('composite:'));
+  const signer = ixs.fee_payer;
+  return {
+    memo: composite.length === 1 ? composite[0]!.text : null, memos: composite.length, memo_signers: composite[0]?.signers ?? [], jupiter: ixs.jupiter,
+    slot: tx.slot ?? null, blockTime: tx.blockTime ?? null, err: tx.meta?.err ?? null, signer, fill: stockMint ? fillOfTx(tx, signer, stockMint) : null,
+  };
 }
