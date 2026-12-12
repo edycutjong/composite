@@ -67,12 +67,44 @@ export function decodeRouteArgs(ix: JupIx, inAmount: string, quotedOut: string):
   return null;
 }
 
-export interface GuardedSwapTx extends BuiltTx { memo_bytes: number; route_args: ReturnType<typeof decodeRouteArgs>; alts: number; quote: JupQuote }
+export type RouteArgs = NonNullable<ReturnType<typeof decodeRouteArgs>>;
+
+/** Programs a guarded swap may contain. Jupiter's API is a remote service: anything else in its reply is refused. */
+export const SWAP_PROGRAMS: ReadonlySet<string> = new Set([
+  JUP_PROGRAM,
+  COMPUTE_BUDGET_PROGRAM,
+  'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL', // associated token account (setup: create the stock's ATA)
+  'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', // SPL Token (USDC)
+  'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb', // Token-2022 (xStocks)
+  '11111111111111111111111111111111', // System (ATA rent)
+]);
+
+/**
+ * Fail closed before anything is put in front of the signer: every instruction from Jupiter's reply runs an allowed
+ * program and asks no one but the user to sign; the swap instruction is Jupiter v6's; and it carries the judged
+ * (in_amount, quoted_out_amount) with exactly the verdict's slippage — so the on-chain min-out is the line the user saw.
+ */
+export function assertSwapIxs(si: SwapIxs, judged: Pick<JupQuote, 'inAmount' | 'outAmount'>, slippageBps: number, user: string): RouteArgs {
+  if (si.swapInstruction.programId !== JUP_PROGRAM) throw new Error(`swap instruction runs ${si.swapInstruction.programId}, not Jupiter v6 — refusing to build`);
+  const all = [...(si.computeBudgetInstructions ?? []), ...(si.setupInstructions ?? []), si.swapInstruction, ...(si.cleanupInstruction ? [si.cleanupInstruction] : [])];
+  for (const ix of all) {
+    if (!SWAP_PROGRAMS.has(ix.programId)) throw new Error(`unexpected program ${ix.programId} in Jupiter's instructions — refusing to build`);
+    for (const a of ix.accounts) if (a.isSigner && a.pubkey !== user) throw new Error(`an instruction asks ${a.pubkey} to sign — only the user's wallet may sign`);
+  }
+  const ra = decodeRouteArgs(si.swapInstruction, judged.inAmount, judged.outAmount);
+  if (!ra) throw new Error('the judged (in_amount, quoted_out_amount) is not in the swap instruction — refusing to build');
+  if (ra.slippage_bps !== slippageBps) throw new Error(`swap instruction slippage ${ra.slippage_bps} ≠ verdict ${slippageBps}`);
+  return ra;
+}
+
+export interface GuardedSwapTx extends BuiltTx { memo_bytes: number; route_args: RouteArgs; alts: number; quote: JupQuote }
 
 /** T1 shape: Jupiter swap (line locked into min-out) + memo, ONE transaction, unsigned. */
 export async function buildGuardedSwap(r: Rpc, user: string, judged: JupQuote, slippageBps: number, memo: string): Promise<GuardedSwapTx> {
   const q = lockLine(judged, slippageBps);
   const si = await swapInstructions(q, user);
+  // Checked before any RPC work: a reply that fails here never becomes a transaction.
+  const route_args = assertSwapIxs(si, q, slippageBps, user);
   const payer = new PublicKey(user);
   // Jupiter's dynamic CU limit covers the swap only; the memo needs its own budget, so the limit is replaced (ix tag 2 =
   // SetComputeUnitLimit) by the swap's measured limit + MEMO_CU. Jupiter's price instruction is kept as is.
@@ -88,8 +120,5 @@ export async function buildGuardedSwap(r: Rpc, user: string, judged: JupQuote, s
   ];
   const alts = await loadAlts(r, si.addressLookupTableAddresses ?? []);
   const built = await buildV0(r, payer, ixs, alts);
-  const route_args = decodeRouteArgs(si.swapInstruction, q.inAmount, q.outAmount);
-  // The instruction must carry exactly the judged quote and the verdict's slippage; anything else is refused.
-  if (route_args && route_args.slippage_bps !== slippageBps) throw new Error(`swap instruction slippage ${route_args.slippage_bps} ≠ verdict ${slippageBps}`);
   return { ...built, memo_bytes: Buffer.byteLength(memo, 'utf8'), route_args, alts: alts.length, quote: q };
 }

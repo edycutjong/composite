@@ -2,7 +2,7 @@
 // architecture step 5 (USUAL vs POLICY), units from the mint account, the memo/decision16 format, and the on-chain
 // min-out arithmetic.
 import { describe, expect, it } from 'vitest';
-import { decodeRouteArgs, evaluate, lockLine, memoText, parseMemo, verifyReceipt, type GuardInput, type JupQuote } from '../src/index.js';
+import { assertSwapIxs, decodeRouteArgs, evaluate, JUP_PROGRAM, lockLine, memoText, parseMemo, verifyReceipt, type GuardInput, type JupQuote, type SwapIxs } from '../src/index.js';
 
 const NOW = new Date('2026-12-12T03:00:40Z');
 const SHA = 'a'.repeat(64);
@@ -167,6 +167,28 @@ describe('memo, decision16, on-chain min-out', () => {
     expect(r?.slippage_bps).toBe(4);
     expect(decodeRouteArgs({ programId: 'x', accounts: [], data: b.toString('base64') }, '1', '2')).toBeNull();
   });
+});
+
+describe('a2a arch r01 — the instructions the user signs fail closed', () => {
+  const USER = 'Fu11UserWa11et1111111111111111111111111111';
+  const data = (inA: bigint, out: bigint, s: number) => { const b = Buffer.alloc(8 + 5 + 19); b.writeBigUInt64LE(inA, 13); b.writeBigUInt64LE(out, 21); b.writeUInt16LE(s, 29); return b.toString('base64'); };
+  const swap = (over: Partial<SwapIxs['swapInstruction']> = {}) => ({ programId: JUP_PROGRAM, accounts: [{ pubkey: USER, isSigner: true, isWritable: true }], data: data(50_000_000n, 27654321n, 4), ...over });
+  const si = (over: Partial<SwapIxs> = {}): SwapIxs => ({
+    computeBudgetInstructions: [{ programId: 'ComputeBudget111111111111111111111111111111', accounts: [], data: 'AwAAAAAAAAA=' }],
+    setupInstructions: [{ programId: 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL', accounts: [{ pubkey: USER, isSigner: true, isWritable: true }], data: 'AQ==' }],
+    swapInstruction: swap(), cleanupInstruction: null, ...over,
+  });
+  const judged = { inAmount: '50000000', outAmount: '27654321' };
+  it('a Jupiter reply carrying the judged quote and the verdict slippage passes', () => {
+    expect(assertSwapIxs(si(), judged, 4, USER).slippage_bps).toBe(4);
+  });
+  it.each([
+    ['a swap instruction that is not Jupiter v6', si({ swapInstruction: swap({ programId: 'Evi1Program11111111111111111111111111111111' }) }), 4],
+    ['an unknown program in the setup instructions', si({ setupInstructions: [{ programId: 'Evi1Program11111111111111111111111111111111', accounts: [], data: '' }] }), 4],
+    ['an instruction that asks a second wallet to sign', si({ swapInstruction: swap({ accounts: [{ pubkey: USER, isSigner: true, isWritable: true }, { pubkey: 'Other1111111111111111111111111111111111111', isSigner: true, isWritable: false }] }) }), 4],
+    ['route args that are not the judged quote (decode finds nothing — used to pass silently)', si({ swapInstruction: swap({ data: data(50_000_000n, 27000000n, 4) }) }), 4],
+    ['a slippage other than the verdict', si(), 5],
+  ])('refuses %s', (_n, reply, slip) => expect(() => assertSwapIxs(reply as SwapIxs, judged, slip as number, USER)).toThrow());
 });
 
 describe('I4 — receipt verification', () => {
