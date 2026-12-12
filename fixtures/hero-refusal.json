@@ -5,7 +5,7 @@
  "_dropped": [
   "snapshot.age_s (seconds since the snapshot at fetch time; changes every second)"
  ],
- "_why_this_minute": "docs/TAPE.md 'Replay hero minute' table: MSTRx 2026-12-12T05:06:00.000Z (REFUSE:USUAL), hero gap at $5,000 +11.19 bps",
+ "_why_this_minute": "Picked by the docs/TAPE.md 'Replay hero minute' rule (after the calibration cut, all 4 sizes quoted, NYSE closed, >= 3 venues and >= 2 classes, a judged FILL/REFUSE minute -> the largest $5,000 gap = premium - line at tau = 0, ties earliest). In the tape build of 2026-12-12T07:11:35Z (data 05:00-07:11 UTC) MSTRx had 123 judged candidate minutes; this one (05:06, REFUSE:USUAL) had the widest gap, +11.19 bps; the median candidate minute (06:39) was a FILL at -30.08 bps. Pinned here so a later tape re-run cannot move the replay that the README hero, social card and video cite.",
  "mode": "replay",
  "stock": "microstrategy",
  "size_usd": 5000,
