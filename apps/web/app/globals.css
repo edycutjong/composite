@@ -90,8 +90,9 @@ input[type='range']:focus-visible { outline: 2px solid var(--ink); outline-offse
 .seg button:disabled { color: var(--muted); cursor: not-allowed; text-decoration: line-through; }
 
 /* ---------------------------------------------------------------- guard layout */
-.guard { display: grid; grid-template-columns: 1fr; grid-template-areas: 'fair' 'slip' 'hook'; gap: 28px; }
+.guard { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'fair' 'slip' 'hook'; gap: 28px; }
 .g-fair { grid-area: fair; } .g-slip { grid-area: slip; } .g-hook { grid-area: hook; }
+.guard > * { min-width: 0; }
 @media (min-width: 900px) { .guard { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-areas: 'fair slip' 'hook slip'; grid-template-rows: auto 1fr; column-gap: 44px; row-gap: 0; align-items: start; } }
 @media (max-width: 600px) { .livepill { display: none; } .mast-in { gap: 14px; } .hook { margin-top: 0; } }
 
@@ -167,6 +168,7 @@ input[type='range']:focus-visible { outline: 2px solid var(--ink); outline-offse
 .minitape .mt-stamp { font-family: var(--font-display), sans-serif; font-size: 15px; border: 2px solid currentColor; padding: 2px 6px; transform: rotate(-2deg); }
 .minitape .mt-stamp.r { color: var(--before); }
 .minitape .mt-stamp.a { color: var(--after); }
+@media (max-width: 520px) { .minitape { flex-wrap: wrap; white-space: normal; row-gap: 8px; overflow-x: visible; } }
 
 .wait-strip { display: flex; gap: 2px; align-items: flex-end; height: 34px; margin-top: 8px; }
 .wait-strip i { flex: 1; min-width: 2px; background: var(--ink); opacity: 0.55; }
