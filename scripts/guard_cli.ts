@@ -1,4 +1,4 @@
-// Guard CLI — the core flow in one command, from STORED data (build-plan WP4 exit):
+// Guard CLI — the core flow in one command, from STORED data:
 //   tsx scripts/guard_cli.ts nvidia buy 50 [--at 2026-12-12T03:00Z] [--tau -5] [--cap 20] [--live] [--json]
 // Default: the latest stored snapshot and the Jupiter quote recorded in the same minute for this size, judged at the
 // moment that quote was fetched (a replay — the verdict as it was then). --live: a fresh Jupiter quote judged against

@@ -9,7 +9,7 @@ swap + memo transaction fits on both routes measured. Core stocks selected: **NV
 ## 1. The decided test and the binding gate
 Decided test, as recorded at decision time: *"10 tokenized stocks while NYSE closed: `/rwas/{id}/tickers` shows ≥2 venues priced in the last 5 min; else pools-only Nightshift or kill"*.
 We count only **non-Solana** spot venues with a fresh (≤ 300 s), unflagged price (any volume), which is stricter than the test asks.
-Binding gate (build plan): the engine's own reference gate (≥ 3 eligible non-Solana venues, ≥ 2 classes, effective number of
+Binding gate: the engine's own reference gate (≥ 3 eligible non-Solana venues, ≥ 2 classes, effective number of
 venues `n_eff` ≥ 4) **and** a Solana pool with ≥ $100k reserve.
 
 | Stock | Ticker pages / rows | Fresh non-Solana venues | Reference venues (spot + perp index) | Classes | n_eff | u_raw (bps) | ref_age (s) | Top-issuer weight | Top Solana pool reserve | Decided | Gate |
@@ -82,7 +82,7 @@ script ran (just after the window): 26 s (bar < 150 s).
    different verdict at a different size on the same minute.
 
 ## 5. Core stock selection
-All ten pass. Selected after this run: **NVDA, TSLA, MSTR, GOOGL**, the four our build plan named as expected candidates. NVDA, TSLA and GOOGL hold three of the four
+All ten pass. Selected after this run: **NVDA, TSLA, MSTR, GOOGL**, the four named as expected candidates before the run. NVDA, TSLA and GOOGL hold three of the four
 deepest Solana pools among the ten ($1.3M–$2.35M; CRCL is the other). MSTR's pool is smaller ($0.7M) and is kept for its
 behaviour: the steepest size curve and 38 weekend dislocation hours in the backfill (`docs/BACKFILL.md`). Together they span
 what is worth showing: MSTR's steep curve, GOOGL's moderate one, and NVDA/TSLA quoting near the reference. AAPL and CRCL were recorded as hedges until this run (last snapshot 21:02 UTC; the collector restarted without them at

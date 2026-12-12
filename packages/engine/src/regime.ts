@@ -1,4 +1,4 @@
-// Regime buckets (architecture §Guard maths), UTC, NYSE in EST (Dec 2026: regular session 14:30–21:00 UTC).
+// Regime buckets, UTC, NYSE in EST (Dec 2026: regular session 14:30–21:00 UTC).
 //   regular       Mon–Fri 14:30–21:00   (NYSE open — the reference is not the product's job then)
 //   after-hours   Mon–Fri 21:00 → next day 01:00   (US extended session still trading)
 //   weekend-dark  Sat 01:00 → Mon 01:00            (no US session anywhere)
@@ -22,7 +22,7 @@ export function regimeOf(t: Date | string | number): Regime {
   return 'after-hours';
 }
 
-/** The pre-registered calibration window: the first 4 h of weekend-dark (Sat 01:00–05:00 UTC), extendable once to 09:00. */
+/** The fixed before the data calibration window: the first 4 h of weekend-dark (Sat 01:00–05:00 UTC), extendable once to 09:00. */
 export const CALIBRATION = {
   from: '2026-12-12T01:00:00Z',
   to: '2026-12-12T05:00:00Z',

@@ -1,4 +1,4 @@
-// WP-1 analysis: weekend-dark Solana buys vs CoinGecko's hourly RWA aggregate (includes Solana → "aggregate-referenced, coarse").
+// Backfill analysis: weekend-dark Solana buys vs CoinGecko's hourly RWA aggregate (includes Solana → "aggregate-referenced, coarse").
 // Prices from amounts (USDC leg × CoinGecko USDC/USD ÷ (stock amount × Token-2022 multiplier at t)); USDC-paired buys only.
 import fs from 'node:fs'; import zlib from 'node:zlib'; import path from 'node:path';
 const DIR = path.dirname(new URL(import.meta.url).pathname);

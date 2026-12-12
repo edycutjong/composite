@@ -1,4 +1,4 @@
-// Overpay tape (architecture I6, spec §Success Metrics) — pure maths shared by scripts/tape_report.ts and its tests.
+// Overpay tape (invariant I6) — pure maths shared by scripts/tape_report.ts and its tests.
 // One executed Solana buy (one tx, volume-weighted stock-leg price) is judged against the snapshot AT OR BEFORE its
 // minute (no interpolation). It is in a quiet window when the reference moved ≤ u between the two bracketing snapshots.
 //   dev_bps       = (p_trade / P_before − 1)·1e4            (gross premium over the composite fair price)

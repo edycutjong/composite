@@ -1,4 +1,4 @@
-// WP5 — the real-Solana-transaction proof: two mainnet signatures.
+// the real-Solana-transaction proof: two mainnet signatures.
 //   T1 = a guarded ≤ $5 buy: Jupiter swap with the guard's line locked into min-out + the composite memo, ONE transaction.
 //   T2 = a memo-only refusal receipt: the guard refused a real live quote; the memo commits the snapshot + decision.
 //
@@ -37,7 +37,7 @@ if (!WALLET) { console.error('--wallet <PUBKEY>|auto required (the human\'s wall
 const DRY = opt('--dry-structural');
 if (DRY != null && SEND) { console.error('--dry-structural is prepare-only'); process.exit(2); }
 if (SEND && !loadFrozen()) { console.error('the calibration is not frozen yet: nothing may be signed before the freeze'); process.exit(2); }
-if (!(USD > 0 && USD <= 5)) { console.error('T1 is capped at $5 (build-plan WP5)'); process.exit(2); }
+if (!(USD > 0 && USD <= 5)) { console.error('T1 is capped at $5'); process.exit(2); }
 if (WALLET !== 'auto') new PublicKey(WALLET); // validates base58
 
 const r = rpcFromEnv();
@@ -211,5 +211,5 @@ const file = path.join(dir, `prepared-${new Date().toISOString().replace(/[:.]/g
 fs.writeFileSync(file, JSON.stringify(report, null, 1));
 console.log(`report → ${file}`);
 const W = WALLET === 'auto' ? '<YOUR_WALLET_PUBKEY>' : WALLET;
-console.log(`\nHuman, to sign (each rebuilds from a fresh quote and re-runs the guard; ~60 s blockhash):\n  COMPOSITE_HUMAN_SIGNER=yes pnpm tsx scripts/prepare_receipts.ts --wallet ${W} --stock ${STOCK} --usd ${USD} --send T1 --keypair ~/.config/solana/composite.json\n  COMPOSITE_HUMAN_SIGNER=yes pnpm tsx scripts/prepare_receipts.ts --wallet ${W} --send T2 --keypair ~/.config/solana/composite.json`);
+console.log(`\nHuman, to sign (each rebuilds from a fresh quote and re-runs the guard; ~60 s blockhash):\n  COMPOSITE_HUMAN_SIGNER=yes pnpm tsx scripts/prepare_receipts.ts --wallet ${W} --stock ${STOCK} --usd ${USD} --send T1 --keypair <path-to-your-keypair.json>\n  COMPOSITE_HUMAN_SIGNER=yes pnpm tsx scripts/prepare_receipts.ts --wallet ${W} --send T2 --keypair <path-to-your-keypair.json>`);
 await c.end();

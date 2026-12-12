@@ -22,7 +22,7 @@ Raw tick files: 240; minutes without a file: 0.
 | microstrategy | 240 | 202 | 202 | 209 | 29.9 / 52.3 | 0.0 / 5.6 | 166 / 221 / 263 | 6.92 | ref-age 9, venues-disagree 29 |
 | alphabet-class-a | 240 | 221 | 221 | 238 | 11.5 / 20.2 | 0.0 / 2.6 | 166 / 227 / 293 | 7.83 | ref-age 19 |
 
-## Lag-aligned premium test (spec §Success Metrics, pre-registered)
+## Lag-aligned premium test (rule fixed before the data; frozen in config/params.json)
 
 Pooled over quiet quotes (n = 3688): median premium vs P(t) 4.22 bps · vs P(t+60 s) 3.82 (same quotes vs P(t): 4.26) · vs P(t+120 s) 3.42 (same quotes vs P(t): 4.27) → falls ≥ 50 %: no → headline **beyond-usual**.
 

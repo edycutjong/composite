@@ -97,7 +97,7 @@ For every refused minute (τ = 0), the premium of the same size 5, 15 and 60 min
 
 A $5,000 order is the illustrative size on the Guard page; the measured median buy is in the table above.
 
-## Lag-aligned premium (pre-registered)
+## Lag-aligned premium (rule fixed before the data; frozen in config/params.json)
 
 CoinGecko's ticker data may trail the chain, so every raw premium is printed beside the same premium against the reference 60 s and 120 s later. The headline rule was decided once at the freeze on the calibration window (headline: **beyond-usual**); this is the out-of-sample check.
 

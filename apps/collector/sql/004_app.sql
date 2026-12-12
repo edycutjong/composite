@@ -1,4 +1,4 @@
--- WP7 app (P1c): every guard run the app makes (dry runs, built swaps, sent fills). Session ids are random per
+-- App: every guard run the app makes (dry runs, built swaps, sent fills). Session ids are random per
 -- browser tab (no IP stored); bot user agents are marked so traction counts can exclude them.
 create table if not exists decisions (
   id bigserial primary key,

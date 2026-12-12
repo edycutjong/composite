@@ -1,4 +1,4 @@
-// Day-0 kill test (decision.md, verbatim): 10 tokenized stocks while NYSE is closed — `/rwas/{id}/tickers` shows ≥ 2
+// Day-0 kill test (criteria written before the build): 10 tokenized stocks while NYSE is closed — `/rwas/{id}/tickers` shows ≥ 2
 // venues priced in the last 5 min; else pools-only fallback or kill. Plus the binding engine gate and the P1a probes.
 //
 //   pnpm kill-test [--json out.json]        env: COINGECKO_API_KEY, RPC_URL (+RPC_TOKEN), optional DATABASE_URL

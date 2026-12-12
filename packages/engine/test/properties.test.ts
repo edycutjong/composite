@@ -1,4 +1,4 @@
-// Property tests for the protocol invariants I1, I2, I5 (architecture §Protocol Invariants), plus regime edges and
+// Property tests for the protocol invariants I1, I2, I5, plus regime edges and
 // the calibration maths. Randomised with a seeded PRNG so every run is reproducible (200 cases per property).
 import { describe, expect, it } from 'vitest';
 import {

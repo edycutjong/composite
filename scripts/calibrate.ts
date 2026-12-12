@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
-// The one-time calibration freeze (architecture §Guard maths, I8; build-plan WP3).
+// The one-time calibration freeze (invariant I8).
 // Re-derives the calibration window from the stored raw pages with the frozen engine, then computes, per core stock:
 //   floor_bps            leave-one-venue-out stability (≥ 90 % of recomputes inside u = max(u_raw, floor); > 25 bps → cannot arm)
 //   structural_bps       median Jupiter buy premium per size bucket over quiet minutes (thin < 60 → window extends to 09:00 UTC)
 //   structural_tape_bps  median dev_bps of quiet executed buy prints (USDC-paired, one per tx) per size bucket
-// and the pre-registered lag-aligned premium test + the L distribution. Dry run by default; --write freezes
+// and the fixed before the data lag-aligned premium test + the L distribution. Dry run by default; --write freezes
 // config/params.json and docs/CALIBRATION.md. Refuses to write before the window has closed.
 //
 //   tsx scripts/calibrate.ts --raw <collector-out> [--from 2026-12-12T01:00Z --to 2026-12-12T05:00Z] [--write]
@@ -94,10 +94,10 @@ for (const s of CORE) {
   out(`| ${s} | ${xs.length} | ${xs.filter((x) => x.verdict === 'OK').length} | ${xs.filter((x) => x.fill_armed).length} | ${xs.filter(isQuiet).length} | ${f(quantile(col('u_raw_bps'), 0.5))} / ${f(quantile(col('u_raw_bps'), 0.9))} | ${f(quantile(col('move_bps'), 0.5))} / ${f(quantile(col('move_bps'), 0.9))} | ${f(quantile(col('ref_age_s'), 0.5), 0)} / ${f(quantile(col('ref_age_s'), 0.9), 0)} / ${f(Math.max(...col('ref_age_s')), 0)} | ${f(quantile(col('n_eff'), 0.1), 2)} | ${[...reasons].map(([k, v]) => `${k} ${v}`).join(', ') || '–'} |`);
 }
 
-// ---- lag-aligned test (pre-registered: decides the headline once, before any figure)
+// ---- lag-aligned test (fixed before the data: decides the headline once, before any figure)
 const lag = lagAlignedTest(lagObs);
 out();
-out('## Lag-aligned premium test (spec §Success Metrics, pre-registered)');
+out('## Lag-aligned premium test (rule fixed before the data; frozen in config/params.json)');
 out();
 out(`Pooled over quiet quotes (n = ${lag.pooled.n}): median premium vs P(t) ${f(lag.pooled.raw_p50, 2)} bps · vs P(t+60 s) ${f(lag.pooled.at60_p50, 2)} (same quotes vs P(t): ${f(lag.pooled.raw60_p50, 2)}) · vs P(t+120 s) ${f(lag.pooled.at120_p50, 2)} (same quotes vs P(t): ${f(lag.pooled.raw120_p50, 2)}) → falls ≥ 50 %: ${lag.pooled.falls_50pct ? 'YES' : 'no'} → headline **${lag.headline}**.`);
 out();
@@ -130,7 +130,7 @@ for (const s of CORE) {
   if (cells.some((c) => !c || c.thin)) thin = true;
   out(`| ${s} | ${cells.map((c) => (c ? `${f(c.structural_bps, 2)} (n ${c.n_quiet}/${c.n_total}, p10–p90 ${f(c.p10)}…${f(c.p90)})${c.thin ? ' THIN' : ''}` : '–')).join(' | ')} |`);
 }
-if (thin) out(`\n**Thin calibration:** at least one stock/size bucket has < ${CALIBRATION.min_quiet_quote_minutes} quiet quote minutes → the pre-registered rule extends the window once to ${CALIBRATION.extended_to} for every stock (re-run with --to ${CALIBRATION.extended_to}).`);
+if (thin) out(`\n**Thin calibration:** at least one stock/size bucket has < ${CALIBRATION.min_quiet_quote_minutes} quiet quote minutes → the fixed before the data rule extends the window once to ${CALIBRATION.extended_to} for every stock (re-run with --to ${CALIBRATION.extended_to}).`);
 
 // ---- structural_tape_bps from executed prints
 const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
@@ -205,7 +205,7 @@ out('```json');
 out(JSON.stringify(stocks, null, 1));
 out('```');
 if (WRITE) {
-  if (thin && to.getTime() <= Date.parse(CALIBRATION.to)) { console.error('thin calibration: extend the window to 09:00 UTC (pre-registered) before freezing'); process.exit(3); }
+  if (thin && to.getTime() <= Date.parse(CALIBRATION.to)) { console.error('thin calibration: extend the window to 09:00 UTC (fixed before the data) before freezing'); process.exit(3); }
   fs.writeFileSync(path.join(ROOT, 'config/params.json'), JSON.stringify(frozen, null, 2) + '\n');
   fs.writeFileSync(path.join(ROOT, 'docs/CALIBRATION.md'), log.join('\n') + '\n');
   console.error(`FROZEN ${pv} → config/params.json, docs/CALIBRATION.md`);

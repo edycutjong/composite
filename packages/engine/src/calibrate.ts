@@ -1,4 +1,4 @@
-// Calibration maths for the one-time freeze (architecture §Guard maths, I8). Pure functions: the freeze script
+// Calibration maths for the one-time freeze (invariant I8). Pure functions: the freeze script
 // (scripts/calibrate.ts) feeds them the calibration window re-derived from raw pages by the frozen engine.
 import { PARAMS, type Params } from './params.js';
 import { referenceFromVenues } from './reference.js';
@@ -164,7 +164,7 @@ export function structuralFromTape(obs: TapeObs[], minQuiet = 20): Record<string
   return structuralFromQuotes(rows, minQuiet);
 }
 
-// ---------------------------------------------------------------- lag-aligned premium test (spec §Success Metrics)
+// ---------------------------------------------------------------- lag-aligned premium test
 
 export interface LagObs { stock_id: string; size_usd: number; raw: number; at60: number | null; at120: number | null }
 export interface LagCell { n: number; raw_p50: number | null; at60_p50: number | null; at120_p50: number | null; raw60_p50: number | null; raw120_p50: number | null; falls_50pct: boolean }

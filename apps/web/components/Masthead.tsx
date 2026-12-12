@@ -22,7 +22,7 @@ export function Masthead() {
         <div className="mast-right">
           <span className={`livepill ${h?.mode === 'live' ? 'live' : ''}`} title="Snapshot age = time since the collector's last stored minute">
             <i aria-hidden />
-            {h == null ? 'checking…' : h.mode === 'live' ? `LIVE · snapshots ${age ?? '–'} s old` : h.mode === 'replay' ? `RECORDED · collector paused` : 'offline'}
+            {h == null ? 'checking…' : h.mode === 'live' ? `FEED LIVE · snapshots ${age ?? '–'} s old` : h.mode === 'replay' ? `RECORDED · collector paused` : 'offline'}
           </span>
           <WalletButton />
         </div>

@@ -1,4 +1,4 @@
-// Kill-test re-run on RECORDED data (build-plan WP2: Sat 12:00 UTC and Sun 03:00 UTC): per stock over a window of
+// Kill-test re-run on RECORDED data (Sat 12:00 UTC and Sun 03:00 UTC): per stock over a window of
 // stored snapshots — share of minutes with a reference, FILL-armed share, venue/class/n_eff floors, u and ref_age
 // distributions, snapshot age vs the 150 s bar, and the Jupiter buy premium distribution per size bucket.
 //

@@ -1,4 +1,4 @@
--- WP6 tape (P1c): one row per judged Solana buy (tx-level) + the report bodies the app reads. Written only by
+-- Tape: one row per judged Solana buy (tx-level) + the report bodies the app reads. Written only by
 -- scripts/tape_report.ts --write on out-of-sample data (I8). Idempotent.
 create table if not exists tape_lines (
   tx_hash text not null,

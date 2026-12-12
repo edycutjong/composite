@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Composite raw-capture loop (WP1 step i).
+// Composite raw-capture loop.
 // Records the raw inputs the reference engine is derived from — every page, with its fetch time — so any
 // snapshot can be re-derived later from disk (pre-freeze snapshots are re-derived from these pages).
 // Zero dependencies: Node >= 20 (global fetch, fs.statfsSync, zlib).

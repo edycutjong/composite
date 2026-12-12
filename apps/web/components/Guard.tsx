@@ -118,6 +118,10 @@ export function Guard() {
     setStock(p.stock); setSize(p.size); setStrict(!!p.strict); setTau(0); setCapOn(p.cap != null); if (p.cap != null) setCap(p.cap); setMode(p.mode ?? 'live');
   };
 
+  // which refusal is it: a user cap (premium inside the line), the Strict tolerance, or the usual line
+  const capHit = !!res && res.cap_bps != null && (res.premium_bps ?? 0) > res.cap_bps && (res.gap_bps ?? 0) <= 0;
+  const capUsd = res && res.cap_bps != null && res.premium_bps != null ? (res.usd_in ?? shownSize) * ((res.premium_bps - res.cap_bps) / 1e4) / (1 + res.premium_bps / 1e4) : null;
+  const strictHit = !!res && res.reasons.some((r: string) => r.startsWith('strict-tolerance'));
   const stampClass = filled ? 'filled' : armed ? 'armed' : refused ? 'refused' : 'neutral';
   const stampText = filled ? 'FILLED' : armed ? 'FILL ARMED' : refused ? 'REFUSED' : v ?? '…';
 
@@ -167,7 +171,9 @@ export function Guard() {
                 ) : refused && res ? (
                   <>
                     <span className="big">{usd(res.premium_usd)} above fair on your {usd0(shownSize)}.</span>
-                    Refused: {res.reasons.map(reasonText).join('; ')}. Gap <b className="r">{sg(res.gap_bps, 2)} bps = {usd(res.gap_usd)}</b> beyond the line.{strict && res.L0_bps != null && res.premium_bps != null && res.premium_bps <= res.L0_bps ? <> The usual line ({sg(usual, 0)} bps usual cost on this route at this size) would fill it; Strict removes that allowance.</> : null}
+                    Refused: {res.reasons.map(reasonText).join('; ')}. {capHit
+                      ? <>Above your cap of {res.cap_bps} bps by <b className="r">{sg((res.premium_bps ?? 0) - (res.cap_bps ?? 0), 2)} bps = {usd(capUsd)}</b>.</>
+                      : <>Gap <b className="r">{sg(res.gap_bps, 2)} bps = {usd(res.gap_usd)}</b> beyond the line.</>}{strictHit && res.L0_bps != null && res.premium_bps != null && res.premium_bps <= res.L0_bps ? <> The usual line ({sg(usual, 0)} bps usual cost on this route at this size) would fill it; Strict removes that allowance.</> : null}
                   </>
                 ) : armed && res ? (
                   <>
@@ -196,8 +202,10 @@ export function Guard() {
               <ul className="options">
                 <li><b>Wait</b> — inside the line {data?.last60.inside} of the last {data?.last60.judged} recorded minutes at {usd0(data?.last60.bucket ?? shownSize)}.</li>
                 {res.tau_to_pass != null && !strict && !(res.cap_bps != null && (res.premium_bps ?? 0) > res.cap_bps) ? <li><b>Loosen</b> — passes at τ {sg(res.tau_to_pass, 0)} bps (accept {usd(shownSize * res.tau_to_pass / 1e4)} beyond the usual).</li> : null}
-                {strict ? <li><b>Switch to Usual line</b> — the usual cost here is {sg(usual, 1)} bps.</li> : null}
-                <li><b>Accept the cost</b> — {usd(res.premium_usd)} above fair, {usd(res.gap_usd)} of it beyond the line.</li>
+                {strict ? (res.L0_bps != null && (res.premium_bps ?? 0) <= res.L0_bps
+                  ? <li><b>Switch to Usual line</b> — it allows this route’s usual cost ({sg(usual, 1)} bps) and would pass this quote.</li>
+                  : <li><b>Usual line would still refuse</b> — by {sg((res.premium_bps ?? 0) - (res.L0_bps ?? 0), 1)} bps even with the usual cost ({sg(usual, 1)} bps) allowed.</li>) : null}
+                <li><b>Accept the cost</b> — {usd(res.premium_usd)} above fair{capHit ? <>, {usd(capUsd)} of it above your cap</> : (res.gap_usd ?? 0) > 0 ? <>, {usd(res.gap_usd)} of it beyond the line</> : null}.</li>
                 {connected && mode === 'live' && (
                   <li><b>Publish this refusal on-chain</b> — a memo-only receipt with the snapshot hash, signed by your wallet (network fee; it makes your intent public).{' '}
                     {sign.phase === 'done' && sign.receipt ? <Link href={`/verify/${sign.sig}`}>Published — verify {sign.sig?.slice(0, 8)}… →</Link>
@@ -293,7 +301,7 @@ export function Guard() {
               <p>Tokenized stocks trade all night on Solana with no closing price to check a quote against. Composite builds that price from the non-Solana venues CoinGecko lists for the stock (stale, thin and outlier rows dropped), and its swap <b>refuses</b> to trade through it — saying why, and what the gap would have cost you.</p>
               <p className="cap">Try it:</p>
               <div className="try">
-                <button className="chip" onClick={() => tryPreset({ stock: 'microstrategy', size: 5000, mode: 'replay' })}>Replay MSTRx’s widest recorded gap</button>
+                <button className="chip" onClick={() => tryPreset({ stock: 'microstrategy', size: 5000, mode: 'replay' })}>Replay MSTRx’s widest recorded gap at $5,000</button>
                 <button className="chip" onClick={() => tryPreset({ stock: 'microstrategy', size: 25_000, strict: true })}>MSTRx · $25,000 · Strict</button>
                 <button className="chip" onClick={() => tryPreset({ stock: 'microstrategy', size: 5000, cap: 30 })}>MSTRx · $5,000 · cap 30 bps</button>
                 <button className="chip" onClick={() => tryPreset({ stock: 'nvidia', size: 5000, mode: 'replay' })}>Replay NVDAx’s closest recorded call</button>

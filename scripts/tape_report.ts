@@ -1,4 +1,4 @@
-// Overpay tape report (WP6) — replays every recorded Solana buy of the 4 core xStocks against the snapshot of its minute,
+// Overpay tape report — replays every recorded Solana buy of the 4 core xStocks against the snapshot of its minute,
 // on OUT-OF-SAMPLE data only (the calibration window Sat 01:00–05:00 UTC is excluded, and the run stops if any figure
 // would use a snapshot from inside it, a snapshot not derived by the frozen engine, or params that drifted — I8).
 //
@@ -6,7 +6,7 @@
 //     --write  → docs/TAPE.md + docs/tape-report.json, and the tape_lines / tape_reports tables the app reads
 //   env: DATABASE_URL, RPC_URL/RPC_TOKEN (mint accounts: Token-2022 scaled-UI multiplier)
 //
-// Sections (spec §Success Metrics, pre-registered): coverage · headline premium distribution (P and P_spot) · tape line
+// Sections (rule fixed before the data; frozen in config/params.json): coverage · headline premium distribution (P and P_spot) · tape line
 // flags + both overpay figures · policy line on routed quotes · decision outcome (does refusing help?) · who buys ·
 // lag-aligned premium + L distribution · accuracy tests (a) LOO stability, (b) out-of-venue prediction vs CoinGecko's
 // aggregate, (c) the Monday-open test. Every figure here is printed by this script; nothing is typed by hand.
@@ -377,7 +377,7 @@ md.push('', `## Who actually buys (from the trade feed)`, '', `| regime | buys |
 for (const g of ['all', ...regimes]) { const p: any = persona[g]; md.push(`| ${g} | ${p.buys} | ${p.distinct_wallets} | ${usd(p.usd_p25)} / ${usd(p.usd_p50)} / ${usd(p.usd_p75)} / ${usd(p.usd_p90)} | ${usd(p.usd_max)} | ${p.over_5k} |`); }
 md.push('', `A $5,000 order is the illustrative size on the Guard page; the measured median buy is in the table above.`);
 
-md.push('', `## Lag-aligned premium (pre-registered)`, '', `CoinGecko's ticker data may trail the chain, so every raw premium is printed beside the same premium against the reference 60 s and 120 s later. The headline rule was decided once at the freeze on the calibration window (headline: **${frozen.headline}**); this is the out-of-sample check.`, '',
+md.push('', `## Lag-aligned premium (rule fixed before the data; frozen in config/params.json)`, '', `CoinGecko's ticker data may trail the chain, so every raw premium is printed beside the same premium against the reference 60 s and 120 s later. The headline rule was decided once at the freeze on the calibration window (headline: **${frozen.headline}**); this is the out-of-sample check.`, '',
   `| regime | quotes n | raw p50 | vs P(t+60 s) | vs P(t+120 s) | prints n | raw p50 | vs P(t+60 s) | vs P(t+120 s) | L at $5,000 p50 / p90 |`, `|---|---|---|---|---|---|---|---|---|---|`);
 for (const g of ['all', ...regimes]) { const l: any = lag[g]; md.push(`| ${g} | ${l.quotes.n} | ${sg(l.quotes.raw_p50)} | ${sg(l.quotes.at60_p50)} | ${sg(l.quotes.at120_p50)} | ${l.prints.n} | ${sg(l.prints.raw_p50)} | ${sg(l.prints.at60_p50)} | ${sg(l.prints.at120_p50)} | ${f(l.L_5k.p50)} / ${f(l.L_5k.p90)} |`); }
 md.push('', `The line L = u + move + usual cost widens when the reference moves; it is not a fixed number.`);

@@ -15,7 +15,7 @@ export function Integrations({ stock }: { stock: string }) {
         <div>
           <p className="cap">
             The collector (the only CoinGecko caller; it holds the key) has made {d.totals.calls.toLocaleString('en-US')} calls since {d.totals.since?.slice(0, 16).replace('T', ' ')} UTC, {d.totals.non200} non-200.
-            {d.key ? ` Last /key read ${d.key.ts.slice(11, 16)} UTC: ${d.key.remaining.toLocaleString('en-US')} of ${d.key.monthly.toLocaleString('en-US')} monthly credits left on the key${d.key.credits_per_hour_shared_key != null ? ` (≈ ${d.key.credits_per_hour_shared_key.toLocaleString('en-US')} credits/h across all of them)` : ''}.` : ''}
+            {d.key ? ` Last /key read ${d.key.ts.slice(11, 16)} UTC: ${d.key.remaining.toLocaleString('en-US')} of ${d.key.monthly.toLocaleString('en-US')} monthly credits left on the key${d.key.credits_per_hour_shared_key != null ? ` (≈ ${d.key.credits_per_hour_shared_key.toLocaleString('en-US')} credits/h used on the key by all callers)` : ''}.` : ''}
             {' '}<a href={CG_ATTR} target="_blank" rel="noreferrer">Powered by CoinGecko API</a>
           </p>
           {d.fed_snapshot && (

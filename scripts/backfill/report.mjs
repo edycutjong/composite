@@ -1,4 +1,4 @@
-// analysis.json + run.json → build/docs/BACKFILL.md (evidence; numbers only from the analysis).
+// analysis.json + run.json → docs/BACKFILL.md (evidence; numbers only from the analysis).
 import fs from 'node:fs'; import path from 'node:path';
 const DIR = path.dirname(new URL(import.meta.url).pathname);
 const A = JSON.parse(fs.readFileSync(path.join(DIR, 'analysis.json'), 'utf8'));
@@ -8,7 +8,7 @@ const n = (x) => (x == null ? '–' : Number(x).toLocaleString('en-US'));
 const CORE = ['nvidia', 'tesla', 'microstrategy', 'alphabet-class-a'];
 const ids = Object.keys(A).sort((a, b) => (CORE.includes(b) - CORE.includes(a)) || a.localeCompare(b));
 const coreDis = CORE.reduce((s, id) => s + (A[id]?.dislocation_hours ?? 0), 0);
-let md = `# WP-1 backfill — is there a weekend price problem on Solana? (Day-0 test)
+let md = `# Historical backfill — is there a weekend price problem on Solana? (Day-0 test)
 
 **Read-only historical study, run ${R.started_at ?? '2026-12-11'} → ${R.finished_at ?? '(in progress)'} UTC.** Labelled
 **aggregate-referenced, coarse** wherever shown: the reference here is CoinGecko's hourly \`/rwas/{id}/market_chart\`
@@ -27,7 +27,7 @@ leave-Solana-out reference. The live product uses its own minute-level reference
   multiplier history is not on the mint, so weekends before a stock's last change assume the current value (NVDAx's 2 Dec change
   was +11 bps; MSFTx changed 19 Nov). Prints > 20 % from the reference are excluded.
 - Premium = price ÷ hourly reference (linear between hourly points) − 1, in bps.
-- Thresholds pre-registered in the build plan: **level** = median weekend-dark buy premium; **dislocation hour** = an hour whose
+- Thresholds fixed before the data was read: **level** = median weekend-dark buy premium; **dislocation hour** = an hour whose
   median buy premium exceeds the stock's weekend median by ≥ 25 bps; GO = ≥ 5 dislocation hours, RE-SCOPE = 1–4 or 0 with
   level ≥ 20 bps, DROP-CANDIDATE = 0 and level < 20 bps. Fixed at implementation: only hours with ≥ 5 sampled
   buys count; the weekend median is the median of hourly medians pooled over the four weekends; the overall verdict applies the
@@ -60,8 +60,8 @@ Calls: ${R.calls ?? '–'} CoinGecko calls in the final run (cap ${R.cap ?? '–
 (the key is shared and the counter lags, so this is not a credits-per-call measurement).
 Earlier attempts on the same day: one with backward paging over the whole window (171 calls; discarded because a 150-page cap
 covered only the window's last 4.5 hours, a biased sample) and one sequential stratified run (357 logged calls plus one job killed
-mid-way; its two finished NVDA jobs are reused above). WP-1 total ≈ 3.6k logged calls (3,066 + 171 + 357) plus that unlogged
-killed job, under the 11k WP-1 cap (the final run's cap, 10,264, was 11k minus the earlier spend).
+mid-way; its two finished NVDA jobs are reused above). Backfill total ≈ 3.6k logged calls (3,066 + 171 + 357) plus that unlogged
+killed job, under the 11k-call backfill cap (the final run's cap, 10,264, was 11k minus the earlier spend).
 
 Reproduce: needs a CoinGecko key with Analyst-plan access (\`/trades/range\`). Run \`pnpm tsx scripts/backfill/mintmeta.ts\` (mint
 decimals + multipliers read on-chain, USDC/USD chart), then \`COINGECKO_API_KEY=… PRIMARY_ONLY=1 node scripts/backfill/backfill.mjs\`

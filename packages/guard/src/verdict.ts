@@ -1,4 +1,4 @@
-// The guard (architecture §Guard maths, steps 4–6): Jupiter buy quote → effective price → premium over the reference
+// The guard: Jupiter buy quote → effective price → premium over the reference
 // → verdict against the line L = u + move_bps + structural_bps + τ. Pure: no network, no clock (the caller passes now).
 // Sell side is out of scope (needs its own calibrated offset): no sell verdict ships.
 import { fx, PARAMS, sha256Hex, type Params } from '@composite/engine';

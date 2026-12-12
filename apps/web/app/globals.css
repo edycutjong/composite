@@ -147,7 +147,8 @@ input[type='range']:focus-visible { outline: 2px solid var(--ink); outline-offse
 /* verdict stamp */
 .verdict { margin-top: 12px; min-height: 112px; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
 @media (max-width: 520px) { .verdict { grid-template-columns: 1fr; } }
-.stamp { font-family: var(--font-display), sans-serif; font-size: 40px; line-height: 1; letter-spacing: 0.04em; padding: 10px 16px 8px; border: 4px solid currentColor; transform: rotate(-2deg); display: inline-block; text-transform: uppercase; white-space: nowrap; position: relative; }
+.stamp { font-family: var(--font-display), sans-serif; font-size: 40px; line-height: 1; letter-spacing: 0.04em; padding: 10px 16px 8px; border: 4px solid currentColor; transform: rotate(-2deg); display: inline-block; text-transform: uppercase; white-space: nowrap; position: relative; max-width: 100%; }
+@media (max-width: 520px) { .stamp { font-size: 30px; padding: 8px 12px 6px; border-width: 3px; } }
 .stamp::after { content: ''; position: absolute; inset: 3px; border: 1.5px solid currentColor; opacity: 0.55; pointer-events: none; }
 .stamp small { display: block; font-family: var(--font-data), monospace; font-size: 14px; letter-spacing: 0.1em; margin-top: 4px; }
 .stamp.refused { color: var(--before); }
@@ -195,6 +196,7 @@ input[type='range']:focus-visible { outline: 2px solid var(--ink); outline-offse
 .ctable a { text-decoration: none; border-bottom: 1px dotted var(--rule); }
 .ctable a:hover { border-bottom-color: var(--ink); }
 .scroll-x { overflow-x: auto; }
+@media (max-width: 760px) { .scroll-x { border-right: 2px dotted var(--rule); } .scroll-x::before { content: 'scroll sideways →'; display: block; position: sticky; left: 0; font-family: var(--font-data), monospace; font-size: 12px; color: var(--muted); padding: 2px 0 4px; } }
 
 /* ---------------------------------------------------------------- integrations footer */
 .integr { margin-top: 56px; border-top: 1px solid var(--ink); padding-top: 18px; }
