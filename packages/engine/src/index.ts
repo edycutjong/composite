@@ -6,3 +6,4 @@ export * from './canonical.js';
 export * from './regime.js';
 export * from './calibrate.js';
 export * from './frozen.js';
+export * from './tape.js';
