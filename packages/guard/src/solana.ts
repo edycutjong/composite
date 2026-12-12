@@ -39,12 +39,14 @@ export const memoIx = (text: string, signer: PublicKey) => new TransactionInstru
   programId: new PublicKey(MEMO_PROGRAM), keys: [{ pubkey: signer, isSigner: true, isWritable: false }], data: Buffer.from(text, 'utf8'),
 });
 
+/** All lookup tables in one getMultipleAccounts round trip (was one getAccountInfo each, sequential). */
 export async function loadAlts(r: Rpc, addrs: string[]): Promise<AddressLookupTableAccount[]> {
+  if (!addrs.length) return [];
+  const res: any = await rpc(r, 'getMultipleAccounts', [addrs, { encoding: 'base64' }]);
   const out: AddressLookupTableAccount[] = [];
-  for (const a of addrs) {
-    const info: any = await rpc(r, 'getAccountInfo', [a, { encoding: 'base64' }]);
-    if (info?.value) out.push(new AddressLookupTableAccount({ key: new PublicKey(a), state: AddressLookupTableAccount.deserialize(Buffer.from(info.value.data[0], 'base64')) }));
-  }
+  (res?.value ?? []).forEach((v: any, i: number) => {
+    if (v) out.push(new AddressLookupTableAccount({ key: new PublicKey(addrs[i]!), state: AddressLookupTableAccount.deserialize(Buffer.from(v.data[0], 'base64')) }));
+  });
   return out;
 }
 

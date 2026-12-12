@@ -147,11 +147,19 @@ if (SEND) {
   built.tx.sign([kp]);
   const sig: string = await rpc(r, 'sendTransaction', [Buffer.from(built.tx.serialize()).toString('base64'), { encoding: 'base64', skipPreflight: false, maxRetries: 3 }]);
   console.log(`sent ${sig}`);
+  // Poll until confirmed, or until the blockhash can no longer land (block height past lastValidBlockHeight).
   let st: any = null;
-  for (let i = 0; i < 40; i++) {
+  for (;;) {
     st = (await rpc<any>(r, 'getSignatureStatuses', [[sig], { searchTransactionHistory: true }])).value?.[0];
     if (st?.confirmationStatus === 'confirmed' || st?.confirmationStatus === 'finalized') break;
+    if ((await rpc<number>(r, 'getBlockHeight', [{ commitment: 'confirmed' }])) > built.lastValidBlockHeight) break;
     await new Promise((res) => setTimeout(res, 1500));
+  }
+  if (st?.confirmationStatus !== 'confirmed' && st?.confirmationStatus !== 'finalized') {
+    // Never write an unlanded transaction into the judge-facing receipts file.
+    console.error(`${sig} did not confirm before its blockhash expired — nothing appended; re-run (check ${`https://solscan.io/tx/${sig}`} first)`);
+    await c.end();
+    process.exit(9);
   }
   const onchain = await memoOfTx(r, sig, SEND === 'T1' ? j.quote.outputMint : undefined);
   const rec = { ...receiptJson(SEND, j), signature: sig, solscan: `https://solscan.io/tx/${sig}`, wallet: WALLET, status: st?.confirmationStatus ?? 'unknown', tx_err: onchain?.err ?? st?.err ?? null, slot: onchain?.slot ?? null, block_time: onchain?.blockTime ?? null, memo_onchain: onchain?.memo ?? null, fill: onchain?.fill ?? null, bytes: built.bytes };
