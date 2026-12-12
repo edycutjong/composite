@@ -3,6 +3,7 @@
 // re-derives every stored snapshot.
 import fs from 'node:fs';
 import { bucketFor, SIZE_BUCKETS, type SizeBucket } from './calibrate.js';
+import { sha256Hex } from './canonical.js';
 import { ENGINE_VERSION, PARAMS } from './params.js';
 
 export interface StockCalibration {
@@ -18,6 +19,8 @@ export interface StockCalibration {
 }
 
 export interface FrozenParams {
+  /** sha256 of config/venues.json at the freeze (written by calibrate.ts from v1.1 on; v1.0 is pinned in VENUE_PINS). */
+  venues_sha256?: string;
   params_version: string;
   engine_version: string;
   frozen_at: string;
@@ -35,11 +38,25 @@ export const PARAMS_FILE = new URL('../../../config/params.json', import.meta.ur
  * or global params differ from the code's, throws — the freeze is checked in code, not asserted in prose (I8). A change
  * to params.ts after the freeze therefore stops the deriver, the guard CLI, the receipts script and the verifier.
  */
-export function loadFrozen(file: URL | string = PARAMS_FILE): FrozenParams | null {
+export function loadFrozen(file: URL | string = PARAMS_FILE, venuesFile: URL | string | null = file === PARAMS_FILE ? VENUES_FILE : null): FrozenParams | null {
   if (!fs.existsSync(file)) return null;
   const f = JSON.parse(fs.readFileSync(file, 'utf8')) as FrozenParams;
   assertFrozenMatchesCode(f);
+  if (venuesFile) assertVenuesPinned(f, sha256Hex(fs.readFileSync(venuesFile, 'utf8')));
   return f;
+}
+
+export const VENUES_FILE = new URL('../../../config/venues.json', import.meta.url);
+/**
+ * The venue table each freeze ran on (sha256 of config/venues.json): reclassifying a venue changes P and every hash, so
+ * it is part of the freeze. v1.0 predates the params.json field — its table is the one in the freeze commit 43eaab5
+ * (unchanged since ecac4c9); later freezes write `venues_sha256` into params.json themselves.
+ */
+const VENUE_PINS: Record<string, string> = { 'params-v1.0-202612120503': '2f9685e4743ac1f89ca31c3545afe027fa3520989b0b8a5a9c1aac83d9ecc3d8' };
+export function assertVenuesPinned(f: Pick<FrozenParams, 'params_version'> & { venues_sha256?: string }, venuesSha: string): void {
+  const pin = f.venues_sha256 ?? VENUE_PINS[f.params_version];
+  if (!pin) throw new Error(`no venue-table pin for ${f.params_version} (I8)`);
+  if (pin !== venuesSha) throw new Error(`config/venues.json drifted from the freeze ${f.params_version}: sha256 ${venuesSha.slice(0, 12)} ≠ pinned ${pin.slice(0, 12)} — revert, or re-freeze and --rederive (I8)`);
 }
 
 export function assertFrozenMatchesCode(f: Pick<FrozenParams, 'params_version' | 'engine_version' | 'global'>, engineVersion = ENGINE_VERSION, params: Record<string, unknown> = PARAMS as unknown as Record<string, unknown>): void {

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 // The one-time calibration freeze (architecture §Guard maths, I8; build-plan WP3).
 // Re-derives the calibration window from the stored raw pages with the frozen engine, then computes, per core stock:
 //   floor_bps            leave-one-venue-out stability (≥ 90 % of recomputes inside u = max(u_raw, floor); > 25 bps → cannot arm)
@@ -188,6 +189,7 @@ for (const s of CORE) {
 }
 const frozen: FrozenParams = {
   params_version: pv, engine_version: ENGINE_VERSION, frozen_at: frozenAt,
+  venues_sha256: createHash('sha256').update(fs.readFileSync(new URL('../config/venues.json', import.meta.url))).digest('hex'), // pins the venue table (I8)
   calibration_window: { from: from.toISOString(), to: to.toISOString(), extended: to.getTime() > Date.parse(CALIBRATION.to) },
   headline: lag.headline, global: PARAMS, stocks,
   notes: [

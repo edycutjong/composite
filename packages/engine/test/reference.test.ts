@@ -89,7 +89,7 @@ describe('reference', () => {
 
 // a2a arch r01: the freeze is enforced in code — a params.ts edit after the freeze stops every consumer.
 import { writeFileSync } from 'node:fs';
-import { assertFrozenMatchesCode, loadFrozen } from '../src/frozen.js';
+import { assertFrozenMatchesCode, assertVenuesPinned, loadFrozen } from '../src/frozen.js';
 import { ENGINE_VERSION, PARAMS } from '../src/params.js';
 describe('freeze enforcement (I8)', () => {
   const f = { params_version: 'params-test', engine_version: ENGINE_VERSION, global: { ...PARAMS } as Record<string, unknown> } as Parameters<typeof assertFrozenMatchesCode>[0];
@@ -103,4 +103,11 @@ describe('freeze enforcement (I8)', () => {
     writeFileSync(tmp, '{"params_version": "x", ');
     expect(() => loadFrozen(tmp)).toThrow();
   });
+});
+
+describe('venue table pinned to the freeze (I8)', () => {
+  it('the committed venues.json is the frozen one (loadFrozen passes)', () => expect(loadFrozen()).not.toBeNull());
+  it('a reclassified venue table throws', () => expect(() => assertVenuesPinned({ params_version: 'params-v1.0-202612120503' }, 'f'.repeat(64))).toThrow(/drifted/));
+  it('a freeze without a pin throws', () => expect(() => assertVenuesPinned({ params_version: 'params-v9' }, 'f'.repeat(64))).toThrow(/no venue-table pin/));
+  it('a freeze that wrote its own pin uses it', () => expect(() => assertVenuesPinned({ params_version: 'params-v9', venues_sha256: 'a'.repeat(64) }, 'a'.repeat(64))).not.toThrow());
 });

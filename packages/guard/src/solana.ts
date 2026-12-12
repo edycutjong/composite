@@ -55,8 +55,11 @@ export interface BuiltTx { tx: VersionedTransaction; bytes: number; base64: stri
 export async function buildV0(r: Rpc, payer: PublicKey, ixs: TransactionInstruction[], alts: AddressLookupTableAccount[] = []): Promise<BuiltTx> {
   const bh: any = await rpc(r, 'getLatestBlockhash', [{ commitment: 'confirmed' }]);
   const msg = new TransactionMessage({ payerKey: payer, recentBlockhash: bh.value.blockhash, instructions: ixs }).compileToV0Message(alts);
+  // One signer, always the payer (the user): anything else would ask the wallet for a signature it does not expect.
+  if (msg.header.numRequiredSignatures !== 1 || !msg.staticAccountKeys[0]!.equals(payer)) throw new Error(`transaction needs ${msg.header.numRequiredSignatures} signers — only the user's wallet may sign`);
   const tx = new VersionedTransaction(msg); // unsigned: signature slots are zero-filled, so the size equals the signed size
   const raw = tx.serialize();
+  if (raw.length > TX_MAX_BYTES) throw new Error(`transaction is ${raw.length} B > ${TX_MAX_BYTES} B — refusing (a route this large cannot carry the memo)`);
   return { tx, bytes: raw.length, base64: Buffer.from(raw).toString('base64'), blockhash: bh.value.blockhash, lastValidBlockHeight: bh.value.lastValidBlockHeight, n_ix: ixs.length };
 }
 

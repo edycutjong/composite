@@ -1,7 +1,7 @@
 // Receipt verification (invariant I4): the transaction that was signed carries the memo of the snapshot that justified it.
 // Pure: the caller supplies the on-chain memo, the stored receipt, the stored snapshot hash and the hash re-derived from
 // the snapshot's raw pages by the frozen engine. Used by /api/verify/{sig} and scripts.
-import { fx } from '@composite/engine';
+import { finalizeSnapshot, fx } from '@composite/engine';
 import { decision16FromCanon, parseMemo, type DecisionCanon } from './verdict.js';
 
 export interface VerifyCheck { name: string; pass: boolean; detail: string }
@@ -27,7 +27,9 @@ export interface VerifyInput {
 
 export interface DecisionRecheckInput {
   /** The stored snapshot the memo's hash names (its P, u_raw and move as stored). */
-  snapshot: { P: number | null; u_raw_bps: number | null; move_bps: number | null };
+  snapshot: { P: number | null; u_raw_bps: number | null; move_bps: number | null; ts?: string };
+  /** The previous stored snapshot of the stock: move is not in the hash, so it is re-derived from P and this (the deriver's rule). */
+  prev?: { P: number | null; ts: string } | null;
   /** Frozen params for this stock and size (same lookup the guard used). */
   calib: { floor_bps: number; structural_bps: number | null };
   /** The judged quote as stored with the receipt. */
@@ -57,6 +59,10 @@ export function recheckDecision(canon: DecisionCanon, verdict: string, x: Decisi
   const prem = (eff / P - 1) * 1e4;
   const terms = fx(u, 2) === canon.u && fx(move_bps, 2) === canon.move_bps && fx(structural, 2) === canon.structural_bps;
   add('u, move, usual cost re-derive from the stored snapshot + frozen params', terms, `u ${fx(u, 2)} (stored ${canon.u}) · move ${fx(move_bps, 2)} (${canon.move_bps}) · usual ${fx(structural, 2)} (${canon.structural_bps})`);
+  if (x.prev !== undefined && x.snapshot.ts) {
+    const m = finalizeSnapshot({ P, verdict: 'OK', reasons: [], fill_armed: true, ts: x.snapshot.ts }, x.prev).move_bps;
+    add('move re-derives from the previous stored snapshot', m != null && fx(m, 2) === fx(move_bps, 2), `${fx(m, 2) ?? 'no previous ≤ 150 s'} (stored ${fx(move_bps, 2)})`);
+  }
   add('line L = u + move + usual + τ', fx(L, 2) === canon.L, `${fx(L, 2)} (stored ${canon.L})`);
   const premOk = Math.abs(prem - (num(canon.premium_bps) ?? NaN)) <= BPS_EPS;
   add('premium re-derives from the effective price and the stored reference', premOk, `${fx(prem, 2)} bps (stored ${canon.premium_bps})`);

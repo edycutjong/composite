@@ -75,11 +75,24 @@ export function deriveTickFull(tick: RawTick, ctx: DeriveCtx, prev: Map<string, 
 }
 
 /** Derive every tick in [from, to). `prev` carries the previous snapshot per stock (move_bps needs it). */
+export function firstFilePerMinute(files: string[]): string[] {
+  const byMinute = new Map<string, string>();
+  const rank = (f: string) => Number(/-t(\d+)\.json\.gz$/.exec(f)?.[1] ?? -1);
+  for (const f of files) {
+    const k = f.replace(/-t\d+(?=\.json\.gz$)/, '');
+    const cur = byMinute.get(k);
+    if (cur == null || rank(f) < rank(cur)) byMinute.set(k, f);
+  }
+  return [...byMinute.values()].sort((a, b) => a.replace(/-t\d+/, '').localeCompare(b.replace(/-t\d+/, '')));
+}
+
 export function deriveWindow(rawRoot: string, from: Date, to: Date, ctx: DeriveCtx): { snaps: WinSnapshot[]; quotes: WinQuote[]; files: number; missing_minutes: number } {
   const prev = new Map<string, { P: number | null; ts: string }>();
   // warm-up: the minute before `from`, so the first minute's move is measurable
   for (const f of tickFilesBetween(rawRoot, new Date(from.getTime() - 120_000), from)) deriveTickFull(readTick(f), ctx, prev);
-  const files = tickFilesBetween(rawRoot, from, to);
+  // A restart can leave two files for one minute (base + '-tN'). Keep the base (the first written — the one the live
+  // deriver stored) BEFORE deriving, so `prev` (the next minute's move) never comes from a dropped file.
+  const files = firstFilePerMinute(tickFilesBetween(rawRoot, from, to));
   const snaps: WinSnapshot[] = [];
   const quotes: WinQuote[] = [];
   const seen = new Set<number>();

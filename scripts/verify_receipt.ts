@@ -40,13 +40,15 @@ for (const rec of receipts.filter((x) => !only || x.signature === only)) {
     rederived = deriveTickFull(tick, { venues, mints, mintMeta }, new Map()).snaps.find((s) => s.stock_id === rec.stock)?.sha256 ?? null;
   }
   const snap = row ? rowToSnapshot(row) : null;
+  const pr = row ? (await c.query('select ref_price, ts from snapshots where stock_id = $1 and ts_minute < $2 order by ts_minute desc limit 1', [rec.stock, rec.snapshot_minute])).rows[0] : null;
+  const prev = pr ? { P: pr.ref_price == null ? null : Number(pr.ref_price), ts: new Date(pr.ts).toISOString() } : null;
   const calib = guardCalib(frozen, rec.stock, rec.size_usd);
   const route = tx?.jupiter.map((d) => decodeRouteArgs({ programId: '', accounts: [], data: d }, rec.quote.inAmount, rec.quote.outAmount)).find(Boolean) ?? null;
   const v = verifyReceipt({
     kind: rec.kind, memo_onchain: tx?.memo ?? null, tx_err: tx ? tx.err : 'transaction not found',
     receipt: { memo: rec.memo, snapshot_sha256: rec.snapshot_sha256, decision16: rec.decision16, decision_canon: rec.decision_canon, verdict: rec.verdict },
     stored_snapshot_sha256: row?.sha256 ?? null, rederived_snapshot_sha256: rederived,
-    recheck: snap ? { snapshot: { P: snap.P, u_raw_bps: snap.u_raw_bps, move_bps: snap.move_bps }, calib, quote: rec.quote } : null,
+    recheck: snap ? { snapshot: { P: snap.P, u_raw_bps: snap.u_raw_bps, move_bps: snap.move_bps, ts: snap.ts }, prev, calib, quote: rec.quote } : null,
     fill: tx?.fill ?? null, fee_payer: tx?.signer ?? null, memo_signers: tx?.memo_signers ?? [], wallet: rec.wallet,
     onchain_route: route ? { slippage_bps: route.slippage_bps } : null,
   });

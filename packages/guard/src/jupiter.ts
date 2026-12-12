@@ -85,6 +85,8 @@ export const SWAP_PROGRAMS: ReadonlySet<string> = new Set([
  * (in_amount, quoted_out_amount) with exactly the verdict's slippage — so the on-chain min-out is the line the user saw.
  */
 export function assertSwapIxs(si: SwapIxs, judged: Pick<JupQuote, 'inAmount' | 'outAmount'>, slippageBps: number, user: string): RouteArgs {
+  // Instructions we would silently drop could be ones the route needs: refuse rather than build a different transaction.
+  if ((si.otherInstructions ?? []).length) throw new Error(`Jupiter returned ${si.otherInstructions!.length} otherInstructions — refusing to build without them`);
   if (si.swapInstruction.programId !== JUP_PROGRAM) throw new Error(`swap instruction runs ${si.swapInstruction.programId}, not Jupiter v6 — refusing to build`);
   const all = [...(si.computeBudgetInstructions ?? []), ...(si.setupInstructions ?? []), si.swapInstruction, ...(si.cleanupInstruction ? [si.cleanupInstruction] : [])];
   for (const ix of all) {

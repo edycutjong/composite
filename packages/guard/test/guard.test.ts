@@ -191,6 +191,7 @@ describe('a2a arch r01 — the instructions the user signs fail closed', () => {
     ['an instruction that asks a second wallet to sign', si({ swapInstruction: swap({ accounts: [{ pubkey: USER, isSigner: true, isWritable: true }, { pubkey: 'Other1111111111111111111111111111111111111', isSigner: true, isWritable: false }] }) }), 4],
     ['route args that are not the judged quote (decode finds nothing — used to pass silently)', si({ swapInstruction: swap({ data: data(50_000_000n, 27000000n, 4) }) }), 4],
     ['a slippage other than the verdict', si(), 5],
+    ['otherInstructions the builder would silently drop', si({ otherInstructions: [{ programId: JUP_PROGRAM, accounts: [], data: '' }] }), 4],
   ])('refuses %s', (_n, reply, slip) => expect(() => assertSwapIxs(reply as SwapIxs, judged, slip as number, USER)).toThrow());
 });
 
@@ -283,6 +284,11 @@ describe('I4 — receipt verification', () => {
     expect(v.pass).toBe(true);
     expect(v.checks).toHaveLength(16); // 7 hash/memo + memo signer + 5 decision re-run + on-chain route + 2 on-chain fill
   });
+  it('move re-derives from the previous stored snapshot (|180 − 179.964| / 180 = 2.00 bps)', () => {
+    const v = verifyReceipt({ ...base, recheck: { ...recheck, snapshot: { ...recheck.snapshot, ts: '2026-12-12T03:00:05Z' }, prev: { P: 179.964, ts: '2026-12-12T02:59:05Z' } } });
+    expect(v.checks.find((c) => c.name.startsWith('move re-derives'))?.pass).toBe(true);
+    expect(v.pass).toBe(true);
+  });
   it('a consistent refusal receipt (T2) passes without a fill', () => {
     const inp2 = input(40); const r = evaluate(inp2);
     const v = verifyReceipt({ kind: 'T2', memo_onchain: r.memo, tx_err: null, receipt: { memo: r.memo, snapshot_sha256: SHA, decision16: r.decision16, decision_canon: r.decision_canon, verdict: r.verdict }, stored_snapshot_sha256: SHA, rederived_snapshot_sha256: SHA, recheck: { ...recheck, quote: { inAmount: inp2.quote.inAmount, outAmount: inp2.quote.outAmount } }, fee_payer: PAYER, memo_signers: [PAYER] });
@@ -294,6 +300,7 @@ describe('I4 — receipt verification', () => {
     ['a forged usual cost', forged({ structural_bps: '30.00' })],
     ['a forged premium', forged({ premium_bps: '1.00' })],
     ['a stored snapshot whose u does not give the stored u', { recheck: { ...recheck, snapshot: { ...recheck.snapshot, u_raw_bps: 6 } } }],
+    ['a stored move that the previous snapshot does not give (move is not in the hash)', { recheck: { ...recheck, snapshot: { ...recheck.snapshot, ts: '2026-12-12T03:00:05Z' }, prev: { P: 180, ts: '2026-12-12T02:59:05Z' } } }],
     ['no stored snapshot / frozen params', { recheck: null }],
     ['a fill below min-out', { fill: { usdc_spent_raw: inp.quote.inAmount, stock_received_raw: (BigInt(ok.min_out!) - 1n).toString() } }],
     ['more USDC spent than judged', { fill: { usdc_spent_raw: (BigInt(inp.quote.inAmount) + 1n).toString(), stock_received_raw: inp.quote.outAmount } }],

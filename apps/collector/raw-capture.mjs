@@ -26,7 +26,7 @@ const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 
 // Core candidates every minute; hedges every 5 minutes (the 4 core stocks are selected by the kill test).
 const CORE = (process.env.CAPTURE_CORE || 'nvidia,tesla,microstrategy,alphabet-class-a').split(',');
-const HEDGE = (process.env.CAPTURE_HEDGE ?? 'apple,circle-internet-group').split(',').filter(Boolean); // CAPTURE_HEDGE= (empty) → none
+const HEDGE = (process.env.CAPTURE_HEDGE ?? '').split(',').filter(Boolean); // hedges dropped after the 2026-12-11 kill test (core 4 only); CAPTURE_HEDGE=apple,… to add
 const QUOTE_SIZES_USD = [50, 500, 5000, 25000];
 const TICK_MS = 60_000;
 const TRADES_EVERY = 5; // ticks
