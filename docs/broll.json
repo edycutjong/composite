@@ -1,0 +1,216 @@
+{
+ "what": "b-roll of the live product for the README (docs/broll.gif) and three real screenshots (docs/screens/)",
+ "source": "https://composite-sand.vercel.app",
+ "captured_at": {
+  "gif": "2026-12-12T16:34:55.588Z",
+  "screens": {
+   "guard": "2026-12-12T16:45:51.578Z",
+   "tape": "2026-12-12T16:45:55.203Z",
+   "verify": "2026-12-12T16:45:58.310Z"
+  }
+ },
+ "method": [
+  "Every frame is a Playwright screenshot of the deployed app (device scale 2): Guard at 1280×800 CSS px, Verify at 880×600.",
+  "The app's own 180 ms stamp animation (.stamp.strike) is paused and stepped at 60 fps with the Web Animations API; the page is not edited.",
+  "Drawn over the captures: camera crop / pan / push between pages, the bottom provenance band, a pointer + click ring for the two real clicks, an oxblood span on the app's own ruler from line L to the premium tick (positions from PremiumRuler.tsx's formula), and a ring + 'was e' on the memo digit the tamper test flipped.",
+  "No frame is sped up. Cut: the network wait after each click (383 ms replay guard call, 267 ms tamper verify call). Holds are stills of the settled page."
+ ],
+ "gif": {
+  "file": "docs/broll.gif",
+  "width": 960,
+  "height": 540,
+  "seconds": 11.4,
+  "bytes": 5743294,
+  "fps": 30,
+  "loop": "seamless (first frame = last frame)"
+ },
+ "shots": [
+  {
+   "t_s": "0.00–4.75",
+   "page": "/ (Guard)",
+   "state": "Replay — MSTRx $5,000, the minute recorded 2026-12-12T05:06:00.000Z",
+   "band": "REPLAY · MSTRx $5,000 · recorded 2026-12-12 05:06 UTC",
+   "guard": {
+    "verdict": "REFUSE:USUAL",
+    "premium_bps": 74.2,
+    "premium_usd": 36.82,
+    "L_bps": 63.01,
+    "u_bps": 9.52,
+    "move_bps": 0,
+    "structural_bps": 53.49,
+    "gap_bps": 11.19,
+    "gap_usd": 5.56,
+    "slippage_bps": null,
+    "reasons": [
+     "beyond-usual-line"
+    ]
+   },
+   "on_screen": [
+    "INTENT · MSTRX",
+    "Live",
+    "Replay",
+    "REFUSED",
+    "$36.82 above fair on your $5,000.",
+    "Refused: this route is dearer than its usual cost over the fair price, beyond the reference’s own uncertainty and latest move. Gap +11.19 bps = $5.56 beyond the line.",
+    "Route (Jupiter)",
+    "recorded quote 05:06:06 UTC",
+    "BisonFi → Meteora DLMM → Raydium CLMM → Raydium CLMM · 4 hops",
+    "Effective price",
+    "impact + fees included, mint-account units",
+    "$62.7824",
+    "Premium vs fair +74.20 bps = $36.82",
+    "Usual cost here",
+    "this route usually costs 53.49 bps over the reference at $5,000 · own ($5,000 bucket)",
+    "+53.49 bps",
+    "Line L",
+    "u 9.5 + move 0.0 + usual +53.5 + τ +0",
+    "63.01 bps",
+    "-10",
+    "fair",
+    "+10",
+    "+20",
+    "+30",
+    "+40",
+    "+50",
+    "+60",
+    "+70",
+    "+80",
+    "±u 9.5",
+    "line 63.0",
+    "+74.2",
+    "Wait — inside the line 47 of the last 54 recorded minutes at $5,000.",
+    "Loosen — passes at τ +11 bps (accept $5.60 beyond the usual).",
+    "Accept the cost — $36.82 above fair, $5.56 of it beyond the line.",
+    "BUY",
+    "SELL",
+    "sell calibration not measured — no sell verdicts ship",
+    "Size",
+    "$5,000 (recorded size)",
+    "$10",
+    "$100",
+    "$1k",
+    "$10k",
+    "$25k",
+    "Policy",
+    "Usual line",
+    "Strict",
+    "Usual line: refuse beyond the usual cost of this route at this size.",
+    "Max extra $ on this order beyond the usual",
+    "$0.00",
+    "τ = +0 bps (range −53 … +100; negative is stricter than usual)",
+    "Max premium (bps), absolute cap",
+    "last 60 recorded minutes at $5,000 · red = beyond the line"
+   ]
+  },
+  {
+   "t_s": "4.75–6.62",
+   "page": "/verify/4GduwxDKYzH1PJ7Lcj7LBBUqQne9jEPykicr8u4n9oqUHvYWs3nnermorYNUBtarxbSrw6kHforu3se8kfQjdg55",
+   "state": "T2 refusal receipt as on chain",
+   "band": "SOLANA MAINNET · refusal receipt · signed 2026-12-12 05:30 UTC",
+   "on_screen": [
+    "REFUSAL RECEIPT (MEMO ONLY) · REFUSE:POLICY",
+    "As on chain",
+    "Tamper one hex digit",
+    "PASS",
+    "13 / 13 CHECKS",
+    "Every line re-derives.",
+    "The memo on chain names a stored snapshot, the frozen engine re-derived that snapshot’s hash offline from its stored raw pages, and the decision re-runs to the same verdict.",
+    "Signature 4GduwxDKYzH1PJ7Lcj7L… on Solscan ↗",
+    "Slot · time 480,488,116 · 2026-12-12 05:30 UTC",
+    "Memo on chain composite:v1|buy|XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ|156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e|REFUSE:POLICY|acf3a31aae52153a",
+    "Stored snapshot",
+    "engine-v1.0 · params-v1.0-202612120503",
+    "2026-12-12 05:29 UTC · P $62.2400 · u_raw 33.35 bps · 62 venues · weekend-dark"
+   ]
+  },
+  {
+   "t_s": "6.62–8.85",
+   "page": "/verify/4GduwxDKYzH1PJ7Lcj7LBBUqQne9jEPykicr8u4n9oqUHvYWs3nnermorYNUBtarxbSrw6kHforu3se8kfQjdg55",
+   "state": "Tamper one hex digit (a local copy; the chain is unchanged)",
+   "memo_digit": {
+    "index": 124,
+    "was": "e",
+    "now": "0"
+   },
+   "on_screen": [
+    "REFUSAL RECEIPT (MEMO ONLY) · REFUSE:POLICY",
+    "As on chain",
+    "Tamper one hex digit",
+    "FAIL",
+    "10 / 13 CHECKS",
+    "Tampered copy.",
+    "One hex digit of the memo’s snapshot hash was flipped before checking — a demonstration that a forged receipt fails. The chain’s memo is unchanged.",
+    "Signature 4GduwxDKYzH1PJ7Lcj7L… on Solscan ↗",
+    "Slot · time 480,488,116 · 2026-12-12 05:30 UTC",
+    "Memo on chain (tampered copy) composite:v1|buy|XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ|156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b80|REFUSE:POLICY|acf3a31aae52153a",
+    "Stored snapshot",
+    "engine-v1.0 · params-v1.0-202612120503",
+    "2026-12-12 05:29 UTC · P $62.2400 · u_raw 33.35 bps · 62 venues · weekend-dark"
+   ]
+  },
+  {
+   "t_s": "8.85–10.52",
+   "page": "/ (Guard)",
+   "state": "Live — the same order (MSTRx $5,000), captured 2026-12-12T16:35:02.170Z",
+   "band": "LIVE · MSTRx $5,000 · 2026-12-12 16:35 UTC",
+   "guard": {
+    "verdict": "FILL",
+    "premium_bps": 34.16,
+    "premium_usd": 17.02,
+    "L_bps": 75.36,
+    "u_bps": 14.14,
+    "move_bps": 7.73,
+    "structural_bps": 53.49,
+    "gap_bps": -41.2,
+    "gap_usd": -20.53,
+    "slippage_bps": 40,
+    "reasons": []
+   },
+   "quote_fetched_at": "2026-12-12T16:34:58.197Z",
+   "on_screen": [
+    "INTENT · MSTRX",
+    "Live",
+    "Replay",
+    "FILL ARMED",
+    "Inside the line by 41.2 bps.",
+    "Min-out set from the line (slippage 40 bps): the swap reverts on-chain rather than fill above it. Better than usual right now.",
+    "Route (Jupiter)",
+    "quote 2 s old",
+    "BisonFi → Raydium CLMM → Meteora DLMM → Raydium CLMM · 4 hops"
+   ]
+  },
+  {
+   "t_s": "10.52–11.40",
+   "page": "/ (Guard)",
+   "state": "click the slip's Replay toggle → back to the recorded minute (loops to 0.00)"
+  }
+ ],
+ "screens": {
+  "guard-refused": {
+   "file": "docs/screens/guard-refused.png",
+   "px": "2560×1600",
+   "kb": 464,
+   "compression": "pngquant PSNR 50.2986 dB",
+   "kb_before": 1193
+  },
+  "tape": {
+   "file": "docs/screens/tape.png",
+   "px": "2560×1808",
+   "kb": 485,
+   "compression": "pngquant PSNR 49.8285 dB",
+   "kb_before": 1238
+  },
+  "verify-pass": {
+   "file": "docs/screens/verify-pass.png",
+   "px": "2560×1600",
+   "kb": 303,
+   "compression": "pngquant PSNR 54.2767 dB",
+   "kb_before": 748
+  }
+ },
+ "reproduce": {
+  "gif_refusal": "Guard → MSTRx → $5,000 → Replay (or the chip \"Replay MSTRx’s widest recorded gap at $5,000\"); also fixtures/hero-refusal.json",
+  "verify": "/verify/<T2 signature from fixtures/receipts.json> → \"Tamper one hex digit\"",
+  "live_state": "live verdicts change minute to minute; the live frame is the state at captured_at above"
+ }
+}
