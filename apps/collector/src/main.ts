@@ -186,6 +186,10 @@ async function pass() {
 }
 
 for (const m of ['001_init.sql', '002_engine_v1.sql']) await pool.query(fs.readFileSync(new URL(`../sql/${m}`, import.meta.url), 'utf8'));
+if (frozen) await pool.query(
+  'insert into params_log (params_version, engine_version, frozen_at, window_from, window_to, body) values ($1,$2,$3,$4,$5,$6) on conflict (params_version) do nothing',
+  [frozen.params_version, frozen.engine_version, frozen.frozen_at, frozen.calibration_window.from, frozen.calibration_window.to, JSON.stringify(frozen)]);
+if (frozen && frozen.engine_version !== ENGINE_VERSION) throw new Error(`engine ${ENGINE_VERSION} ≠ frozen ${frozen.engine_version}: re-freeze or revert (I8)`);
 log(`deriver start pid=${process.pid} raw=${RAW} engine=${ENGINE_VERSION} params=${PV}${REDERIVE ? ` REDERIVE ${RFROM ?? '…'} → ${RTO ?? '…'}` : ''}`);
 if (REDERIVE) { await pass(); await pool.end(); process.exit(0); }
 for (;;) {
