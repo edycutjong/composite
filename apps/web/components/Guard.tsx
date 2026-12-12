@@ -172,7 +172,7 @@ export function Guard() {
                   <>
                     <span className="big">{usd(res.premium_usd)} above fair on your {usd0(shownSize)}.</span>
                     Refused: {res.reasons.map(reasonText).join('; ')}. {capHit
-                      ? <>Above your cap of {res.cap_bps} bps by <b className="r">{sg((res.premium_bps ?? 0) - (res.cap_bps ?? 0), 2)} bps = {usd(capUsd)}</b>.</>
+                      ? <>Over it by <b className="r">{sg((res.premium_bps ?? 0) - (res.cap_bps ?? 0), 2)} bps = {usd(capUsd)}</b>.</>
                       : <>Gap <b className="r">{sg(res.gap_bps, 2)} bps = {usd(res.gap_usd)}</b> beyond the line.</>}{strictHit && res.L0_bps != null && res.premium_bps != null && res.premium_bps <= res.L0_bps ? <> The usual line ({sg(usual, 0)} bps usual cost on this route at this size) would fill it; Strict removes that allowance.</> : null}
                   </>
                 ) : armed && res ? (

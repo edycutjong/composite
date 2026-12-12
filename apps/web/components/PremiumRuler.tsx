@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { sg } from './format';
 
 /**
@@ -8,13 +8,15 @@ import { sg } from './format';
  */
 export function PremiumRuler({ premium, u, L, cap }: { premium: number | null; u: number | null; L: number | null; cap: number | null }) {
   // the viewBox follows the rendered width so labels keep their real size (no stretched text on phones)
-  const box = useRef<HTMLDivElement>(null);
+  // callback ref: the div mounts only once data arrives, so observe it whenever it (re)appears
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
   const [W, setW] = useState(600);
   useEffect(() => {
-    const el = box.current; if (!el) return;
+    if (!box) return;
+    setW(Math.max(260, Math.round(box.getBoundingClientRect().width)));
     const ro = new ResizeObserver(([e]) => { if (e) setW(Math.max(260, Math.round(e.contentRect.width))); });
-    ro.observe(el); return () => ro.disconnect();
-  }, []);
+    ro.observe(box); return () => ro.disconnect();
+  }, [box]);
   if (premium == null || u == null || L == null) return null;
   const marks = [premium, u, -u, L, cap ?? 0, 0];
   const lo = Math.min(...marks) - 8, hi = Math.max(...marks) + 8;
@@ -25,7 +27,7 @@ export function PremiumRuler({ premium, u, L, cap }: { premium: number | null; u
   const ticks: number[] = [];
   for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(t);
   return (
-    <div ref={box} className="ruler" role="img" aria-label={`premium ${sg(premium, 2)} bps; line ${L.toFixed(2)} bps; fair price uncertainty ±${u.toFixed(2)} bps`}>
+    <div ref={setBox} className="ruler" role="img" aria-label={`premium ${sg(premium, 2)} bps; line ${L.toFixed(2)} bps; fair price uncertainty ±${u.toFixed(2)} bps`}>
       <svg viewBox={`0 0 ${W} 86`}>
         <line x1={pad} x2={W - pad} y1={46} y2={46} stroke="var(--ink)" strokeWidth={1} />
         {ticks.map((t) => (
