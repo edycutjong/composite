@@ -2,7 +2,7 @@
 // architecture step 5 (USUAL vs POLICY), units from the mint account, the memo/decision16 format, and the on-chain
 // min-out arithmetic.
 import { describe, expect, it } from 'vitest';
-import { assertSwapIxs, decision16FromCanon, decodeRouteArgs, evaluate, fillOfTx, JUP_PROGRAM, lockLine, memoText, parseMemo, USDC_MINT, verifyReceipt, type GuardInput, type JupQuote, type SwapIxs } from '../src/index.js';
+import { assertSwapIxs, signTimeCheck, decision16FromCanon, decodeRouteArgs, evaluate, fillOfTx, JUP_PROGRAM, lockLine, memoText, parseMemo, USDC_MINT, verifyReceipt, type GuardInput, type JupQuote, type SwapIxs } from '../src/index.js';
 
 const NOW = new Date('2026-12-12T03:00:40Z');
 const SHA = 'a'.repeat(64);
@@ -189,6 +189,17 @@ describe('a2a arch r01 — the instructions the user signs fail closed', () => {
     ['route args that are not the judged quote (decode finds nothing — used to pass silently)', si({ swapInstruction: swap({ data: data(50_000_000n, 27000000n, 4) }) }), 4],
     ['a slippage other than the verdict', si(), 5],
   ])('refuses %s', (_n, reply, slip) => expect(() => assertSwapIxs(reply as SwapIxs, judged, slip as number, USER)).toThrow());
+});
+
+describe('a2a arch r01 — sign-time re-quote (requote_drift_bps was defined, never used)', () => {
+  const shown = evaluate(input(5));
+  it('a fresh FILL within 10 bps signs', () => expect(signTimeCheck(shown, evaluate(input(12))).ok).toBe(true));
+  it.each([
+    ['drift beyond 10 bps (cheaper too: the user signs what they saw)', evaluate(input(-6))],
+    ['a re-quote that is no longer a FILL', evaluate(input(40))],
+    ['a stale reference at sign time', evaluate(input(5, { now: new Date('2026-12-12T03:10:00Z') }))],
+    ['a different size', evaluate(input(5, { size_usd: 500 }))],
+  ])('refuses %s', (_n, fresh) => expect(signTimeCheck(shown, fresh).ok).toBe(false));
 });
 
 describe('I4 — receipt verification', () => {

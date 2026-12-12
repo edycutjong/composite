@@ -230,6 +230,25 @@ export function evaluate(inp: GuardInput): GuardResult {
   };
 }
 
+/**
+ * Sign-time re-quote (spec: "the guard re-quotes at sign time and refuses on drift"; params.requote_drift_bps). The user
+ * confirmed `shown`; `fresh` is the whole guard re-run on a new quote just before signing. Signing goes ahead only if
+ * both are FILLs of the same order and the premium moved at most requote_drift_bps (either direction: the user signs
+ * the numbers they saw, not better or worse ones).
+ */
+export function signTimeCheck(
+  shown: Pick<GuardResult, 'verdict' | 'premium_bps' | 'stock_id' | 'size_usd'>,
+  fresh: Pick<GuardResult, 'verdict' | 'premium_bps' | 'stock_id' | 'size_usd'>,
+  p: Params = PARAMS,
+): { ok: boolean; reason: string; drift_bps: number | null } {
+  if (fresh.stock_id !== shown.stock_id || fresh.size_usd !== shown.size_usd) return { ok: false, reason: 'different order', drift_bps: null };
+  if (shown.verdict !== 'FILL') return { ok: false, reason: `the confirmed verdict was ${shown.verdict}`, drift_bps: null };
+  if (fresh.verdict !== 'FILL') return { ok: false, reason: `re-quote is ${fresh.verdict}`, drift_bps: null };
+  const d = shown.premium_bps != null && fresh.premium_bps != null ? Math.abs(fresh.premium_bps - shown.premium_bps) : null;
+  if (d == null || !(d <= p.requote_drift_bps)) return { ok: false, reason: `requote-drift ${d?.toFixed(2) ?? '?'} bps > ${p.requote_drift_bps}`, drift_bps: d };
+  return { ok: true, reason: `re-quote drift ${d.toFixed(2)} bps ≤ ${p.requote_drift_bps}`, drift_bps: d };
+}
+
 /** "Actions available on Solana": the premium at the other recorded sizes and how often the last hour sat inside the line. */
 export function alternatives(rows: { size_usd: number; premium_bps: number | null; L_bps: number | null }[]): { size_usd: number; premium_bps: number | null; inside: boolean | null }[] {
   return [...rows].sort((a, b) => a.size_usd - b.size_usd).map((r) => ({ size_usd: r.size_usd, premium_bps: r2(r.premium_bps), inside: r.premium_bps != null && r.L_bps != null ? r.premium_bps <= r.L_bps : null }));

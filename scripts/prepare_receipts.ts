@@ -19,7 +19,7 @@ import readline from 'node:readline/promises';
 import { Keypair, PublicKey } from '@solana/web3.js';
 import { loadFrozen, SIZE_BUCKETS } from '@composite/engine';
 import {
-  buildGuardedSwap, buildMemoOnly, evaluate, memoOfTx, quoteBuy, routeLabels, rpc, rpcFromEnv, simulate, TX_MAX_BYTES, USDC_MINT,
+  buildGuardedSwap, buildMemoOnly, evaluate, memoOfTx, quoteBuy, routeLabels, rpc, rpcFromEnv, signTimeCheck, simulate, TX_MAX_BYTES, USDC_MINT,
   type GuardResult, type JupQuote,
 } from '@composite/guard';
 import { db, guardCalib, guardMint, loadSnapshot, mintsState, RAW_DEFAULT } from './lib/store.js';
@@ -128,6 +128,7 @@ if (SEND) {
   console.log(line(j));
   if (SEND === 'T1' && j.res.verdict !== 'FILL') { console.error('the guard did not arm a FILL on this quote — nothing to sign. Wait for a quiet minute and re-run.'); process.exit(5); }
   const built = SEND === 'T1' ? await buildGuardedSwap(r, WALLET, j.quote, j.res.slippage_bps!, j.res.memo!) : await buildMemoOnly(r, new PublicKey(WALLET), j.res.memo!);
+  const builtAt = Date.now();
   const sim = await simulate(r, built.base64);
   console.log(`simulation: ${sim.ok ? 'OK' : `FAILED ${JSON.stringify(sim.err)}`} · ${built.bytes} B · ${sim.unitsConsumed} CU`);
   if (!sim.ok) process.exit(6);
@@ -135,6 +136,14 @@ if (SEND) {
   const ans = await rl.question(`Sign and send ${SEND} from ${WALLET}? Type the first 6 characters of the wallet to confirm: `);
   rl.close();
   if (ans.trim() !== WALLET.slice(0, 6)) { console.error('not confirmed'); process.exit(7); }
+  // Sign-time gates (spec): the market may have moved while the human read the numbers, and a blockhash lives ~60–90 s.
+  if (SEND === 'T1') {
+    const fresh = await judge(STOCK, USD);
+    const chk = signTimeCheck(j.res, fresh.res);
+    console.log(`sign-time re-quote: ${line(fresh)} → ${chk.reason}`);
+    if (!chk.ok) { console.error('the numbers moved since you confirmed — nothing signed; re-run'); process.exit(8); }
+  }
+  if (Date.now() - builtAt > 60_000) { console.error('the transaction was built more than 60 s ago (blockhash expiry) — nothing signed; re-run'); process.exit(8); }
   built.tx.sign([kp]);
   const sig: string = await rpc(r, 'sendTransaction', [Buffer.from(built.tx.serialize()).toString('base64'), { encoding: 'base64', skipPreflight: false, maxRetries: 3 }]);
   console.log(`sent ${sig}`);
