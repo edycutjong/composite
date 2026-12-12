@@ -83,12 +83,12 @@ export async function runGuard(r: GuardRequest, ctx: { ua_bot: boolean }): Promi
     quoteInfo = { fetched_at: q.fetched_at, route: q.routeLabels, price_impact_pct: null, hops: q.routeLabels.length };
   }
   // Actions available on Solana from recorded data: the other recorded sizes this minute, and the last 60 minutes.
-  const gm = await guardMint(st.mint, new Date(snap.ts));
-  const others = (await storedQuotes(st.id, snap.ts_minute)).filter((q) => q.size_usd !== size).map((q) => {
+  // the recorded-data reads are independent: run them together (the DB is a Pacific away from some regions)
+  const [gm, quotesThisMinute, h] = await Promise.all([guardMint(st.mint, new Date(snap.ts)), storedQuotes(st.id, snap.ts_minute), history(st.id, size, snap.ts_minute, 60)]);
+  const others = quotesThisMinute.filter((q) => q.size_usd !== size).map((q) => {
     const x = judge(snap!, q, q.size_usd, gm, new Date(q.fetched_at), 0, null);
     return { size_usd: q.size_usd, premium_bps: x.premium_bps, verdict: x.verdict, L_bps: x.L_bps };
   });
-  const h = await history(st.id, size, snap.ts_minute, 60);
   const judged = h.filter((x) => x.verdict === 'FILL' || x.verdict.startsWith('REFUSE'));
   let decision_id: number | null = null;
   try {

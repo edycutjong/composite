@@ -77,7 +77,8 @@ export function Guard() {
   useEffect(() => { setSign({ phase: 'idle' }); }, [stock, size, tau, strict, capOn, cap, mode]);
 
   const res = data?.result;
-  const s = data?.snapshot;
+  // the fair-price block renders from the (faster) stored-snapshot read until the guard's own snapshot arrives
+  const s = data?.snapshot ?? (snap?.snapshot && snap.stock?.id === stock ? snap.snapshot : undefined);
   const v = res?.verdict ?? null;
   const refused = v?.startsWith('REFUSE') ?? false;
   const armed = v === 'FILL';
