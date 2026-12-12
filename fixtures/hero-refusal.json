@@ -1,0 +1,485 @@
+{
+ "_what": "The replay hero refusal the README hero, OG card and video cite: MSTRx, buy $5,000, recorded quote 2026-12-12 05:06 UTC (weekend-dark). Recorded data, not live; no transaction was built (a refusal builds no swap).",
+ "_reproduce": "curl -s -X POST https://composite-sand.vercel.app/api/guard -H 'content-type: application/json' -d '{\"stock\":\"microstrategy\",\"size_usd\":5000,\"tau_bps\":0,\"cap_bps\":null,\"strict\":false,\"mode\":\"replay\",\"at\":\"2026-12-12T05:06:00.000Z\"}'",
+ "_fetched_at": "2026-12-12 ~14:39 UTC (production, replay mode)",
+ "_dropped": [
+  "snapshot.age_s (seconds since the snapshot at fetch time; changes every second)"
+ ],
+ "_why_this_minute": "docs/TAPE.md 'Replay hero minute' table: MSTRx 2026-12-12T05:06:00.000Z (REFUSE:USUAL), hero gap at $5,000 +11.19 bps",
+ "mode": "replay",
+ "stock": "microstrategy",
+ "size_usd": 5000,
+ "snapshot": {
+  "ts": "2026-12-12T05:06:05.497Z",
+  "ts_minute": "2026-12-12T05:06:00.000Z",
+  "sha256": "0161f3e5a2e6d8141b874f80bc2f4e9d758156b58a120dae7dc3ab2744bc4c6c",
+  "P": 62.32,
+  "P_spot": 62.32,
+  "u_raw_bps": 9.516046213095196,
+  "u_bps": 9.516046213095196,
+  "move_bps": 0,
+  "ref_age_s": 128,
+  "n_venues": 55,
+  "n_classes": 3,
+  "n_eff": 7.008741342011192,
+  "verdict_ref": "OK",
+  "cg_aggregate": 62.42,
+  "regime": "weekend-dark",
+  "top_issuer_share": 0.28092316416527713
+ },
+ "quote": {
+  "fetched_at": "2026-12-12T05:06:06.145Z",
+  "route": [
+   "BisonFi",
+   "Meteora DLMM",
+   "Raydium CLMM",
+   "Raydium CLMM"
+  ],
+  "price_impact_pct": null,
+  "hops": 4
+ },
+ "result": {
+  "verdict": "REFUSE:USUAL",
+  "reasons": [
+   "beyond-usual-line"
+  ],
+  "stock_id": "microstrategy",
+  "size_usd": 5000,
+  "usd_in": 4999.219999999999,
+  "ui_out": 79.62770377,
+  "eff": 62.78242073185931,
+  "P": 62.32,
+  "premium_bps": 74.2,
+  "u_bps": 9.52,
+  "move_bps": 0,
+  "structural_bps": 53.49,
+  "structural_src": "own ($5,000 bucket)",
+  "tau_bps": 0,
+  "cap_bps": null,
+  "L0_bps": 63.01,
+  "L_bps": 63.01,
+  "gap_bps": 11.19,
+  "gap_usd": 5.56,
+  "premium_usd": 36.82,
+  "tau_to_pass": 11.19,
+  "better_than_usual": false,
+  "slippage_bps": null,
+  "min_out": null,
+  "worst_premium_bps": null,
+  "snapshot_sha256": "0161f3e5a2e6d8141b874f80bc2f4e9d758156b58a120dae7dc3ab2744bc4c6c",
+  "snapshot_age_s": 1,
+  "decision16": "dccbdbfc0187b70c",
+  "decision_canon": {
+   "params_version": "params-v1.0-202612120503",
+   "side": "buy",
+   "size_usd": "5000.00",
+   "u": "9.52",
+   "move_bps": "0.00",
+   "structural_bps": "53.49",
+   "tau": "0.00",
+   "cap": null,
+   "L": "63.01",
+   "eff": "62.782421",
+   "premium_bps": "74.20",
+   "min_out": null
+  },
+  "memo": "composite:v1|buy|XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ|0161f3e5a2e6d8141b874f80bc2f4e9d758156b58a120dae7dc3ab2744bc4c6c|REFUSE:USUAL|dccbdbfc0187b70c"
+ },
+ "usual": {
+  "bps": 53.49,
+  "src": "own ($5,000 bucket)"
+ },
+ "tau_range": [
+  -53.49,
+  100
+ ],
+ "others": [
+  {
+   "size_usd": 50,
+   "premium_bps": 33.12,
+   "verdict": "REFUSE:USUAL",
+   "L_bps": 26.28
+  },
+  {
+   "size_usd": 500,
+   "premium_bps": 55.84,
+   "verdict": "REFUSE:USUAL",
+   "L_bps": 42.09
+  },
+  {
+   "size_usd": 25000,
+   "premium_bps": 169.05,
+   "verdict": "REFUSE:USUAL",
+   "L_bps": 156.66
+  }
+ ],
+ "last60": {
+  "inside": 47,
+  "judged": 54,
+  "bucket": 5000,
+  "ticks": [
+   {
+    "t": "2026-12-12T04:07:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 83.4,
+    "L_bps": 91.66
+   },
+   {
+    "t": "2026-12-12T04:08:00.000Z",
+    "verdict": "REFUSE:USUAL",
+    "premium_bps": 84.68,
+    "L_bps": 74.23
+   },
+   {
+    "t": "2026-12-12T04:09:00.000Z",
+    "verdict": "REFUSE:USUAL",
+    "premium_bps": 77.83,
+    "L_bps": 67.8
+   },
+   {
+    "t": "2026-12-12T04:10:00.000Z",
+    "verdict": "REFUSE:USUAL",
+    "premium_bps": 75.87,
+    "L_bps": 72.56
+   },
+   {
+    "t": "2026-12-12T04:11:00.000Z",
+    "verdict": "REFUSE:USUAL",
+    "premium_bps": 74.03,
+    "L_bps": 72.56
+   },
+   {
+    "t": "2026-12-12T04:12:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 63.44,
+    "L_bps": 70.82
+   },
+   {
+    "t": "2026-12-12T04:13:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 51.07,
+    "L_bps": 75.79
+   },
+   {
+    "t": "2026-12-12T04:14:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 68.07,
+    "L_bps": 71
+   },
+   {
+    "t": "2026-12-12T04:15:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 66.32,
+    "L_bps": 67.79
+   },
+   {
+    "t": "2026-12-12T04:16:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 50.94,
+    "L_bps": 86.8
+   },
+   {
+    "t": "2026-12-12T04:17:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 58.62,
+    "L_bps": 85.61
+   },
+   {
+    "t": "2026-12-12T04:18:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 56.96,
+    "L_bps": 78.51
+   },
+   {
+    "t": "2026-12-12T04:19:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 55.21,
+    "L_bps": 83.7
+   },
+   {
+    "t": "2026-12-12T04:20:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 53.84,
+    "L_bps": 64.63
+   },
+   {
+    "t": "2026-12-12T04:21:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 51.02,
+    "L_bps": 63.02
+   },
+   {
+    "t": "2026-12-12T04:22:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 47.29,
+    "L_bps": 64.63
+   },
+   {
+    "t": "2026-12-12T04:23:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 49,
+    "L_bps": 60.17
+   },
+   {
+    "t": "2026-12-12T04:24:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 55.62,
+    "L_bps": 68.5
+   },
+   {
+    "t": "2026-12-12T04:25:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 57.63,
+    "L_bps": 64.53
+   },
+   {
+    "t": "2026-12-12T04:26:00.000Z",
+    "verdict": "REFUSE:USUAL",
+    "premium_bps": 63.3,
+    "L_bps": 58.26
+   },
+   {
+    "t": "2026-12-12T04:27:00.000Z",
+    "verdict": "REFUSE:USUAL",
+    "premium_bps": 64.53,
+    "L_bps": 58.26
+   },
+   {
+    "t": "2026-12-12T04:28:00.000Z",
+    "verdict": "NO_REFERENCE",
+    "premium_bps": 58.45,
+    "L_bps": 104.41
+   },
+   {
+    "t": "2026-12-12T04:29:00.000Z",
+    "verdict": "NO_REFERENCE",
+    "premium_bps": 56.54,
+    "L_bps": 104.19
+   },
+   {
+    "t": "2026-12-12T04:30:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 62.93,
+    "L_bps": 63.24
+   },
+   {
+    "t": "2026-12-12T04:31:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 64.38,
+    "L_bps": 65.57
+   },
+   {
+    "t": "2026-12-12T04:32:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 66.08,
+    "L_bps": 89.02
+   },
+   {
+    "t": "2026-12-12T04:33:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 63.09,
+    "L_bps": 94.16
+   },
+   {
+    "t": "2026-12-12T04:34:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 60.85,
+    "L_bps": 84.45
+   },
+   {
+    "t": "2026-12-12T04:35:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 61.6,
+    "L_bps": 84.45
+   },
+   {
+    "t": "2026-12-12T04:36:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 57.2,
+    "L_bps": 77.31
+   },
+   {
+    "t": "2026-12-12T04:37:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 57.45,
+    "L_bps": 77.31
+   },
+   {
+    "t": "2026-12-12T04:38:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 60.81,
+    "L_bps": 75.02
+   },
+   {
+    "t": "2026-12-12T04:39:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 57.68,
+    "L_bps": 69.57
+   },
+   {
+    "t": "2026-12-12T04:40:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 59.17,
+    "L_bps": 82.76
+   },
+   {
+    "t": "2026-12-12T04:41:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 55.97,
+    "L_bps": 78.09
+   },
+   {
+    "t": "2026-12-12T04:42:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 64.36,
+    "L_bps": 95.96
+   },
+   {
+    "t": "2026-12-12T04:43:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 55.33,
+    "L_bps": 102.28
+   },
+   {
+    "t": "2026-12-12T04:44:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 62.98,
+    "L_bps": 85.93
+   },
+   {
+    "t": "2026-12-12T04:45:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 64,
+    "L_bps": 85.93
+   },
+   {
+    "t": "2026-12-12T04:46:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 83.43,
+    "L_bps": 88.12
+   },
+   {
+    "t": "2026-12-12T04:47:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 81.72,
+    "L_bps": 86.82
+   },
+   {
+    "t": "2026-12-12T04:48:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 67.3,
+    "L_bps": 114.79
+   },
+   {
+    "t": "2026-12-12T04:49:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 69.2,
+    "L_bps": 98.76
+   },
+   {
+    "t": "2026-12-12T04:50:00.000Z",
+    "verdict": "NO_REFERENCE",
+    "premium_bps": 72.62,
+    "L_bps": 105.78
+   },
+   {
+    "t": "2026-12-12T04:51:00.000Z",
+    "verdict": "NO_REFERENCE",
+    "premium_bps": 64.17,
+    "L_bps": 105.78
+   },
+   {
+    "t": "2026-12-12T04:52:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 71.41,
+    "L_bps": 98.65
+   },
+   {
+    "t": "2026-12-12T04:53:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 71.13,
+    "L_bps": 83.94
+   },
+   {
+    "t": "2026-12-12T04:54:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 61.15,
+    "L_bps": 79.63
+   },
+   {
+    "t": "2026-12-12T04:55:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 57.19,
+    "L_bps": 79.63
+   },
+   {
+    "t": "2026-12-12T04:56:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 58.01,
+    "L_bps": 82.29
+   },
+   {
+    "t": "2026-12-12T04:57:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 48.78,
+    "L_bps": 82.01
+   },
+   {
+    "t": "2026-12-12T04:58:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 47.13,
+    "L_bps": 72.5
+   },
+   {
+    "t": "2026-12-12T04:59:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 51.05,
+    "L_bps": 85.86
+   },
+   {
+    "t": "2026-12-12T05:00:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 43.22,
+    "L_bps": 71.84
+   },
+   {
+    "t": "2026-12-12T05:01:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 44.3,
+    "L_bps": 67.75
+   },
+   {
+    "t": "2026-12-12T05:02:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 58.33,
+    "L_bps": 74.48
+   },
+   {
+    "t": "2026-12-12T05:03:00.000Z",
+    "verdict": "FILL",
+    "premium_bps": 67.82,
+    "L_bps": 84.42
+   },
+   {
+    "t": "2026-12-12T05:04:00.000Z",
+    "verdict": "NO_REFERENCE",
+    "premium_bps": 67.22,
+    "L_bps": 120.1
+   },
+   {
+    "t": "2026-12-12T05:05:00.000Z",
+    "verdict": "NO_REFERENCE",
+    "premium_bps": 70.51,
+    "L_bps": 120.1
+   },
+   {
+    "t": "2026-12-12T05:06:00.000Z",
+    "verdict": "REFUSE:USUAL",
+    "premium_bps": 74.2,
+    "L_bps": 63.01
+   }
+  ]
+ },
+ "params_version": "params-v1.0-202612120503",
+ "decision_id": 104
+}
