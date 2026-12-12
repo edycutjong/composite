@@ -131,7 +131,7 @@ export function Guard() {
       <main>
         <div className="guard">
           {/* ------------------------------------------------ left: the fair price */}
-          <section aria-labelledby="fair-h">
+          <section className="g-fair" aria-labelledby="fair-h">
             <div className="tabs" role="tablist" aria-label="Stock">
               {STOCKS.map((x) => <button key={x.id} role="tab" aria-selected={x.id === stock} onClick={() => setStock(x.id)}>{x.ticker}</button>)}
             </div>
@@ -146,21 +146,10 @@ export function Guard() {
               <p className="nbbo">A weighted median of last prices and perp indices from CoinGecko — an NBBO-style reference, not a best bid and offer. Every Solana venue is left out, so a Solana pool never validates itself. <a href={CG_ATTR} target="_blank" rel="noreferrer">Powered by CoinGecko API</a></p>
               <button className="btn small" onClick={() => setDrawer(true)} disabled={!snap}>All {snap?.constituents.length ?? ''} constituents →</button>
             </div>
-            <div className="hook">
-              <h2>NYSE is closed. Solana isn’t.</h2>
-              <p>Tokenized stocks trade all night on Solana with no closing price to check a quote against. Composite builds that price from every venue CoinGecko sees, and its swap <b>refuses</b> to trade through it — saying why, and what the gap would have cost you.</p>
-              <p className="cap">Try it:</p>
-              <div className="try">
-                <button className="chip" onClick={() => tryPreset({ stock: 'microstrategy', size: 25_000, strict: true })}>MSTRx · $25,000 · Strict</button>
-                <button className="chip" onClick={() => tryPreset({ stock: 'microstrategy', size: 5000, cap: 30 })}>MSTRx · $5,000 · cap 30 bps</button>
-                <button className="chip" onClick={() => tryPreset({ stock: 'nvidia', size: 5000, mode: 'replay' })}>Replay NVDAx’s last refusal</button>
-                <button className="chip" onClick={() => tryPreset({ stock: 'tesla', size: 500 })}>TSLAx · $500 · live</button>
-              </div>
-            </div>
           </section>
 
           {/* ------------------------------------------------ right: the intent slip */}
-          <section className="slip" aria-labelledby="slip-h">
+          <section className="slip g-slip" aria-labelledby="slip-h">
             <div className="slip-row">
               <h3 id="slip-h">Intent · {st.ticker}</h3>
               <div className="seg" role="group" aria-label="Live or replay">
@@ -290,6 +279,19 @@ export function Guard() {
             {sign.phase === 'error' && <div className="err" role="alert">{sign.msg}</div>}
             {err && <div className="err" role="alert">Upstream: {err}{s ? ` · last good snapshot ${hhmmss(s.ts_minute)} UTC` : ''}</div>}
             <div className="cap" style={{ marginTop: 12 }}>snapshot <span className="hash">{s?.sha256?.slice(0, 16)}…</span> · {data?.params_version} · <a href={CG_ATTR} target="_blank" rel="noreferrer">Powered by CoinGecko API</a></div>
+          </section>
+          <section className="g-hook">
+            <div className="hook">
+              <h2>NYSE is closed. Solana isn’t.</h2>
+              <p>Tokenized stocks trade all night on Solana with no closing price to check a quote against. Composite builds that price from every venue CoinGecko sees, and its swap <b>refuses</b> to trade through it — saying why, and what the gap would have cost you.</p>
+              <p className="cap">Try it:</p>
+              <div className="try">
+                <button className="chip" onClick={() => tryPreset({ stock: 'microstrategy', size: 25_000, strict: true })}>MSTRx · $25,000 · Strict</button>
+                <button className="chip" onClick={() => tryPreset({ stock: 'microstrategy', size: 5000, cap: 30 })}>MSTRx · $5,000 · cap 30 bps</button>
+                <button className="chip" onClick={() => tryPreset({ stock: 'nvidia', size: 5000, mode: 'replay' })}>Replay NVDAx’s last refusal</button>
+                <button className="chip" onClick={() => tryPreset({ stock: 'tesla', size: 500 })}>TSLAx · $500 · live</button>
+              </div>
+            </div>
           </section>
         </div>
         <Integrations stock={stock} />

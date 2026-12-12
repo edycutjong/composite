@@ -90,8 +90,10 @@ input[type='range']:focus-visible { outline: 2px solid var(--ink); outline-offse
 .seg button:disabled { color: var(--muted); cursor: not-allowed; text-decoration: line-through; }
 
 /* ---------------------------------------------------------------- guard layout */
-.guard { display: grid; grid-template-columns: 1fr; gap: 28px; }
-@media (min-width: 900px) { .guard { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 44px; align-items: start; } }
+.guard { display: grid; grid-template-columns: 1fr; grid-template-areas: 'fair' 'slip' 'hook'; gap: 28px; }
+.g-fair { grid-area: fair; } .g-slip { grid-area: slip; } .g-hook { grid-area: hook; }
+@media (min-width: 900px) { .guard { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-areas: 'fair slip' 'hook slip'; grid-template-rows: auto 1fr; column-gap: 44px; row-gap: 0; align-items: start; } }
+@media (max-width: 600px) { .livepill { display: none; } .mast-in { gap: 14px; } .hook { margin-top: 0; } }
 
 .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--ink); overflow-x: auto; }
 .tabs button { font-family: var(--font-data), monospace; font-size: 16px; padding: 10px 16px; min-height: 44px; background: transparent; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; color: var(--muted); transition: color 140ms var(--ease-out), border-color 140ms var(--ease-out); white-space: nowrap; }
