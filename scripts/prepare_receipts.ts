@@ -144,8 +144,8 @@ if (SEND) {
     if (st?.confirmationStatus === 'confirmed' || st?.confirmationStatus === 'finalized') break;
     await new Promise((res) => setTimeout(res, 1500));
   }
-  const onchain = await memoOfTx(r, sig);
-  const rec = { ...receiptJson(SEND, j), signature: sig, solscan: `https://solscan.io/tx/${sig}`, wallet: WALLET, status: st?.confirmationStatus ?? 'unknown', tx_err: onchain?.err ?? st?.err ?? null, slot: onchain?.slot ?? null, block_time: onchain?.blockTime ?? null, memo_onchain: onchain?.memo ?? null, bytes: built.bytes };
+  const onchain = await memoOfTx(r, sig, SEND === 'T1' ? j.quote.outputMint : undefined);
+  const rec = { ...receiptJson(SEND, j), signature: sig, solscan: `https://solscan.io/tx/${sig}`, wallet: WALLET, status: st?.confirmationStatus ?? 'unknown', tx_err: onchain?.err ?? st?.err ?? null, slot: onchain?.slot ?? null, block_time: onchain?.blockTime ?? null, memo_onchain: onchain?.memo ?? null, fill: onchain?.fill ?? null, bytes: built.bytes };
   const fx = path.join(ROOT, 'fixtures/receipts.json');
   const all = fs.existsSync(fx) ? JSON.parse(fs.readFileSync(fx, 'utf8')) : [];
   all.push(rec);

@@ -2,7 +2,7 @@
 // architecture step 5 (USUAL vs POLICY), units from the mint account, the memo/decision16 format, and the on-chain
 // min-out arithmetic.
 import { describe, expect, it } from 'vitest';
-import { assertSwapIxs, decodeRouteArgs, evaluate, JUP_PROGRAM, lockLine, memoText, parseMemo, verifyReceipt, type GuardInput, type JupQuote, type SwapIxs } from '../src/index.js';
+import { assertSwapIxs, decision16FromCanon, decodeRouteArgs, evaluate, fillOfTx, JUP_PROGRAM, lockLine, memoText, parseMemo, USDC_MINT, verifyReceipt, type GuardInput, type JupQuote, type SwapIxs } from '../src/index.js';
 
 const NOW = new Date('2026-12-12T03:00:40Z');
 const SHA = 'a'.repeat(64);
@@ -192,16 +192,50 @@ describe('a2a arch r01 — the instructions the user signs fail closed', () => {
 });
 
 describe('I4 — receipt verification', () => {
-  const ok = evaluate(input(12));
+  const inp = input(12);
+  const ok = evaluate(inp);
+  const recheck = { snapshot: { P: 180, u_raw_bps: 3, move_bps: 2 }, calib: { floor_bps: 5, structural_bps: 10 }, quote: { inAmount: inp.quote.inAmount, outAmount: inp.quote.outAmount } };
   const base = {
     kind: 'T1' as const, memo_onchain: ok.memo, tx_err: null,
     receipt: { memo: ok.memo, snapshot_sha256: SHA, decision16: ok.decision16, decision_canon: ok.decision_canon, verdict: ok.verdict },
-    stored_snapshot_sha256: SHA, rederived_snapshot_sha256: SHA,
+    stored_snapshot_sha256: SHA, rederived_snapshot_sha256: SHA, recheck,
+    fill: { usdc_spent_raw: inp.quote.inAmount, stock_received_raw: inp.quote.outAmount },
+  };
+  // A forger who edits the stored decision AND rewrites memo + decision16 to match passes the hash checks — not the re-run.
+  const forged = (edit: Partial<NonNullable<typeof ok.decision_canon>>) => {
+    const canon = { ...ok.decision_canon!, ...edit };
+    const memo = memoText('buy', MINT, SHA, 'FILL', decision16FromCanon(canon));
+    return { memo_onchain: memo, receipt: { ...base.receipt, memo, decision16: decision16FromCanon(canon), decision_canon: canon } };
   };
   it('a consistent receipt passes every check', () => {
     const v = verifyReceipt(base);
     expect(v.pass).toBe(true);
-    expect(v.checks).toHaveLength(7);
+    expect(v.checks).toHaveLength(14); // 7 hash/memo + 5 decision re-run + 2 on-chain fill
+  });
+  it('a consistent refusal receipt (T2) passes without a fill', () => {
+    const inp2 = input(40); const r = evaluate(inp2);
+    const v = verifyReceipt({ kind: 'T2', memo_onchain: r.memo, tx_err: null, receipt: { memo: r.memo, snapshot_sha256: SHA, decision16: r.decision16, decision_canon: r.decision_canon, verdict: r.verdict }, stored_snapshot_sha256: SHA, rederived_snapshot_sha256: SHA, recheck: { ...recheck, quote: { inAmount: inp2.quote.inAmount, outAmount: inp2.quote.outAmount } } });
+    expect(v.pass).toBe(true);
+    expect(v.checks.find((c) => c.name.startsWith('verdict follows'))?.detail).toContain('REFUSE:USUAL');
+  });
+  it.each([
+    ['a forged line (memo + decision16 rewritten to match)', forged({ L: '99.00' })],
+    ['a forged usual cost', forged({ structural_bps: '30.00' })],
+    ['a forged premium', forged({ premium_bps: '1.00' })],
+    ['a stored snapshot whose u does not give the stored u', { recheck: { ...recheck, snapshot: { ...recheck.snapshot, u_raw_bps: 6 } } }],
+    ['no stored snapshot / frozen params', { recheck: null }],
+    ['a fill below min-out', { fill: { usdc_spent_raw: inp.quote.inAmount, stock_received_raw: (BigInt(ok.min_out!) - 1n).toString() } }],
+    ['more USDC spent than judged', { fill: { usdc_spent_raw: (BigInt(inp.quote.inAmount) + 1n).toString(), stock_received_raw: inp.quote.outAmount } }],
+    ['a T1 whose fill cannot be read', { fill: null }],
+  ])('the re-run fails on %s', (_n, over) => expect(verifyReceipt({ ...base, ...over } as typeof base).pass).toBe(false));
+  it('fillOfTx reads the signer\'s own deltas (stock ATA created in the tx → no pre balance)', () => {
+    const W = 'Fu11UserWa11et1111111111111111111111111111', other = 'Other1111111111111111111111111111111111111';
+    const tx = { meta: {
+      preTokenBalances: [{ owner: W, mint: USDC_MINT, uiTokenAmount: { amount: '9000000' } }, { owner: other, mint: MINT, uiTokenAmount: { amount: '5' } }],
+      postTokenBalances: [{ owner: W, mint: USDC_MINT, uiTokenAmount: { amount: '4000000' } }, { owner: W, mint: MINT, uiTokenAmount: { amount: '2775000' } }, { owner: other, mint: MINT, uiTokenAmount: { amount: '0' } }],
+    } };
+    expect(fillOfTx(tx, W, MINT)).toEqual({ usdc_spent_raw: '5000000', stock_received_raw: '2775000' });
+    expect(fillOfTx({}, W, MINT)).toBeNull();
   });
   it.each([
     ['a different on-chain memo', { memo_onchain: ok.memo!.replace('|FILL|', '|REFUSE:USUAL|') }],

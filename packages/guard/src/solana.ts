@@ -76,12 +76,24 @@ export async function simulate(r: Rpc, base64: string): Promise<SimResult> {
   return { ok: v.err == null, err: v.err ?? null, unitsConsumed: v.unitsConsumed ?? null, logs: v.logs ?? [] };
 }
 
-/** Memo text of a confirmed transaction (for /verify): reads the Memo program's log line. */
-export async function memoOfTx(r: Rpc, sig: string): Promise<{ memo: string | null; slot: number | null; blockTime: number | null; err: unknown; signer: string | null } | null> {
+export interface TxFill { usdc_spent_raw: string; stock_received_raw: string }
+
+/** The owner's own token balance changes in a confirmed transaction (getTransaction, json): USDC out, stock in. Pure. */
+export function fillOfTx(tx: any, owner: string, stockMint: string): TxFill | null {
+  if (!tx?.meta) return null;
+  const sum = (arr: any[] | undefined, mint: string) =>
+    (arr ?? []).filter((b) => b.owner === owner && b.mint === mint).reduce((s, b) => s + BigInt(b.uiTokenAmount?.amount ?? '0'), 0n);
+  const pre = tx.meta.preTokenBalances, post = tx.meta.postTokenBalances;
+  return { usdc_spent_raw: (sum(pre, USDC_MINT) - sum(post, USDC_MINT)).toString(), stock_received_raw: (sum(post, stockMint) - sum(pre, stockMint)).toString() };
+}
+
+/** Memo text of a confirmed transaction (for /verify): reads the Memo program's log line; with a stock mint, also the signer's fill. */
+export async function memoOfTx(r: Rpc, sig: string, stockMint?: string): Promise<{ memo: string | null; slot: number | null; blockTime: number | null; err: unknown; signer: string | null; fill: TxFill | null } | null> {
   const tx: any = await rpc(r, 'getTransaction', [sig, { encoding: 'json', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
   if (!tx) return null;
   const line = (tx.meta?.logMessages ?? []).find((l: string) => l.startsWith('Program log: Memo (len '));
   const memo = line ? line.replace(/^Program log: Memo \(len \d+\): /, '').replace(/^"|"$/g, '').replace(/\\"/g, '"') : null;
   const keys = tx.transaction?.message?.accountKeys ?? [];
-  return { memo, slot: tx.slot ?? null, blockTime: tx.blockTime ?? null, err: tx.meta?.err ?? null, signer: keys[0] ?? null };
+  const signer: string | null = keys[0] ?? null;
+  return { memo, slot: tx.slot ?? null, blockTime: tx.blockTime ?? null, err: tx.meta?.err ?? null, signer, fill: stockMint && signer ? fillOfTx(tx, signer, stockMint) : null };
 }
