@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   if (!allow(ipOf(req), 0.2, 3)) return NextResponse.json({ error: 'slow down' }, { status: 429 });
   let b: any;
   try { b = await req.json(); } catch { return NextResponse.json({ error: 'bad json' }, { status: 400 }); }
-  const d = (await pool().query("select * from decisions where id = $1 and kind = 'swap-built' and tx_sig is null", [Number(b.decision_id)])).rows[0];
+  const d = (await pool().query("select * from decisions where id = $1 and kind in ('swap-built', 'receipt-built') and tx_sig is null", [Number(b.decision_id)])).rows[0];
   if (!d) return NextResponse.json({ error: 'unknown or already-sent decision' }, { status: 404 });
   let tx: VersionedTransaction;
   try { tx = VersionedTransaction.deserialize(Buffer.from(String(b.signed), 'base64')); } catch { return NextResponse.json({ error: 'not a transaction' }, { status: 400 }); }
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
       if (status?.confirmationStatus === 'confirmed' || status?.confirmationStatus === 'finalized' || status?.err) break;
     }
     const ok = status && !status.err && (status.confirmationStatus === 'confirmed' || status.confirmationStatus === 'finalized');
-    if (ok) await pool().query("update decisions set kind = 'fill', tx_sig = $2 where id = $1", [d.id, sig]);
+    if (ok) await pool().query('update decisions set kind = $3, tx_sig = $2 where id = $1', [d.id, sig, d.kind === 'receipt-built' ? 'receipt' : 'fill']);
     return NextResponse.json({ signature: sig, confirmed: !!ok, err: status?.err ?? null, status: status?.confirmationStatus ?? 'unknown' });
   } catch (e) {
     return NextResponse.json({ error: `send failed: ${String((e as Error).message ?? e).slice(0, 240)}` }, { status: 502 });

@@ -16,7 +16,7 @@ const toSlider = (usdv: number) => Math.round(((Math.log(usdv) - LOG_MIN) / (LOG
 const fromSlider = (v: number) => { const x = Math.exp(LOG_MIN + (v / 1000) * (LOG_MAX - LOG_MIN)); return x < 100 ? Math.round(x) : x < 1000 ? Math.round(x / 5) * 5 : Math.round(x / 50) * 50; };
 
 interface SnapView { snapshot: any; perp_median: number | null; n_perp_venues: number; constituents: any[]; stock: any }
-type Sign = { phase: 'idle' | 'building' | 'signing' | 'sending' | 'done' | 'error'; msg?: string; sig?: string; memo?: string };
+type Sign = { phase: 'idle' | 'building' | 'signing' | 'sending' | 'done' | 'error'; msg?: string; sig?: string; memo?: string; receipt?: boolean };
 
 const b64ToBytes = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
 const bytesToB64 = (u: Uint8Array) => { let s = ''; for (const x of u) s += String.fromCharCode(x); return btoa(s); };
@@ -82,7 +82,7 @@ export function Guard() {
   const v = res?.verdict ?? null;
   const refused = v?.startsWith('REFUSE') ?? false;
   const armed = v === 'FILL';
-  const filled = sign.phase === 'done';
+  const filled = sign.phase === 'done' && !sign.receipt;
   const premiumUsd = res?.premium_usd ?? null;
   const usual = data?.usual.bps ?? null;
   const tauRange = data?.tau_range ?? [-(Math.max(usual ?? 0, 0)), 100];
@@ -94,11 +94,11 @@ export function Guard() {
   const excluded = snap ? snap.constituents.filter((c) => c.status !== 'eligible').length : null;
   const shownSize = data?.size_usd ?? size;
 
-  async function signAndSwap() {
+  async function signAndSwap(endpoint: '/api/swap-tx' | '/api/receipt-tx' = '/api/swap-tx') {
     if (!publicKey || !signTransaction) return;
     try {
       setSign({ phase: 'building' });
-      const b = await fetch('/api/swap-tx', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ stock, size_usd: size, tau_bps: tau, strict, cap_bps: capOn ? cap : null, user: publicKey.toBase58(), session: session() }) });
+      const b = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ stock, size_usd: size, tau_bps: tau, strict, cap_bps: capOn ? cap : null, user: publicKey.toBase58(), session: session() }) });
       const bj = await b.json();
       if (!b.ok) { setSign({ phase: 'error', msg: bj.error ?? `HTTP ${b.status}` }); return; }
       if (!bj.simulation.ok) { setSign({ phase: 'error', msg: `Simulation failed before signing (nothing was sent): ${JSON.stringify(bj.simulation.err)} ${bj.simulation.logs.join(' · ')}`.slice(0, 400) }); return; }
@@ -109,8 +109,8 @@ export function Guard() {
       const r = await fetch('/api/send', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ decision_id: bj.decision_id, signed: bytesToB64(signed.serialize()) }) });
       const rj = await r.json();
       if (!r.ok || !rj.confirmed) { setSign({ phase: 'error', msg: rj.error ?? `not confirmed (${rj.status}) ${rj.signature ?? ''}`, sig: rj.signature }); return; }
-      setSign({ phase: 'done', sig: rj.signature, memo: bj.memo });
-      setStampKey((k) => k + 1);
+      setSign({ phase: 'done', sig: rj.signature, memo: bj.memo, receipt: endpoint === '/api/receipt-tx' });
+      if (endpoint === '/api/swap-tx') setStampKey((k) => k + 1);
     } catch (e) { setSign({ phase: 'error', msg: String((e as Error).message ?? e).slice(0, 300) }); }
   }
 
@@ -198,6 +198,12 @@ export function Guard() {
                 {res.tau_to_pass != null && !strict && !(res.cap_bps != null && (res.premium_bps ?? 0) > res.cap_bps) ? <li><b>Loosen</b> — passes at τ {sg(res.tau_to_pass, 0)} bps (accept {usd(shownSize * res.tau_to_pass / 1e4)} beyond the usual).</li> : null}
                 {strict ? <li><b>Switch to Usual line</b> — the usual cost here is {sg(usual, 1)} bps.</li> : null}
                 <li><b>Accept the cost</b> — {usd(res.premium_usd)} above fair, {usd(res.gap_usd)} of it beyond the line.</li>
+                {connected && mode === 'live' && (
+                  <li><b>Publish this refusal on-chain</b> — a memo-only receipt with the snapshot hash, signed by your wallet (network fee; it makes your intent public).{' '}
+                    {sign.phase === 'done' && sign.receipt ? <Link href={`/verify/${sign.sig}`}>Published — verify {sign.sig?.slice(0, 8)}… →</Link>
+                      : <button className="btn small" disabled={sign.phase === 'building' || sign.phase === 'signing' || sign.phase === 'sending'} onClick={() => signAndSwap('/api/receipt-tx')}>{sign.phase === 'building' ? 'Building…' : sign.phase === 'signing' ? 'Sign in wallet…' : sign.phase === 'sending' ? 'Confirming…' : 'Publish receipt'}</button>}
+                  </li>
+                )}
               </ul>
             )}
 
@@ -271,7 +277,7 @@ export function Guard() {
 
             <div className="actions">
               {connected ? (
-                <button className="btn solid" disabled={!armed || mode !== 'live' || sign.phase === 'building' || sign.phase === 'signing' || sign.phase === 'sending' || filled} onClick={signAndSwap} title={!armed ? 'enabled only on FILL ARMED' : undefined}>
+                <button className="btn solid" disabled={!armed || mode !== 'live' || sign.phase === 'building' || sign.phase === 'signing' || sign.phase === 'sending' || filled} onClick={() => signAndSwap()} title={!armed ? 'enabled only on FILL ARMED' : undefined}>
                   {sign.phase === 'building' ? 'Building + simulating…' : sign.phase === 'signing' ? 'Sign in your wallet…' : sign.phase === 'sending' ? 'Confirming on Solana…' : filled ? 'Filled' : `Sign & swap ${usd0(shownSize)}`}
                 </button>
               ) : <span className="cap">Read-only dry run on a real quote. Connect a wallet (top right) to sign — the swap is built only on FILL ARMED, simulated first, and signed by you; this server holds no key.</span>}
@@ -289,7 +295,7 @@ export function Guard() {
               <div className="try">
                 <button className="chip" onClick={() => tryPreset({ stock: 'microstrategy', size: 25_000, strict: true })}>MSTRx · $25,000 · Strict</button>
                 <button className="chip" onClick={() => tryPreset({ stock: 'microstrategy', size: 5000, cap: 30 })}>MSTRx · $5,000 · cap 30 bps</button>
-                <button className="chip" onClick={() => tryPreset({ stock: 'nvidia', size: 5000, mode: 'replay' })}>Replay NVDAx’s last refusal</button>
+                <button className="chip" onClick={() => tryPreset({ stock: 'nvidia', size: 5000, mode: 'replay' })}>Replay NVDAx’s worst recorded minute</button>
                 <button className="chip" onClick={() => tryPreset({ stock: 'tesla', size: 500 })}>TSLAx · $500 · live</button>
               </div>
             </div>

@@ -24,10 +24,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ sig: string }> 
   let rec: any = RECEIPTS.find((x) => x.signature === sig) ?? null;
   let source = rec ? 'fixtures/receipts.json (builder receipts, signed by a human on mainnet)' : null;
   if (!rec) {
-    const d = (await pool().query("select * from decisions where tx_sig = $1 and kind = 'fill'", [sig])).rows[0];
+    const d = (await pool().query("select * from decisions where tx_sig = $1 and kind in ('fill', 'receipt')", [sig])).rows[0];
     if (d) {
-      rec = { kind: 'T1', stock: d.stock_id, size_usd: Number(d.size_usd), verdict: d.verdict, memo: d.memo, snapshot_sha256: d.snapshot_sha256, snapshot_minute: new Date(d.snapshot_minute).toISOString(), decision16: d.decision16, decision_canon: d.decision_canon, quote: d.quote, wallet: d.wallet };
-      source = 'a guarded swap signed in this app (decisions table)';
+      rec = { kind: d.kind === 'receipt' ? 'T2' : 'T1', stock: d.stock_id, size_usd: Number(d.size_usd), verdict: d.verdict, memo: d.memo, snapshot_sha256: d.snapshot_sha256, snapshot_minute: new Date(d.snapshot_minute).toISOString(), decision16: d.decision16, decision_canon: d.decision_canon, quote: d.quote, wallet: d.wallet };
+      source = d.kind === 'receipt' ? 'a refusal receipt published from this app (decisions table)' : 'a guarded swap signed in this app (decisions table)';
     }
   }
   const r = rpcFromEnv();

@@ -246,11 +246,13 @@ const accuracy: Record<string, unknown> = {};
 for (const s of CORE) {
   let looIn = 0, looN = 0, covIn = 0, covN = 0, wins = 0, pairs = 0;
   const eOurs: number[] = [], eCg: number[] = [];
+  const dCg: number[] = [], dSpotCg: number[] = [];
   for (const [k, x] of snaps) {
     if (!k.startsWith(`${s}@`)) continue;
     const t = Number(k.split('@')[1]);
     if (!reportable(t, x.regime) || x.verdict_ref !== 'OK' || x.P == null || x.u_bps == null) continue;
     used.add(k);
+    if (x.cg_aggregate) { dCg.push((x.P / x.cg_aggregate - 1) * 1e4); if (x.P_spot) dSpotCg.push((x.P_spot / x.cg_aggregate - 1) * 1e4); }
     const vs = venuesOf(x.raw);
     const nxt = lagAt(s, t + MIN);
     const nv = nxt ? new Map(venuesOf(nxt.raw).map((v) => [v.venue_id, v.price])) : new Map<string, number>();
@@ -269,6 +271,7 @@ for (const s of CORE) {
   accuracy[s] = {
     loo_stability_pct: r2(looN ? (100 * looIn) / looN : null, 1), loo_n: looN,
     constituent_coverage_pct: r2(covN ? (100 * covIn) / covN : null, 1), coverage_n: covN,
+    vs_coingecko_aggregate: (() => { const [p10, p50, p90] = quantiles(dCg, [0.1, 0.5, 0.9]); const [a50, a90] = quantiles(dCg.map(Math.abs), [0.5, 0.9]); return { n: dCg.length, p10: r2(p10), p50: r2(p50), p90: r2(p90), abs_p50: r2(a50), abs_p90: r2(a90), spot_p50: r2(quantiles(dSpotCg, [0.5])[0]) }; })(),
     predict_next_minute: { pairs, ours_better_pct: r2(pairs ? (100 * wins) / pairs : null, 1), ours_err_p50_bps: r2(quantiles(eOurs, [0.5])[0]), cg_err_p50_bps: r2(quantiles(eCg, [0.5])[0]) },
   };
 }
@@ -288,6 +291,24 @@ for (const [lbl, t0s, t1s] of [['first US session (Mon 01:00 UTC)', '2026-12-14T
     rows[s] = { P: d(x0.P), P_spot: d(x0.P_spot), perp_median: d(perpMed), jupiter_500: d(q500) };
   }
   monday[lbl] = rows;
+}
+
+// replay hero minute per stock, by the written rule (specs/seed-data.md): after the calibration cut, quotes at all 4
+// sizes, regular session closed, ≥ 3 venues and ≥ 2 classes, judged (FILL/REFUSE) → the largest $5,000 gap (premium − L,
+// τ = 0), ties earliest; the median minute is printed beside it so the reader sees the hero is a tail.
+const replay: Record<string, unknown> = {};
+for (const s of CORE) {
+  const sizesAt = new Map<number, number>();
+  for (const j of judged.filter((x) => x.stock_id === s)) sizesAt.set(j.t, (sizesAt.get(j.t) ?? 0) + 1);
+  const cands = judged.filter((j) => {
+    const x = snaps.get(`${s}@${j.t}`);
+    return j.stock_id === s && j.size === 5000 && j.t >= cal.to && sizesAt.get(j.t) === 4 && (j.res.verdict === 'FILL' || j.res.verdict.startsWith('REFUSE'))
+      && x != null && x.n_venues >= 3 && x.n_classes >= 2 && j.res.premium_bps != null && j.res.L_bps != null;
+  }).map((j) => ({ t: j.t, gap: j.res.premium_bps! - j.res.L_bps!, verdict: j.res.verdict }));
+  const best = cands.reduce<typeof cands[number] | null>((b, c) => (!b || c.gap > b.gap ? c : b), null);
+  const sorted = [...cands].sort((a, b) => a.gap - b.gap);
+  const med = sorted.length ? sorted[Math.floor((sorted.length - 1) / 2)]! : null;
+  replay[s] = { candidates: cands.length, hero: best ? { minute: new Date(best.t).toISOString(), gap_bps: r2(best.gap), verdict: best.verdict } : null, median: med ? { minute: new Date(med.t).toISOString(), gap_bps: r2(med.gap), verdict: med.verdict } : null };
 }
 
 // coverage line: tape $ volume ÷ the mint's 24 h volume (CoinGecko, Solana tickers of the primary mint, latest snapshot)
@@ -316,7 +337,7 @@ const report = {
   generated_at: new Date().toISOString(), engine_version: frozen.engine_version, params_version: frozen.params_version,
   window: { from: new Date(from).toISOString(), to: new Date(to).toISOString(), label: WINDOW1.label, closed: to >= Date.parse(WINDOW1.to), calibration_excluded: frozen.calibration_window },
   counts: { ...counts, tx_buys: txs.filter((t) => t.direction === 'buy').length, tx_sells: txs.filter((t) => t.direction === 'sell').length, buys_excluded_calibration: excludedCal, buys_excluded_regular: excludedRegular, lines: status(lines), raw_files_read: rawSeen, trade_polls: polls.length, polls_full: polls.filter((p) => p.n_rows >= 300).length, coverage_gaps: gaps.length, gap_minutes: r2(sum(gaps.map((g) => (Date.parse(g.to) - Date.parse(g.from)) / MIN)), 1), snapshots_used: used.size },
-  headline, tape, policy, outcome, persona, lag, accuracy, monday, coverage, gaps,
+  headline, tape, policy, outcome, persona, lag, accuracy, monday, coverage, replay, gaps,
 };
 
 // ---------------------------------------------------------------- output
@@ -364,9 +385,13 @@ md.push('', `The line L = u + move + usual cost widens when the reference moves;
 md.push('', `## Independent accuracy tests (not self-graded)`, '', `(a) leave-one-venue-out stability: share of (snapshot, venue) drops with |P − P₋ᵥ| ≤ u; coverage: share of constituents inside P ± u (descriptive). (b) does P₋ᵥ at t (the reference WITHOUT venue v) predict venue v's price at t + 1 min better than CoinGecko's own aggregate (\`/rwas/markets\`) at t? The target is excluded from our predictor, so P cannot win by autocorrelation. Published whichever wins.`, '',
   `| stock | LOO stable % (n) | coverage % (n) | (b) pairs | ours better % | our error p50 bps | CoinGecko aggregate error p50 bps |`, `|---|---|---|---|---|---|---|`);
 for (const s of CORE) { const x: any = accuracy[s]; md.push(`| ${TICKER[s]} | ${f(x.loo_stability_pct, 1)} (${x.loo_n}) | ${f(x.constituent_coverage_pct, 1)} (${x.coverage_n}) | ${x.predict_next_minute.pairs} | ${f(x.predict_next_minute.ours_better_pct, 1)} | ${f(x.predict_next_minute.ours_err_p50_bps)} | ${f(x.predict_next_minute.cg_err_p50_bps)} |`); }
+md.push('', `**Ours vs CoinGecko's own aggregate** (\`/rwas/markets\` current_price at the same tick, out-of-sample OK minutes; Δ = P / aggregate − 1, bps):`, '', `| stock | minutes | Δ p10 / p50 / p90 | abs Δ p50 / p90 | P_spot vs aggregate p50 |`, `|---|---|---|---|---|`);
+for (const s of CORE) { const v: any = (accuracy[s] as any).vs_coingecko_aggregate; md.push(`| ${TICKER[s]} | ${v.n} | ${sg(v.p10)} / ${sg(v.p50)} / ${sg(v.p90)} | ${f(v.abs_p50)} / ${f(v.abs_p90)} | ${sg(v.spot_p50)} |`); }
 md.push('', `(c) **Monday-open test** — distance (bps) of each overnight series at the last closed minute from P_spot one hour after the session opens:`, '');
 for (const [lbl, rows] of Object.entries(monday)) { md.push(`- ${lbl}: ${CORE.map((s) => { const r: any = (rows as any)[s]; return r === 'pending' ? `${TICKER[s]} pending` : `${TICKER[s]} P ${sg(r.P)} · P_spot ${sg(r.P_spot)} · perp ${sg(r.perp_median)} · Jupiter $500 ${sg(r.jupiter_500)}`; }).join('; ')}`); }
 
+md.push('', `## Replay hero minute (rule in specs/seed-data.md, applied by this script)`, '', `| stock | candidate minutes | hero minute | hero gap at $5,000 | median minute | median gap |`, `|---|---|---|---|---|---|`);
+for (const s of CORE) { const x: any = replay[s]; md.push(`| ${TICKER[s]} | ${x.candidates} | ${x.hero ? `${x.hero.minute} (${x.hero.verdict})` : '–'} | ${x.hero ? sg(x.hero.gap_bps) : '–'} | ${x.median ? `${x.median.minute} (${x.median.verdict})` : '–'} | ${x.median ? sg(x.median.gap_bps) : '–'} |`); }
 md.push('', `## Coverage and precision limits`, '',
   `- Trades: ${counts.rows_all_mints} feed rows in the window; the tape uses the primary xStocks mint's USDC-paired prints (${counts.rows_primary_usdc} rows → ${report.counts.tx_buys} buy / ${report.counts.tx_sells} sell transactions, one per tx_hash). Excluded and counted: ${counts.rows_other_mints} rows of other issuers' mints (a different token is a different instrument), ${counts.rows_primary_not_usdc} primary-mint rows not paired with USDC, ${counts.anomalous} anomalous prints; direction comes from addresses, and the feed's own \`kind\` disagreed on ${counts.kind_disagrees} rows.`,
   `- Judged lines: ${report.counts.lines.n} buys → ${report.counts.lines.quiet} quiet · ${report.counts.lines.moving} in moving minutes · ${report.counts.lines.no_bracket} without a bracketing snapshot · ${report.counts.lines.unlined} quiet but in a size bucket with no calibrated tape line (fewer than 20 quiet prints in calibration).`,

@@ -2,7 +2,7 @@ import 'server-only';
 import { bucketFor, SIZE_BUCKETS } from '@composite/engine';
 import { quoteBuy, routeLabels, tauRange, type GuardResult, type JupQuote } from '@composite/guard';
 import { stockById } from '../stocks';
-import { calibFor, FROZEN, guardMint, history, judge, latestSnapshot, pool, storedQuotes, type StoredSnapshot } from './core';
+import { calibFor, FROZEN, guardMint, history, judge, latestSnapshot, pool, rowToSnapshot, storedQuotes, type StoredSnapshot } from './core';
 
 export interface GuardRequest { stock: string; size_usd: number; tau_bps?: number; cap_bps?: number | null; strict?: boolean; mode?: 'live' | 'replay'; at?: string | null; session?: string | null }
 
@@ -29,14 +29,42 @@ export function clampInputs(r: GuardRequest) {
   return { size, tau, cap, calib, tau_range: [lo, hi] as [number, number] };
 }
 
-/** Picks the replay minute: the latest recorded minute in the last 6 h where this stock's bucket was refused at τ = 0. */
-export async function pickReplay(stock: string, size: number): Promise<string | null> {
-  const last = await pool().query('select max(ts_minute) m from snapshots where stock_id = $1', [stock]);
-  const until = last.rows[0]?.m ? new Date(last.rows[0].m).toISOString() : null;
-  if (!until) return null;
-  const h = await history(stock, size, until, 360);
-  const refused = h.filter((x) => x.verdict === 'REFUSE:USUAL').at(-1);
-  return refused?.t ?? h.filter((x) => x.verdict === 'FILL').at(-1)?.t ?? until;
+/**
+ * The replay hero minute, by the written rule (specs/seed-data.md, not taste): among recorded minutes AFTER the
+ * calibration cut, with quotes at all 4 sizes, the US regular session closed, ≥ 3 eligible non-Solana venues and
+ * ≥ 2 classes, the minute where the $5,000 buy's gap (premium − L at τ = 0) is largest; ties → earliest. If no
+ * minute has gap > 0 it is still the largest-gap minute (it then shows FILL ARMED, honestly). Cached 10 min per stock.
+ */
+const replayCache = new Map<string, { t: string | null; gap: number | null; at: number }>();
+export async function pickReplay(stock: string): Promise<{ t: string | null; gap: number | null }> {
+  const c = replayCache.get(stock);
+  if (c && Date.now() - c.at < 600_000) return c;
+  // fast path: the minute scripts/tape_report.ts picked by the same rule (stored with the report)
+  try {
+    const rep = (await pool().query("select body->'replay'->$1->'hero' h from tape_reports order by id desc limit 1", [stock])).rows[0]?.h;
+    if (rep?.minute) { const v = { t: String(rep.minute), gap: rep.gap_bps ?? null, at: Date.now() }; replayCache.set(stock, v); return v; }
+  } catch { /* fall back to the live pick */ }
+  const st = stockById(stock)!;
+  const r = await pool().query(
+    `select s.*, q.in_amount, q.out_amount, q.ts qts from snapshots s
+       join jup_quotes q on q.stock_id = s.stock_id and q.ts_minute = s.ts_minute and q.size_usd = 5000 and q.mint = $2 and q.status = 200
+      where s.stock_id = $1 and s.ts_minute >= $3 and coalesce(s.regime, '') <> 'regular' and s.n_venues >= 3 and s.n_classes >= 2
+        and s.ts_minute in (select ts_minute from jup_quotes where stock_id = $1 and mint = $2 and status = 200 and ts_minute >= $3 group by ts_minute having count(distinct size_usd) = 4)
+      order by s.ts_minute`, [stock, st.mint, FROZEN.calibration_window.to]);
+  let best: { t: string | null; gap: number | null } = { t: null, gap: null };
+  if (r.rows.length) {
+    const gm = await guardMint(st.mint, new Date());
+    for (const h of r.rows) {
+      const s = rowToSnapshot(h);
+      const res = judge(s, { mint: st.mint, inAmount: String(h.in_amount), outAmount: String(h.out_amount), fetched_at: new Date(h.qts).toISOString(), routeLabels: [] }, 5000, gm, new Date(h.qts), 0, null);
+      // only minutes the guard actually judged (FILL / REFUSE); STALE and NO_REFERENCE minutes are not candidates
+      const judgedMin = res.verdict === 'FILL' || res.verdict.startsWith('REFUSE');
+      const gap = judgedMin && res.premium_bps != null && res.L_bps != null ? res.premium_bps - res.L_bps : null;
+      if (gap != null && (best.gap == null || gap > best.gap)) best = { t: s.ts_minute, gap: Math.round(gap * 100) / 100 };
+    }
+  }
+  replayCache.set(stock, { ...best, at: Date.now() });
+  return best;
 }
 
 export interface GuardPayload {
@@ -74,7 +102,7 @@ export async function runGuard(r: GuardRequest, ctx: { ua_bot: boolean }): Promi
     const b = bucketFor(size) ?? 25_000;
     size = (SIZE_BUCKETS as readonly number[]).reduce((best, z) => (Math.abs(Math.log(z / size)) < Math.abs(Math.log(best / size)) ? z : best), b);
     ({ tau, cap, calib, tau_range } = clampInputs({ ...r, size_usd: size }));
-    const at = r.at ?? (await pickReplay(st.id, size));
+    const at = r.at ?? (await pickReplay(st.id)).t;
     snap = at ? await latestSnapshot(st.id, at) : null;
     if (!snap) return { error: 'no recorded minute to replay', status: 404 };
     const q = (await storedQuotes(st.id, snap.ts_minute)).find((x) => x.size_usd === size);
