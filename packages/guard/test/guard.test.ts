@@ -41,7 +41,9 @@ describe('verdict algebra (step 5)', () => {
     const r = evaluate(input(40));
     expect(r.verdict).toBe('REFUSE:USUAL');
     expect(r.gap_bps).toBeCloseTo(23, 1);
-    expect(Math.abs(r.gap_usd! - (r.gap_bps! / 1e4) * 50)).toBeLessThanOrEqual(0.0051); // cents
+    // Exact dollars beyond the line: what was paid minus what the shares are worth at the line price.
+    expect(Math.abs(r.gap_usd! - (r.usd_in! - r.ui_out! * r.P! * (1 + r.L_bps! / 1e4)))).toBeLessThanOrEqual(0.0051); // cents
+    expect(Math.abs(r.premium_usd! - (r.usd_in! - r.ui_out! * r.P!))).toBeLessThanOrEqual(0.0051);
     expect(r.tau_to_pass).toBeCloseTo(23, 1);
     expect(r.slippage_bps).toBeNull();
     expect(r.memo).toContain('|REFUSE:USUAL|');
@@ -189,6 +191,16 @@ describe('a2a arch r01 — the instructions the user signs fail closed', () => {
     ['route args that are not the judged quote (decode finds nothing — used to pass silently)', si({ swapInstruction: swap({ data: data(50_000_000n, 27000000n, 4) }) }), 4],
     ['a slippage other than the verdict', si(), 5],
   ])('refuses %s', (_n, reply, slip) => expect(() => assertSwapIxs(reply as SwapIxs, judged, slip as number, USER)).toThrow());
+});
+
+describe('a2a arch r01 — dollar figures are exact, not bps × size', () => {
+  it('premium_usd = paid − shares × reference, gap_usd = paid − shares × line price (MSTR $25k-like: 124 bps)', () => {
+    const P = 400, usd = 25_000, prem = 124.23, eff = P * (1 + prem / 1e4);
+    const r = evaluate({ ...input(0), size_usd: usd, quote: { inAmount: String(usd * 1e6), outAmount: String(Math.round((usd / eff) * 1e8)), routeLabels: [], fetched_at: NOW.toISOString() }, snapshot: { ...input(0).snapshot, P } });
+    expect(Math.abs(r.premium_usd! - (usd - r.ui_out! * P))).toBeLessThanOrEqual(0.01);
+    expect(r.premium_usd!).toBeLessThan((prem / 1e4) * usd - 3.5); // the old bps × size figure overstated it by ≈ $3.8
+    expect(Math.abs(r.gap_usd! - (usd - r.ui_out! * P * (1 + r.L_bps! / 1e4)))).toBeLessThanOrEqual(0.02);
+  });
 });
 
 describe('a2a arch r01 — sign-time re-quote (requote_drift_bps was defined, never used)', () => {

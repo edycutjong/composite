@@ -221,8 +221,11 @@ export function evaluate(inp: GuardInput): GuardResult {
     verdict, reasons, stock_id: s.stock_id, size_usd: inp.size_usd, usd_in, ui_out, eff, P,
     premium_bps: r2(premium), u_bps: r2(u), move_bps: r2(move), structural_bps: structural, structural_src: inp.calib.structural_src,
     tau_bps: tau, cap_bps: cap, L0_bps: r2(L0), L_bps: r2(L), gap_bps: r2(gap),
-    gap_usd: gap != null && usd_in != null ? Math.round(gap / 1e4 * usd_in * 100) / 100 : null,
-    premium_usd: premium != null && usd_in != null ? Math.round(premium / 1e4 * usd_in * 100) / 100 : null,
+    // Exact dollars, not bps × size: the shares bought are worth usd_in/(1+p) at the reference and usd_in·(1+L)/(1+p) at
+    // the line, so the overpay is usd_in·p/(1+p) and the part beyond the line usd_in·(p−L)/(1+p) (bps × size overstates
+    // both by the factor 1+p: ≈ $3.8 on MSTR $25k at 124 bps).
+    gap_usd: gap != null && usd_in != null ? Math.round(((gap / 1e4) * usd_in) / (1 + premium! / 1e4) * 100) / 100 : null,
+    premium_usd: premium != null && usd_in != null ? Math.round(((premium / 1e4) * usd_in) / (1 + premium / 1e4) * 100) / 100 : null,
     tau_to_pass: premium != null && L0 != null && premium - L0 <= 100 ? r2(Math.max(tmin, premium - L0)) : null,
     better_than_usual: verdict === 'FILL' && premium != null && structural != null && u != null && premium < structural - u,
     slippage_bps, min_out, worst_premium_bps: r2(worst_premium_bps), snapshot_sha256: s.sha256, snapshot_age_s: Math.round(age_s),
