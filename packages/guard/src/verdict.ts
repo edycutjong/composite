@@ -2,6 +2,12 @@
 // → verdict against the line L = u + move_bps + structural_bps + τ. Pure: no network, no clock (the caller passes now).
 // Sell side is out of scope (needs its own calibrated offset): no sell verdict ships.
 import { fx, PARAMS, sha256Hex, type Params } from '@composite/engine';
+import { USDC_MINT } from './solana.js';
+
+/** A quote older than this when judged is STALE (guard policy, not a calibrated parameter: replays judge at fetch time). */
+export const QUOTE_MAX_AGE_S = 30;
+/** Weights are stored at 6 dp per venue (≤ 60 perp venues): the realised perp share may read up to ~3e-5 over the cap. */
+const PERP_SHARE_EPS = 1e-4;
 
 export type GuardVerdict = 'FILL' | 'REFUSE:USUAL' | 'REFUSE:POLICY' | 'NO_REFERENCE' | 'STALE';
 
@@ -19,10 +25,16 @@ export interface GuardSnapshot {
   verdict_ref: string;
   /** Rows the identity gate excluded although the venue table said non-Solana (blocks FILL until the table is fixed). */
   identity_only_excluded?: number;
+  /** params_version the deriver stamped on this snapshot; must equal the calibration the guard judges with. */
   params_version?: string;
+  /** Realised weight of PERP_INDEX venues in P (from the stored venue weights); must not exceed perp_class_cap. */
+  perp_share: number | null;
 }
 
 export interface GuardQuote {
+  /** The quote must be for THIS order: USDC in, the judged mint out, size_usd in. */
+  inputMint: string;
+  outputMint: string;
   inAmount: string; // USDC raw (6 dp)
   outAmount: string; // stock raw (mint decimals)
   priceImpactPct?: string | number | null;
@@ -35,8 +47,6 @@ export interface GuardMint {
   dec: number;
   /** Scaled-UI multiplier in force (Token-2022), from the mint ACCOUNT. '1' when none. */
   mult: string;
-  /** CoinGecko's decimal_place, cross-check only: a mismatch → REFUSE (NO_REFERENCE 'mint-mismatch'). */
-  cg_decimals?: number | null;
 }
 
 export interface GuardCalibration {
@@ -148,15 +158,14 @@ export function evaluate(inp: GuardInput): GuardResult {
   const structural = inp.calib.structural_bps;
   const [tmin, tmax] = tauRange(structural);
   // (uncalibrated size → no range to check; the verdict is NO_REFERENCE 'uncalibrated-size' below)
-  if (structural != null && !(tau >= tmin - 1e-9 && tau <= tmax + 1e-9)) throw new RangeError(`tolerance ${tau} bps outside [${tmin}, ${tmax}]`);
+  if (structural != null && Number.isFinite(structural) && !(tau >= tmin - 1e-9 && tau <= tmax + 1e-9)) throw new RangeError(`tolerance ${tau} bps outside [${tmin}, ${tmax}]`);
   if (inp.side !== 'buy') throw new Error('sell side is out of scope (no calibrated sell offset)');
 
   // Step 4 — effective price from the quote, units from the mint account (never assumed).
   const dec = inp.mint.dec;
   const mult = Number(inp.mint.mult);
   const inRaw = Number(inp.quote.inAmount), outRaw = Number(inp.quote.outAmount);
-  let mintOk = Number.isInteger(dec) && mult > 0 && Number.isFinite(mult);
-  if (inp.mint.cg_decimals != null && inp.mint.cg_decimals !== dec) mintOk = false;
+  const mintOk = Number.isInteger(dec) && mult > 0 && Number.isFinite(mult);
   const usd_in = inRaw > 0 && inp.usdc_usd > 0 ? (inRaw / 1e6) * inp.usdc_usd : null;
   const ui_out = mintOk && outRaw > 0 ? (outRaw * mult) / 10 ** dec : null;
   const eff = usd_in != null && ui_out != null ? usd_in / ui_out : null;
@@ -174,6 +183,11 @@ export function evaluate(inp: GuardInput): GuardResult {
   const noRef = (r: string) => { reasons.push(r); gate ??= 'NO_REFERENCE'; };
   const stale = (r: string) => { reasons.push(r); if (gate !== 'NO_REFERENCE') gate = 'STALE'; };
   if (!mintOk) noRef('mint-mismatch');
+  // The quote is bound to the order it claims to judge: USDC in, this mint out, exactly size_usd in.
+  if (inp.quote.inputMint !== USDC_MINT || inp.quote.outputMint !== inp.mint.mint) noRef('quote-mismatch');
+  if (!(inRaw === Math.round(inp.size_usd * 1e6))) noRef('size-mismatch');
+  if (s.perp_share == null || s.perp_share > p.perp_class_cap + PERP_SHARE_EPS) noRef('perp-cap');
+  if (s.params_version != null && s.params_version !== inp.calib.params_version) noRef('params-mismatch');
   if (P == null || s.n_venues < p.min_venues || s.n_classes < p.min_classes) noRef('thin');
   else if ((s.n_eff ?? 0) < p.fill_min_n_eff) noRef('thin-n-eff');
   if (s.u_raw_bps == null || s.u_raw_bps > p.cap_bps) noRef('venues-disagree');
@@ -186,7 +200,11 @@ export function evaluate(inp: GuardInput): GuardResult {
   if (move == null) stale('move-unknown');
   else if (move > p.cap_bps) stale('reference-moving');
   if (s.verdict_ref === 'STALE' && !reasons.some((r) => ['ref-age', 'move-unknown', 'reference-moving', 'snapshot-age'].includes(r))) stale('reference-verdict');
+  const qAge = (inp.now.getTime() - Date.parse(inp.quote.fetched_at)) / 1000;
+  if (!(qAge <= QUOTE_MAX_AGE_S) || qAge < -5) stale('quote-age');
   if (premium == null) noRef('no-quote');
+  // Fail closed on any non-number: the ladder below would read `premium > NaN` as false and arm FILL.
+  else if (!gate && !(Number.isFinite(premium) && Number.isFinite(L) && Number.isFinite(L0))) noRef('non-finite');
 
   let verdict: GuardVerdict;
   if (gate) verdict = gate;

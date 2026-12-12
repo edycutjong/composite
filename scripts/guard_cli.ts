@@ -5,8 +5,8 @@
 // the latest stored snapshot now (the snapshot age gate applies). Never signs, never sends.
 // env: DATABASE_URL, RPC_URL/RPC_TOKEN (mint account)
 import { bucketFor, loadFrozen, SIZE_BUCKETS } from '@composite/engine';
-import { evaluate, quoteBuy, routeLabels, type GuardInput, type GuardResult } from '@composite/guard';
-import { db, guardCalib, guardMint, loadQuotes, loadSnapshot, mintsState } from './lib/store.js';
+import { evaluate, quoteBuy, routeLabels, USDC_MINT, type GuardInput, type GuardResult } from '@composite/guard';
+import { db, guardCalib, guardMint, loadQuotes, loadSnapshot, mintsState, rowToSnapshot } from './lib/store.js';
 
 const a = process.argv.slice(2);
 const flag = (n: string) => a.includes(n);
@@ -35,7 +35,7 @@ if (flag('--live')) {
   const now = new Date();
   quoteInfo = { fetched_at, routeLabels: routeLabels(quote) };
   const gm = await guardMint(mint, now);
-  res = evaluate({ side: 'buy', size_usd: size, now, snapshot: snap, quote: { inAmount: quote.inAmount, outAmount: quote.outAmount, routeLabels: quoteInfo.routeLabels, fetched_at, priceImpactPct: quote.priceImpactPct }, mint: gm, usdc_usd: snap.usdc_usd ?? NaN, calib, tau_bps: tau, cap_bps: cap });
+  res = evaluate({ side: 'buy', size_usd: size, now, snapshot: snap, quote: { inputMint: quote.inputMint, outputMint: quote.outputMint, inAmount: quote.inAmount, outAmount: quote.outAmount, routeLabels: quoteInfo.routeLabels, fetched_at, priceImpactPct: quote.priceImpactPct }, mint: gm, usdc_usd: snap.usdc_usd ?? NaN, calib, tau_bps: tau, cap_bps: cap });
   mode = `LIVE quote ${fetched_at} vs stored snapshot ${snap.ts_minute}`;
 } else {
   if (!(SIZE_BUCKETS as readonly number[]).includes(size)) { console.error(`stored quotes exist for $${SIZE_BUCKETS.join('/$')} only; use --live for $${size}`); process.exit(2); }
@@ -64,9 +64,8 @@ if (bucket) {
      where s.stock_id = $1 and q.size_usd = $2 and q.mint = $3 and s.ts_minute > $4::timestamptz - interval '60 minutes' and s.ts_minute <= $4 and q.status = 200`,
     [stock, bucket, mint, snap.ts_minute]);
   for (const h of hist.rows) {
-    const s2 = await loadSnapshot(c, stock, new Date(h.ts_minute).toISOString());
-    if (!s2) continue;
-    const r = evaluate({ side: 'buy', size_usd: bucket, now: new Date(h.qts), snapshot: s2, quote: { inAmount: String(h.in_amount), outAmount: String(h.out_amount), routeLabels: [], fetched_at: new Date(h.qts).toISOString() }, mint: gmNow, usdc_usd: s2.usdc_usd ?? NaN, calib: guardCalib(frozen, stock, bucket), tau_bps: 0 });
+    const s2 = rowToSnapshot(h); // the join already selected s.* — no per-row query
+    const r = evaluate({ side: 'buy', size_usd: bucket, now: new Date(h.qts), snapshot: s2, quote: { inputMint: USDC_MINT, outputMint: mint, inAmount: String(h.in_amount), outAmount: String(h.out_amount), routeLabels: [], fetched_at: new Date(h.qts).toISOString() }, mint: gmNow, usdc_usd: s2.usdc_usd ?? NaN, calib: guardCalib(frozen, stock, bucket), tau_bps: 0 });
     if (r.verdict === 'FILL' || r.verdict.startsWith('REFUSE')) { judged++; if (r.verdict === 'FILL') inside++; }
   }
 }

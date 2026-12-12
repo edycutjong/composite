@@ -14,8 +14,8 @@ function input(premium_bps: number, over: Partial<GuardInput> = {}, snap: Partia
   const outRaw = Math.round((usd / eff) * 1e8);
   return {
     side: 'buy', size_usd: usd, now: NOW, usdc_usd: 1,
-    snapshot: { stock_id: 'nvidia', ts: '2026-12-12T03:00:05Z', sha256: SHA, P, u_raw_bps: 3, move_bps: 2, ref_age_s: 150, n_venues: 12, n_classes: 3, n_eff: 7.5, verdict_ref: 'OK', identity_only_excluded: 0, ...snap },
-    quote: { inAmount: String(usd * 1e6), outAmount: String(outRaw), routeLabels: ['Meteora DLMM'], fetched_at: '2026-12-12T03:00:39Z' },
+    snapshot: { stock_id: 'nvidia', ts: '2026-12-12T03:00:05Z', sha256: SHA, P, u_raw_bps: 3, move_bps: 2, ref_age_s: 150, n_venues: 12, n_classes: 3, n_eff: 7.5, verdict_ref: 'OK', identity_only_excluded: 0, perp_share: 0.33, params_version: 'params-test', ...snap },
+    quote: { inputMint: USDC_MINT, outputMint: MINT, inAmount: String(usd * 1e6), outAmount: String(outRaw), routeLabels: ['Meteora DLMM'], fetched_at: '2026-12-12T03:00:39Z' },
     mint: { mint: MINT, dec: 8, mult: '1' },
     calib: { params_version: 'params-test', floor_bps: 5, floor_ok: true, structural_bps: 10, structural_src: 'own' },
     ...over,
@@ -78,7 +78,7 @@ describe('verdict algebra (step 5)', () => {
     const a = evaluate(input(12));
     const b = evaluate(input(12, { mint: { mint: MINT, dec: 8, mult: '1.0028200945446666' } }));
     expect(a.eff! / b.eff!).toBeCloseTo(1.0028200945446666, 10);
-    expect(evaluate(input(12, { mint: { mint: MINT, dec: 8, mult: '1', cg_decimals: 6 } })).verdict).toBe('NO_REFERENCE');
+    expect(evaluate(input(12, { mint: { mint: MINT, dec: 8.5, mult: '1' } })).verdict).toBe('NO_REFERENCE');
   });
   it('USDC/USD is applied, never assumed 1.0000', () => {
     const a = evaluate(input(12, { usdc_usd: 0.9997 }));
@@ -193,10 +193,38 @@ describe('a2a arch r01 — the instructions the user signs fail closed', () => {
   ])('refuses %s', (_n, reply, slip) => expect(() => assertSwapIxs(reply as SwapIxs, judged, slip as number, USER)).toThrow());
 });
 
+describe('a2a arch r01 — the guard binds the quote to the order and fails closed', () => {
+  const OTHER = 'gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo';
+  const base = input(12);
+  it('the baseline is a FILL', () => expect(evaluate(base).verdict).toBe('FILL'));
+  it.each([
+    ['a quote for another mint of the same stock', { quote: { ...base.quote, outputMint: OTHER } }, 'quote-mismatch'],
+    ['a quote paid in something other than USDC', { quote: { ...base.quote, inputMint: 'So11111111111111111111111111111111111111112' } }, 'quote-mismatch'],
+    ['a quote for another size than the one judged (wrong structural bucket)', { quote: { ...base.quote, inAmount: String(500 * 1e6) } }, 'size-mismatch'],
+    ['a non-finite usual cost (FILL used to arm on premium > NaN = false)', { calib: { ...base.calib, structural_bps: Number.NaN } }, 'non-finite'],
+  ])('NO_REFERENCE on %s', (_n, over, reason) => {
+    const r = evaluate({ ...base, ...over } as GuardInput);
+    expect(r.verdict).toBe('NO_REFERENCE');
+    expect(r.reasons).toContain(reason);
+  });
+  it('a quote older than 30 s is STALE (replays judge at fetch time, so they are unaffected)', () => {
+    const r = evaluate(input(12, { now: new Date('2026-12-12T03:01:10Z') }, { ts: '2026-12-12T03:01:00Z' }));
+    expect(r.verdict).toBe('STALE'); expect(r.reasons).toContain('quote-age');
+  });
+  it('a perp share above the 33 % class cap refuses (infeasible caps: 2 spot + 3 perp → 0.50)', () => {
+    expect(evaluate(input(12, {}, { perp_share: 0.5 })).reasons).toContain('perp-cap');
+    expect(evaluate(input(12, {}, { perp_share: null })).verdict).toBe('NO_REFERENCE');
+    expect(evaluate(input(12, {}, { perp_share: 0.33003 })).verdict).toBe('FILL'); // 6-dp storage rounding
+  });
+  it('a snapshot derived under other params than the calibration refuses', () => {
+    expect(evaluate(input(12, {}, { params_version: 'params-v0.1-precal' })).reasons).toContain('params-mismatch');
+  });
+});
+
 describe('a2a arch r01 — dollar figures are exact, not bps × size', () => {
   it('premium_usd = paid − shares × reference, gap_usd = paid − shares × line price (MSTR $25k-like: 124 bps)', () => {
     const P = 400, usd = 25_000, prem = 124.23, eff = P * (1 + prem / 1e4);
-    const r = evaluate({ ...input(0), size_usd: usd, quote: { inAmount: String(usd * 1e6), outAmount: String(Math.round((usd / eff) * 1e8)), routeLabels: [], fetched_at: NOW.toISOString() }, snapshot: { ...input(0).snapshot, P } });
+    const r = evaluate({ ...input(0), size_usd: usd, quote: { inputMint: USDC_MINT, outputMint: MINT, inAmount: String(usd * 1e6), outAmount: String(Math.round((usd / eff) * 1e8)), routeLabels: [], fetched_at: NOW.toISOString() }, snapshot: { ...input(0).snapshot, P } });
     expect(Math.abs(r.premium_usd! - (usd - r.ui_out! * P))).toBeLessThanOrEqual(0.01);
     expect(r.premium_usd!).toBeLessThan((prem / 1e4) * usd - 3.5); // the old bps × size figure overstated it by ≈ $3.8
     expect(Math.abs(r.gap_usd! - (usd - r.ui_out! * P * (1 + r.L_bps! / 1e4)))).toBeLessThanOrEqual(0.02);

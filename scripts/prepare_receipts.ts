@@ -56,7 +56,7 @@ async function judge(stock: string, usd: number, tau = 0, cap: number | null = n
   const now = new Date();
   const res = evaluate({
     side: 'buy', size_usd: usd, now, snapshot: snap, mint: await guardMint(mint, now), usdc_usd: snap.usdc_usd ?? NaN,
-    quote: { inAmount: quote.inAmount, outAmount: quote.outAmount, routeLabels: routeLabels(quote), fetched_at, priceImpactPct: quote.priceImpactPct },
+    quote: { inputMint: quote.inputMint, outputMint: quote.outputMint, inAmount: quote.inAmount, outAmount: quote.outAmount, routeLabels: routeLabels(quote), fetched_at, priceImpactPct: quote.priceImpactPct },
     calib: DRY != null && !frozen ? { params_version: 'DRY-RUN-not-frozen', floor_bps: 5, floor_ok: true, structural_bps: Number(DRY), structural_src: 'dry-run' } : guardCalib(frozen, stock, usd),
     tau_bps: tau, cap_bps: cap,
   });
