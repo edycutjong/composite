@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/readme-hero-animated.svg" alt="Composite — refuses a Solana swap that would trade through the fair price. The quote's premium bar crosses the line; the slip is stamped REFUSED in oxblood instead of FILL ARMED in verdigris." width="100%">
+</p>
+
 # Composite
 
 One fair price per tokenized stock while NYSE sleeps — built from CoinGecko's cross-venue RWA tickers with every

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Composite — refuses a Solana swap that would trade through the fair price: the quote's bar crosses the line and is refused">
+  <!-- Composite mark: a cream ticker-tape strip on the salmon page. The quote's bar runs from fair (left tick) to the marker;
+       the part inside the dashed line is verdigris (state: filled), the overshoot beyond it is oxblood (state: refused).
+       Weights are sized for 16 px: line 30u, bar 68u, marker 124u wide — nothing essential under 1 px at favicon size. -->
+  <defs>
+    <style>
+      .plate  { fill: var(--bg, #F3DFD0); stroke: var(--ink, #1B1A17); stroke-width: 20; }
+      .tape   { fill: var(--tape, #FBF5E9); }
+      .edge   { stroke: var(--rule, #C9BC9A); stroke-width: 4; }
+      .perf   { fill: var(--rule, #C9BC9A); }
+      .ink    { stroke: var(--ink, #1B1A17); }
+      .axis   { stroke: var(--ink, #1B1A17); stroke-width: 6; }
+      .tick   { stroke: var(--ink, #1B1A17); stroke-width: 6; }
+      .fair   { fill: var(--ink, #1B1A17); }
+      .in     { fill: var(--primary, #1F5E4A); }
+      .out    { fill: var(--accent, #8E1B1B); }
+      .line   { stroke: var(--ink, #1B1A17); stroke-width: 30; stroke-dasharray: 44 20; fill: none; }
+      .marker { fill: var(--accent, #8E1B1B); stroke: var(--ink, #1B1A17); stroke-width: 10; stroke-linejoin: round; }
+    </style>
+  </defs>
+  <rect class="plate" x="10" y="10" width="492" height="492" rx="48"/>
+  <!-- the tape strip -->
+  <rect class="tape" x="20" y="196" width="472" height="144"/>
+  <line class="edge" x1="20" y1="196" x2="492" y2="196"/>
+  <line class="edge" x1="20" y1="340" x2="492" y2="340"/>
+  <g class="perf">
+    <circle cx="46" cy="208" r="4"/><circle cx="80" cy="208" r="4"/><circle cx="114" cy="208" r="4"/><circle cx="148" cy="208" r="4"/><circle cx="182" cy="208" r="4"/><circle cx="216" cy="208" r="4"/><circle cx="250" cy="208" r="4"/>
+    <circle cx="46" cy="328" r="4"/><circle cx="80" cy="328" r="4"/><circle cx="114" cy="328" r="4"/><circle cx="148" cy="328" r="4"/><circle cx="182" cy="328" r="4"/><circle cx="216" cy="328" r="4"/><circle cx="250" cy="328" r="4"/><circle cx="378" cy="328" r="4"/><circle cx="412" cy="328" r="4"/><circle cx="446" cy="328" r="4"/>
+  </g>
+  <!-- the bps scale printed on the tape -->
+  <line class="axis" x1="40" y1="314" x2="472" y2="314"/>
+  <g class="tick">
+    <line x1="132" y1="314" x2="132" y2="300"/><line x1="180" y1="314" x2="180" y2="300"/><line x1="228" y1="314" x2="228" y2="300"/>
+    <line x1="276" y1="314" x2="276" y2="300"/><line x1="372" y1="314" x2="372" y2="300"/><line x1="420" y1="314" x2="420" y2="300"/>
+    <line x1="468" y1="314" x2="468" y2="300"/>
+  </g>
+  <!-- fair -->
+  <rect class="fair" x="77" y="220" width="14" height="104"/>
+  <!-- the quote's bar: inside the line (verdigris) + overshoot (oxblood) -->
+  <rect class="in"  x="84"  y="234" width="232" height="66"/>
+  <rect class="out" x="316" y="234" width="88"  height="66"/>
+  <!-- the line -->
+  <line class="line" x1="316" y1="86" x2="316" y2="450"/>
+  <!-- the marker, landed beyond the line -->
+  <path class="marker" d="M342 112 L466 112 L404 222 Z"/>
+</svg>
