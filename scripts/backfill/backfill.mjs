@@ -1,4 +1,4 @@
-// WP-1 historical backfill — read-only, kitchen script (output → build/docs/BACKFILL.md as evidence).
+// WP-1 historical backfill — read-only (output → build/docs/BACKFILL.md as evidence).
 // Weekend-dark windows (Sat 01:00 → Mon 09:00 UTC) of the last 4 weekends; Solana trades per mint via
 // /onchain/networks/solana/tokens/{mint}/trades/range, paged by cursor; reference = /rwas/{id}/market_chart (hourly,
 // aggregate INCLUDES Solana venues → "aggregate-referenced, coarse"). Hard call cap.

@@ -45,7 +45,7 @@ export function VerifyResult({ sig }: { sig: string }) {
             <span key={`${tamper}`} className={`stamp strike ${d.pass ? 'filled' : 'refused'}`}>{d.pass ? 'PASS' : 'FAIL'}<small>{passN} / {d.checks.length} checks</small></span>
             <div className="verdict-why">
               {tamper ? <><span className="big">Tampered copy.</span>One hex digit of the memo’s snapshot hash was flipped before checking — a demonstration that a forged receipt fails. The chain’s memo is unchanged.</>
-                : d.pass ? <><span className="big">Every line re-derives.</span>The memo on chain names a stored snapshot, that snapshot’s raw pages re-derive the same hash with the frozen engine{d.decision_rechecked ? ', and the decision re-runs to the same verdict' : ''}.</>
+                : d.pass ? <><span className="big">Every line re-derives.</span>The memo on chain names a stored snapshot, the frozen engine re-derived that snapshot’s hash offline from its stored raw pages{d.decision_rechecked ? ', and the decision re-runs to the same verdict' : ''}.</>
                 : <><span className="big">Something does not re-derive.</span>See the failing lines below.</>}
             </div>
           </div>

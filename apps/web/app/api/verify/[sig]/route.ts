@@ -22,7 +22,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ sig: string }> 
   if (!SIG.test(sig)) return NextResponse.json({ error: 'not a Solana signature' }, { status: 400 });
   const tamper = new URL(req.url).searchParams.get('tamper') === '1';
   let rec: any = RECEIPTS.find((x) => x.signature === sig) ?? null;
-  let source = rec ? 'fixtures/receipts.json (builder receipts, signed by a human on mainnet)' : null;
+  let source = rec ? 'one of the two builder receipts, signed by a human on mainnet on 12 Dec 2026 (listed in the repo at fixtures/receipts.json)' : null;
   if (!rec) {
     const d = (await pool().query("select * from decisions where tx_sig = $1 and kind in ('fill', 'receipt')", [sig])).rows[0];
     if (d) {

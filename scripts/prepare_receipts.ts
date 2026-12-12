@@ -1,4 +1,4 @@
-// WP5 — the real-Solana-transaction proof (LESSONS R4): two mainnet signatures.
+// WP5 — the real-Solana-transaction proof: two mainnet signatures.
 //   T1 = a guarded ≤ $5 buy: Jupiter swap with the guard's line locked into min-out + the composite memo, ONE transaction.
 //   T2 = a memo-only refusal receipt: the guard refused a real live quote; the memo commits the snapshot + decision.
 //

@@ -1,23 +1,32 @@
 'use client';
+import { useEffect, useRef, useState } from 'react';
 import { sg } from './format';
 
 /**
  * The only chart on the Guard screen: a horizontal ruler in bps. The fair price's uncertainty ±u is an ink bracket at 0,
- * the line L is a rule, the route's premium is a tick (oxblood beyond the line). Scale fits all three plus margin.
+ * the line L is a rule, the route's premium is a tick (red beyond the line). Scale fits all three plus margin.
  */
 export function PremiumRuler({ premium, u, L, cap }: { premium: number | null; u: number | null; L: number | null; cap: number | null }) {
+  // the viewBox follows the rendered width so labels keep their real size (no stretched text on phones)
+  const box = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(600);
+  useEffect(() => {
+    const el = box.current; if (!el) return;
+    const ro = new ResizeObserver(([e]) => { if (e) setW(Math.max(260, Math.round(e.contentRect.width))); });
+    ro.observe(el); return () => ro.disconnect();
+  }, []);
   if (premium == null || u == null || L == null) return null;
   const marks = [premium, u, -u, L, cap ?? 0, 0];
   const lo = Math.min(...marks) - 8, hi = Math.max(...marks) + 8;
-  const W = 600, pad = 14;
+  const pad = 18;
   const x = (b: number) => pad + ((b - lo) / (hi - lo)) * (W - 2 * pad);
   const beyond = premium > Math.min(L, cap ?? Infinity);
-  const step = (hi - lo) > 200 ? 50 : (hi - lo) > 80 ? 20 : (hi - lo) > 30 ? 10 : 5;
+  const step = [5, 10, 20, 25, 50, 100, 200, 500].find((s) => ((hi - lo) / s) * 46 <= W - 2 * pad) ?? 1000;
   const ticks: number[] = [];
   for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(t);
   return (
-    <div className="ruler" role="img" aria-label={`premium ${sg(premium, 2)} bps; line ${L.toFixed(2)} bps; fair price uncertainty ±${u.toFixed(2)} bps`}>
-      <svg viewBox={`0 0 ${W} 86`} preserveAspectRatio="none">
+    <div ref={box} className="ruler" role="img" aria-label={`premium ${sg(premium, 2)} bps; line ${L.toFixed(2)} bps; fair price uncertainty ±${u.toFixed(2)} bps`}>
+      <svg viewBox={`0 0 ${W} 86`}>
         <line x1={pad} x2={W - pad} y1={46} y2={46} stroke="var(--ink)" strokeWidth={1} />
         {ticks.map((t) => (
           <g key={t}>
@@ -27,7 +36,9 @@ export function PremiumRuler({ premium, u, L, cap }: { premium: number | null; u
         ))}
         {/* ±u bracket */}
         <path d={`M${x(-u)},30 v-6 H${x(u)} v6`} fill="none" stroke="var(--ink)" strokeWidth={1.5} />
-        <text x={(x(-u) + x(u)) / 2} y={18} textAnchor="middle">±u {u.toFixed(1)}</text>
+        {Math.abs(x(premium) - (x(-u) + x(u)) / 2) < 70
+          ? (x(-u) > 84 ? <text x={x(-u) - 6} y={28} textAnchor="end">±u {u.toFixed(1)}</text> : <text x={x(u) + 6} y={22} textAnchor="start">±u {u.toFixed(1)}</text>)
+          : <text x={(x(-u) + x(u)) / 2} y={18} textAnchor="middle">±u {u.toFixed(1)}</text>}
         {/* the line L */}
         <line x1={x(L)} x2={x(L)} y1={20} y2={58} stroke="var(--ink)" strokeWidth={1.5} strokeDasharray="3 3" />
         <text x={x(L)} y={80} textAnchor="middle">line {L.toFixed(1)}</text>

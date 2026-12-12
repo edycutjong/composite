@@ -133,7 +133,8 @@ input[type='range']:focus-visible { outline: 2px solid var(--ink); outline-offse
 
 .ledger { width: 100%; border-collapse: collapse; font-family: var(--font-data), monospace; font-size: 16px; }
 .ledger td { padding: 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
-.ledger td:last-child { text-align: right; }
+.ledger td:last-child { text-align: right; padding-left: 12px; }
+.nw { white-space: nowrap; }
 .ledger td .cap { display: block; font-family: var(--font-body), serif; }
 .ledger tr.strong td { font-weight: 600; }
 

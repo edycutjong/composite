@@ -167,7 +167,7 @@ export function Guard() {
                 ) : refused && res ? (
                   <>
                     <span className="big">{usd(res.premium_usd)} above fair on your {usd0(shownSize)}.</span>
-                    Refused: {res.reasons.map(reasonText).join('; ')}. Gap <b className="r">{sg(res.gap_bps, 2)} bps = {usd(res.gap_usd)}</b> beyond the line.
+                    Refused: {res.reasons.map(reasonText).join('; ')}. Gap <b className="r">{sg(res.gap_bps, 2)} bps = {usd(res.gap_usd)}</b> beyond the line.{strict && res.L0_bps != null && res.premium_bps != null && res.premium_bps <= res.L0_bps ? <> The usual line ({sg(usual, 0)} bps usual cost on this route at this size) would fill it; Strict removes that allowance.</> : null}
                   </>
                 ) : armed && res ? (
                   <>
@@ -184,7 +184,7 @@ export function Guard() {
               <tbody>
                 <tr><td>Route (Jupiter){mode === 'live' && quoteAge != null ? <span className="cap">quote {quoteAge} s old{busy ? ' · re-quoting…' : ''}</span> : <span className="cap">recorded quote {data ? hhmmss(data.quote.fetched_at) : ''} UTC</span>}</td><td>{data ? `${data.quote.route.join(' → ') || '?'} · ${data.quote.hops} hop${data.quote.hops === 1 ? '' : 's'}` : '…'}</td></tr>
                 <tr><td>Effective price<span className="cap">impact + fees included, mint-account units</span></td><td>${fx(res?.eff, 4)}</td></tr>
-                <tr className="strong"><td>Premium vs fair</td><td>{sg(res?.premium_bps, 2)} bps = {usd(premiumUsd)}</td></tr>
+                <tr className="strong"><td>Premium vs fair</td><td><span className="nw">{sg(res?.premium_bps, 2)} bps</span> <span className="nw">= {usd(premiumUsd)}</span></td></tr>
                 <tr><td>Usual cost here<span className="cap">{usualText(usual, shownSize)} · {data?.usual.src}</span></td><td>{sg(usual, 2)} bps</td></tr>
                 <tr><td>Line L<span className="cap">u {fx(res?.u_bps, 1)} + move {fx(res?.move_bps, 1)} + usual {sg(res?.structural_bps, 1)} + τ {sg(res?.tau_bps, 0)}</span></td><td>{fx(res?.L_bps, 2)} bps{res?.cap_bps != null ? ` · cap ${res.cap_bps}` : ''}</td></tr>
               </tbody>
@@ -232,13 +232,13 @@ export function Guard() {
                   <button aria-pressed={strict} onClick={() => setStrict(true)}>Strict</button>
                 </div>
               </div>
-              <div className="field-sub" style={{ marginTop: 6 }}>{strict ? 'Strict: refuse any premium beyond the fair price’s uncertainty and its latest move (τ = −usual).' : 'Usual line: refuse beyond the usual cost of this route at this size.'}</div>
+              <div className="field-sub" style={{ marginTop: 6 }}>{strict ? 'Strict: no allowance for this route’s usual cost — the line is the fair price’s uncertainty plus its latest move (the usual cost stays in only where it is negative; τ = −max(usual, 0)).' : 'Usual line: refuse beyond the usual cost of this route at this size.'}</div>
             </div>
 
             <div className="field" aria-disabled={strict}>
-              <div className="field-head"><label htmlFor="tau">Max extra $ on this order beyond the usual</label><span className="field-val">{usd(shownSize * (strict ? tauRange[0] : tau) / 1e4)}</span></div>
+              <div className="field-head"><label htmlFor="tau">Max extra $ on this order beyond the usual</label><span className="field-val">{strict ? 'none' : usd(shownSize * tau / 1e4)}</span></div>
               <input id="tau" type="range" min={Math.floor(tauRange[0])} max={100} step={1} value={strict ? Math.floor(tauRange[0]) : tau} disabled={strict} onChange={(e) => setTau(Number(e.target.value))} aria-label="Tolerance in basis points" />
-              <div className="field-sub">τ = {sg(strict ? tauRange[0] : tau, 0)} bps (range {sg(tauRange[0], 0)} … +100; negative is stricter than usual)</div>
+              <div className="field-sub">{strict ? <>Strict sets τ = {sg(tauRange[0], 0)} bps: the usual cost ({usd(shownSize * -tauRange[0] / 1e4)} on this order) is not allowed.</> : <>τ = {sg(tau, 0)} bps (range {sg(tauRange[0], 0)} … +100; negative is stricter than usual)</>}</div>
             </div>
 
             <div className="field">
@@ -251,7 +251,7 @@ export function Guard() {
             <hr className="perf" />
             {data && data.last60.ticks.length > 0 && (
               <div className="field">
-                <div className="field-sub">last {data.last60.ticks.length} recorded minutes at {usd0(data.last60.bucket ?? shownSize)} · oxblood = beyond the line</div>
+                <div className="field-sub">last {data.last60.ticks.length} recorded minutes at {usd0(data.last60.bucket ?? shownSize)} · red = beyond the line</div>
                 <div className="wait-strip" aria-hidden>
                   {data.last60.ticks.map((t) => {
                     const h = t.premium_bps == null || t.L_bps == null ? 4 : Math.max(4, Math.min(34, 17 + (t.premium_bps - t.L_bps) * 0.8));
@@ -290,12 +290,13 @@ export function Guard() {
           <section className="g-hook">
             <div className="hook">
               <h2>NYSE is closed. Solana isn’t.</h2>
-              <p>Tokenized stocks trade all night on Solana with no closing price to check a quote against. Composite builds that price from every venue CoinGecko sees, and its swap <b>refuses</b> to trade through it — saying why, and what the gap would have cost you.</p>
+              <p>Tokenized stocks trade all night on Solana with no closing price to check a quote against. Composite builds that price from the non-Solana venues CoinGecko lists for the stock (stale, thin and outlier rows dropped), and its swap <b>refuses</b> to trade through it — saying why, and what the gap would have cost you.</p>
               <p className="cap">Try it:</p>
               <div className="try">
+                <button className="chip" onClick={() => tryPreset({ stock: 'microstrategy', size: 5000, mode: 'replay' })}>Replay MSTRx’s widest recorded gap</button>
                 <button className="chip" onClick={() => tryPreset({ stock: 'microstrategy', size: 25_000, strict: true })}>MSTRx · $25,000 · Strict</button>
                 <button className="chip" onClick={() => tryPreset({ stock: 'microstrategy', size: 5000, cap: 30 })}>MSTRx · $5,000 · cap 30 bps</button>
-                <button className="chip" onClick={() => tryPreset({ stock: 'nvidia', size: 5000, mode: 'replay' })}>Replay NVDAx’s worst recorded minute</button>
+                <button className="chip" onClick={() => tryPreset({ stock: 'nvidia', size: 5000, mode: 'replay' })}>Replay NVDAx’s closest recorded call</button>
                 <button className="chip" onClick={() => tryPreset({ stock: 'tesla', size: 500 })}>TSLAx · $500 · live</button>
               </div>
             </div>

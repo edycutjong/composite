@@ -16,7 +16,7 @@ export async function GET() {
     return NextResponse.json({
       mode: live ? 'live' : 'replay', stocks, collector_last_call_age_s: last ? Math.round((now - Date.parse(new Date(last).toISOString())) / 1000) : null,
       params_version: FROZEN.params_version, engine_version: FROZEN.engine_version,
-      env: { database: !!process.env.DATABASE_URL, solana_rpc: !!process.env.RPC_URL, coingecko_key_on_app: false },
+      env: { database: !!process.env.DATABASE_URL, solana_rpc: !!process.env.RPC_URL, coingecko_key_on_app: Object.keys(process.env).some((k) => /COINGECKO|CG_.*KEY/i.test(k)) },
       note: 'Only the collector calls CoinGecko (it holds the key); this app reads what it stored.',
     }, { headers: { 'cache-control': 'no-store' } });
   } catch (e) {

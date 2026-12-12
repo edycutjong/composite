@@ -50,7 +50,7 @@ script ran (just after the window): 26 s (bar < 150 s).
 ## 3. Transaction and data probes
 | Probe | Result |
 |---|---|
-| Key identity | `/key`: plan "Other", 500 req/min, 500,000 monthly credits (the key in `~/.config/coingecko/`, never printed) |
+| Key identity | `/key`: plan "Other", 500 req/min, 500,000 monthly credits (the key is held outside the repo, never printed) |
 | `/rwas/{id}/tickers`, `/derivatives?rwa_ids=`, token trades | all 15 ticker and derivatives calls of this run (12 ticker pages, 3 derivatives pages, 682 derivative rows) returned HTTP 200; the run made 38 CoinGecko calls in total; token trades: the collector's calls from 20:03 to 21:08 UTC were all HTTP 200 (`cg_calls`) |
 | `order=last_traded_at_desc` early stop | stopping at the first page whose oldest row is older than 300 s loses **0** eligible rows on NVDA and TSLA, the only two stocks with a second page (the other 8 fit on page 1, so nothing could be lost) |
 | `depth=true` | accepted; `cost_to_move_up_usd` on 170 of 181 NVDA rows (47 of them eligible). Recorded, not used yet |

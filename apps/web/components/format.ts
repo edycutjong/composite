@@ -18,7 +18,7 @@ const REASON: Record<string, string> = {
   'reference-verdict': 'the stored reference is not usable this minute', 'params-mismatch': 'snapshot and guard use different frozen params',
 };
 export function reasonText(r: string): string {
-  if (r.startsWith('strict-tolerance')) return 'Strict policy: no premium beyond the fair price’s uncertainty and its latest move';
+  if (r.startsWith('strict-tolerance')) return 'Strict policy: no allowance for this route’s usual cost';
   if (r.startsWith('cap ')) return `above your cap of ${r.slice(4)} bps`;
   return REASON[r] ?? r;
 }
