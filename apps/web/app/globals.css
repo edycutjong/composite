@@ -224,7 +224,7 @@ input[type='range']:focus-visible { outline: 2px solid var(--ink); outline-offse
 .strip-wrap { position: relative; margin: 18px 0 8px; }
 .strip { background: var(--tape); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding: 52px 0 14px; scroll-behavior: smooth; scrollbar-width: thin; }
 .strip-inner { display: inline-flex; align-items: flex-end; gap: 0; padding: 0 24px; }
-.tl { display: inline-flex; flex-direction: column; align-items: flex-start; padding: 0 18px; border-left: 1px dotted var(--rule); font-family: var(--font-data), monospace; font-size: 16px; position: relative; animation: feed 420ms var(--ease-out) both; }
+.tl { display: inline-flex; flex-direction: column; align-items: flex-start; padding: 0 18px; min-width: 148px; border-left: 1px dotted var(--rule); font-family: var(--font-data), monospace; font-size: 16px; position: relative; animation: feed 420ms var(--ease-out) both; }
 @keyframes feed { from { transform: translateX(24px); opacity: 0; } }
 .tl .t { color: var(--muted); font-size: 14px; }
 .tl .p { letter-spacing: 0.02em; }

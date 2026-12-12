@@ -71,15 +71,21 @@ export function Tape() {
           <div className="strip-wrap">
             <div className="strip" ref={strip} tabIndex={0} aria-label={`${st.ticker} tape strip, scroll horizontally`}>
               <div className="strip-inner">
-                {d.lines.map((l: any, i: number) => (
-                  <div key={l.tx} className={`tl ${l.beyond ? 'beyond' : ''} ${l.status === 'moving' ? 'moving' : ''} ${d.anchor === l.ts ? 'anchor' : ''}`} style={{ animationDelay: `${Math.min(i, 60) * 6}ms` }} title={`${l.ts} · $${fx(l.usd)} · ${l.status}${l.page_full ? ' · near a feed gap' : ''}`}>
-                    {l.beyond && <span className="wr">WOULD REFUSE · {l.beyond_usd >= 0.01 ? usd(l.beyond_usd) : '<$0.01'}{l.L != null ? ` · ${sg(l.dev_bps - l.L, 1)} bps over` : ''}</span>}
+                {d.lines.map((l: any, i: number) => {
+                  // a full stamp runs ~2 columns wide: when one of the next two buys is also flagged, stamp the short form so
+                  // stamps never overprint each other (the details stay in the tooltip)
+                  const detail = l.beyond ? `${l.beyond_usd >= 0.01 ? usd(l.beyond_usd) : '<$0.01'}${l.L != null ? ` · ${sg(l.dev_bps - l.L, 1)} bps over` : ''}` : '';
+                  const crowded = l.beyond && (d.lines[i + 1]?.beyond || d.lines[i + 2]?.beyond);
+                  return (
+                  <div key={l.tx} className={`tl ${l.beyond ? 'beyond' : ''} ${l.status === 'moving' ? 'moving' : ''} ${d.anchor === l.ts ? 'anchor' : ''}`} style={{ animationDelay: `${Math.min(i, 60) * 6}ms` }} title={`${l.ts} · $${fx(l.usd)} · ${l.status}${l.beyond ? ` · would refuse: ${detail}` : ''}${l.page_full ? ' · near a feed gap' : ''}`}>
+                    {l.beyond && <span className="wr">{crowded ? 'WOULD REFUSE' : `WOULD REFUSE · ${detail}`}</span>}
                     <span className="t">{hhmmss(l.ts)}</span>
                     <span className="p">BUY {fx(l.price, 2)}</span>
                     <span className={`d ${l.dev_bps > 0 ? 'pos' : ''}`}>{sg(l.dev_bps, 1)} bps</span>
                     <span className="t">{usd0(l.usd)}{l.status === 'moving' ? ' · moving' : ''}</span>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
