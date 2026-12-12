@@ -1,0 +1,120 @@
+[
+  {
+    "kind": "T1",
+    "stock": "nvidia",
+    "size_usd": 5,
+    "verdict": "FILL",
+    "memo": "composite:v1|buy|Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh|ec8355a7fc5f3b6e312d95e911ad86841a84b43b56c18630573a57bc366dfb68|FILL|e3da65efbf2987d7",
+    "snapshot_sha256": "ec8355a7fc5f3b6e312d95e911ad86841a84b43b56c18630573a57bc366dfb68",
+    "snapshot_minute": "2026-12-12T05:29:00.000Z",
+    "decision16": "e3da65efbf2987d7",
+    "decision_canon": {
+      "params_version": "params-v1.0-202612120503",
+      "side": "buy",
+      "size_usd": "5.00",
+      "u": "29.06",
+      "move_bps": "0.00",
+      "structural_bps": "-3.89",
+      "tau": "0.00",
+      "cap": null,
+      "L": "25.17",
+      "eff": "127.494449",
+      "premium_bps": "-2.40",
+      "min_out": "3899531"
+    },
+    "params_version": "params-v1.0-202612120503",
+    "decision_inputs": {
+      "side": "buy",
+      "size_usd": 5,
+      "u": 29.06,
+      "move_bps": 0,
+      "structural_bps": -3.89,
+      "tau": 0,
+      "cap": null,
+      "L": 25.17,
+      "eff": 127.49444873987447,
+      "premium_bps": -2.4,
+      "min_out": "3899531"
+    },
+    "quote": {
+      "inAmount": "5000000",
+      "outAmount": "3910089",
+      "fetched_at": "2026-12-12T05:29:36.668Z",
+      "route": [
+        "Whirlpool"
+      ]
+    },
+    "slippage_bps": 27,
+    "signature": "9skkRGFE8C7ERSMDwg8SGmUZpR1UX2AF3kg7RJAnGERBypkBhzJHqeaR5WyABhFof3BoC19D7TNDppC271PbWnL",
+    "solscan": "https://solscan.io/tx/9skkRGFE8C7ERSMDwg8SGmUZpR1UX2AF3kg7RJAnGERBypkBhzJHqeaR5WyABhFof3BoC19D7TNDppC271PbWnL",
+    "wallet": "CezmyVwn8j9R9RRxBD9uCsRcRwoU4WS5NXgtW9jcBosx",
+    "status": "finalized",
+    "tx_err": null,
+    "slot": 480488046,
+    "block_time": 1797053396,
+    "memo_onchain": "composite:v1|buy|Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh|ec8355a7fc5f3b6e312d95e911ad86841a84b43b56c18630573a57bc366dfb68|FILL|e3da65efbf2987d7",
+    "fill": {
+      "usdc_spent_raw": "5000000",
+      "stock_received_raw": "3907532"
+    },
+    "bytes": 704
+  },
+  {
+    "kind": "T2",
+    "stock": "microstrategy",
+    "size_usd": 50,
+    "verdict": "REFUSE:POLICY",
+    "memo": "composite:v1|buy|XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ|156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e|REFUSE:POLICY|acf3a31aae52153a",
+    "snapshot_sha256": "156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e",
+    "snapshot_minute": "2026-12-12T05:29:00.000Z",
+    "decision16": "acf3a31aae52153a",
+    "decision_canon": {
+      "params_version": "params-v1.0-202612120503",
+      "side": "buy",
+      "size_usd": "50.00",
+      "u": "33.35",
+      "move_bps": "0.00",
+      "structural_bps": "16.76",
+      "tau": "0.00",
+      "cap": "20.00",
+      "L": "50.11",
+      "eff": "62.446455",
+      "premium_bps": "33.17",
+      "min_out": null
+    },
+    "params_version": "params-v1.0-202612120503",
+    "decision_inputs": {
+      "side": "buy",
+      "size_usd": 50,
+      "u": 33.35,
+      "move_bps": 0,
+      "structural_bps": 16.76,
+      "tau": 0,
+      "cap": 20,
+      "L": 50.11,
+      "eff": 62.44645535964167,
+      "premium_bps": 33.17,
+      "min_out": null
+    },
+    "quote": {
+      "inAmount": "50000000",
+      "outAmount": "80055865",
+      "fetched_at": "2026-12-12T05:30:03.930Z",
+      "route": [
+        "BisonFi",
+        "Raydium CLMM"
+      ]
+    },
+    "slippage_bps": null,
+    "signature": "4GduwxDKYzH1PJ7Lcj7LBBUqQne9jEPykicr8u4n9oqUHvYWs3nnermorYNUBtarxbSrw6kHforu3se8kfQjdg55",
+    "solscan": "https://solscan.io/tx/4GduwxDKYzH1PJ7Lcj7LBBUqQne9jEPykicr8u4n9oqUHvYWs3nnermorYNUBtarxbSrw6kHforu3se8kfQjdg55",
+    "wallet": "CezmyVwn8j9R9RRxBD9uCsRcRwoU4WS5NXgtW9jcBosx",
+    "status": "finalized",
+    "tx_err": null,
+    "slot": 480488116,
+    "block_time": 1797053410,
+    "memo_onchain": "composite:v1|buy|XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ|156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e|REFUSE:POLICY|acf3a31aae52153a",
+    "fill": null,
+    "bytes": 381
+  }
+]
