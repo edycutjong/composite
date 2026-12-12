@@ -20,9 +20,15 @@
   "width": 960,
   "height": 540,
   "seconds": 11.68,
-  "bytes": 6015287,
+  "bytes": 7937166,
   "fps": 25,
-  "loop": "seamless (the last frame is identical to the first)"
+  "loop": "seamless: the last frame is identical to the first (magick compare AE 0)",
+  "encoder": "gifski --fps 25 --quality 90 --motion-quality 100 --lossy-quality 90 --width 960; then its last frame is replaced by its own frame 0 (gifsicle), so the loop seam is exact",
+  "psnr_vs_rendered_frames_db": {
+   "psnr_mean": 44.4,
+   "p5": 41.95,
+   "min": 41.43
+  }
  },
  "shots": [
   {
@@ -31,7 +37,7 @@
    "state": "Replay — MSTRx $5,000, the minute recorded 2026-12-12T05:06:00.000Z",
    "band": [
     "NYSE is closed. Solana isn’t.",
-    "REPLAY · recorded 2026-12-12 05:06 UTC · MSTRx = tokenized Strategy stock · fair price from 55 non-Solana venues"
+    "REPLAY 05:06 UTC · MSTRx = tokenized Strategy stock · a $5,000 buy"
    ],
    "guard": {
     "verdict": "REFUSE:USUAL",
@@ -112,7 +118,7 @@
    "state": "push in to the verdict, pan to the ledger + ruler; annotation: span from line L to the premium tick",
    "band": [
     "11.19 bps past the line — refused",
-    "REPLAY 05:06 UTC · line = fair-price uncertainty + latest move + this route’s usual cost"
+    "REPLAY · line L = fair-price uncertainty + latest move + usual cost"
    ]
   },
   {
@@ -121,7 +127,7 @@
    "state": "mainnet refusal receipt T2 as on chain (a different, smaller refusal than the replay)",
    "band": [
     "A real refusal, written to Solana mainnet",
-    "MAINNET · a different, smaller one: a $50 buy at a 20 bps cap, signed 2026-12-12 05:30 UTC"
+    "MAINNET 05:30 UTC · a different, smaller refusal: $50 at a 20 bps cap"
    ],
    "receipt_T2": {
     "size_usd": 50,
@@ -148,7 +154,7 @@
    "state": "Tamper one hex digit (a local copy; the chain is unchanged)",
    "band": [
     "Forge one digit and it fails",
-    "LOCAL COPY · one hex digit of the memo flipped · the chain is unchanged"
+    "LOCAL COPY · one hex digit of the memo flipped · chain unchanged"
    ],
    "memo_digit": {
     "index": 124,
@@ -175,7 +181,7 @@
    "hours_after_replay": 11.5,
    "band": [
     "Same size, 11.5 h later: armed",
-    "RECORDED LIVE 2026-12-12 16:35 UTC · a cheaper quote: +34.16 bps against a 75.36 bps line"
+    "RECORDED LIVE 16:35 UTC · new quote: +34.16 bps vs a 75.36 bps line"
    ],
    "guard": {
     "verdict": "FILL",

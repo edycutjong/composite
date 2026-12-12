@@ -18,11 +18,12 @@ These are real screenshots of the deployed app, joined by camera moves. It is no
 on 2026-12-12 at 16:35 UTC and the three stills at 16:54 UTC. Nothing is sped up; the two network waits after the clicks (0.38 s and
 0.27 s) are cut. It opens on the Guard replaying the recorded 05:06 UTC minute of a $5,000 buy of MSTRx (tokenized Strategy stock):
 refused, $36.82 above fair, 11.19 bps ($5.56) past the line. Next is a different, smaller refusal that is already on Solana mainnet:
-receipt T2, a $50 buy refused at a 20 bps cap and signed at 05:30 UTC, re-derives 13/13 on `/verify`. A local copy with one hex
+a $50 buy refused at a 20 bps cap and signed at 05:30 UTC (receipt T2 in `fixtures/receipts.json`) re-derives 13/13 on `/verify`. A local copy with one hex
 digit of its memo flipped fails 10/13; the chain itself is unchanged. Last, the same token and size 11.5 h later, on a new and cheaper
 live quote at 16:35 UTC: FILL ARMED, +34.16 bps = $17.02 above fair against a 75.36 bps line. The bottom band, the pointer, the
 oxblood span on the ruler (from line L to the premium) and the ring on the flipped digit are drawn over the screenshots. Every number
-on screen, with its source, is in [`docs/broll.json`](docs/broll.json).
+on screen, with its source, is in [`docs/broll.json`](docs/broll.json). The header's "FEED LIVE" is the app's live feed status;
+the slip under the black REPLAY banner is the recorded minute.
 
 | Guard — the refusal | Tape — the night's overpay | Verify — a mainnet receipt |
 |---|---|---|
