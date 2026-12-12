@@ -78,19 +78,34 @@ async function findSimSigner(): Promise<string> {
 
 const line = (j: Judged) => `${j.stock} $${j.usd} · premium ${j.res.premium_bps} bps · line ${j.res.L_bps} (u ${j.res.u_bps} + move ${j.res.move_bps} + usual ${j.res.structural_bps} + τ ${j.tau}${j.cap != null ? `, cap ${j.cap}` : ''}) · ${j.res.verdict}${j.res.reasons.length ? ` (${j.res.reasons.join(', ')})` : ''}`;
 
+// T2 policy cap (bps) for the labelled fallback — the spec's own example policy ("REFUSE:POLICY, cap 20 bps").
+const T2_CAP = Number(opt('--t2-cap', '20'));
+
 async function pickRefusal(): Promise<Judged | null> {
   // 1) a natural REFUSE:USUAL on a live quote (core stocks × recorded sizes, τ = 0)
+  const scan: Judged[] = [];
   for (const s of CORE) for (const z of SIZE_BUCKETS) {
     const j = await judge(s, z);
+    scan.push(j);
     console.log(`  T2 scan: ${line(j)}`);
     if (j.res.verdict === 'REFUSE:USUAL') return j;
   }
-  // 2) otherwise the labelled Strict policy (τ = −usual) on the T1 stock — a real user policy, stamped REFUSE:POLICY
-  const base = await judge(STOCK, USD);
-  if (base.res.structural_bps == null) return null;
-  const j = await judge(STOCK, USD, -Math.max(base.res.structural_bps, 0));
-  console.log(`  T2 Strict policy: ${line(j)}`);
-  return j.res.verdict === 'REFUSE:POLICY' ? j : null;
+  const armed = scan.filter((j) => j.res.verdict === 'FILL' && j.res.premium_bps != null && j.res.L0_bps != null && j.res.structural_bps != null);
+  // 2) the labelled Strict preset (τ = −usual) where it actually tightens the line enough to refuse
+  const strict = armed.find((j) => j.res.structural_bps! > 0 && j.res.premium_bps! > j.res.L0_bps! - j.res.structural_bps!);
+  if (strict) {
+    const j = await judge(strict.stock, strict.usd, -strict.res.structural_bps!);
+    console.log(`  T2 Strict preset: ${line(j)}`);
+    if (j.res.verdict === 'REFUSE:POLICY') return j;
+  }
+  // 3) the labelled absolute-cap policy (default 20 bps): a real user policy, stamped REFUSE:POLICY, never REFUSE:USUAL
+  const capped = armed.filter((j) => j.res.premium_bps! > T2_CAP).sort((x, y) => x.usd - y.usd)[0];
+  if (capped) {
+    const j = await judge(capped.stock, capped.usd, 0, T2_CAP);
+    console.log(`  T2 cap ${T2_CAP} bps policy: ${line(j)}`);
+    if (j.res.verdict === 'REFUSE:POLICY') return j;
+  }
+  return null;
 }
 
 const receiptJson = (kind: 'T1' | 'T2', j: Judged) => ({
