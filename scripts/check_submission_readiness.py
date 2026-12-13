@@ -84,7 +84,7 @@ used = set()
 for f in [t for t in tracked if t.endswith((".ts", ".tsx", ".mjs", ".js")) and "node_modules" not in t]:
     used |= set(re.findall(r"process\.env\.([A-Z][A-Z0-9_]+)", read(f)))
 declared = set(re.findall(r"(?m)^([A-Z][A-Z0-9_]+)=", read(".env.example")))
-ignore = {"NODE_ENV", "NODE_NO_WARNINGS", "VERCEL", "VERCEL_ENV", "VERCEL_URL", "CI", "NEXT_RUNTIME", "HOME", "TZ"}
+ignore = {"NODE_ENV", "NODE_NO_WARNINGS", "VERCEL", "VERCEL_ENV", "VERCEL_URL", "CI", "NEXT_RUNTIME", "HOME", "TZ", "TMPDIR"}
 undocumented = sorted(used - declared - ignore)
 check("R6", ".env.example lists every variable the code reads", not undocumented, "all documented" if not undocumented else "missing from .env.example: " + ", ".join(undocumented))
 
