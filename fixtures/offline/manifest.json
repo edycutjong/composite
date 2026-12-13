@@ -1,0 +1,471 @@
+{
+ "_what": "Frozen offline-verification set (see scripts/verify_fixtures.ts). Raw CoinGecko pages for a few minutes, attributed: Powered by CoinGecko API.",
+ "engine_version": "engine-v1.0",
+ "frozen_at": "2026-12-13T22:07:10.434Z",
+ "ticks": [
+  {
+   "ts_minute": "2026-12-11T21:30:00.000Z",
+   "file": "raw/2026-12-11T2130Z.json.gz",
+   "bytes": 85614,
+   "stored": [
+    {
+     "stock_id": "alphabet-class-a",
+     "sha256": "d1300e2aa9dde1c3c791e905aee38b5acf35870b461ac77bf459358e9730fc64",
+     "regime": "after-hours"
+    },
+    {
+     "stock_id": "microstrategy",
+     "sha256": "18bab876f6907728a54aab881f50dba0cd3a15c3c305d305324cdfd92be1c984",
+     "regime": "after-hours"
+    },
+    {
+     "stock_id": "nvidia",
+     "sha256": "5dc1b4d8ee6d27913a1b53d610f7d2b081a9cd9344f08b892c5adfd0963e484e",
+     "regime": "after-hours"
+    },
+    {
+     "stock_id": "tesla",
+     "sha256": "ee16ac4566c6d159594edbcca3a787949df115dc0650de8e2b612c8deef45517",
+     "regime": "after-hours"
+    }
+   ]
+  },
+  {
+   "ts_minute": "2026-12-12T05:06:00.000Z",
+   "file": "raw/2026-12-12T0506Z.json.gz",
+   "bytes": 86548,
+   "stored": [
+    {
+     "stock_id": "alphabet-class-a",
+     "sha256": "c3c1dccdd19f65eed1750ecce7377a74ec7e5f0d689f68f907969febfbfc6225",
+     "regime": "weekend-dark"
+    },
+    {
+     "stock_id": "microstrategy",
+     "sha256": "0161f3e5a2e6d8141b874f80bc2f4e9d758156b58a120dae7dc3ab2744bc4c6c",
+     "regime": "weekend-dark"
+    },
+    {
+     "stock_id": "nvidia",
+     "sha256": "e8bec769e8a21283e0ac8935d478d1462426f93da6b8d1a81b501df75c215155",
+     "regime": "weekend-dark"
+    },
+    {
+     "stock_id": "tesla",
+     "sha256": "7d094d36839e23057c3e58be5917475634921c4cff597b3491c394aa738a87f1",
+     "regime": "weekend-dark"
+    }
+   ]
+  },
+  {
+   "ts_minute": "2026-12-12T05:29:00.000Z",
+   "file": "raw/2026-12-12T0529Z.json.gz",
+   "bytes": 84245,
+   "stored": [
+    {
+     "stock_id": "alphabet-class-a",
+     "sha256": "0398072774bd8f50e30a070c6a5d4bb54f7d4f8f993b19635ca62a55973f8db4",
+     "regime": "weekend-dark"
+    },
+    {
+     "stock_id": "microstrategy",
+     "sha256": "156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e",
+     "regime": "weekend-dark"
+    },
+    {
+     "stock_id": "nvidia",
+     "sha256": "ec8355a7fc5f3b6e312d95e911ad86841a84b43b56c18630573a57bc366dfb68",
+     "regime": "weekend-dark"
+    },
+    {
+     "stock_id": "tesla",
+     "sha256": "5faff6fe4a4de5d09778ced37c4408e990eb35cc39a69b040d9d3e8e1d3630ed",
+     "regime": "weekend-dark"
+    }
+   ]
+  },
+  {
+   "ts_minute": "2026-12-13T01:00:00.000Z",
+   "file": "raw/2026-12-13T0100Z.json.gz",
+   "bytes": 83955,
+   "stored": [
+    {
+     "stock_id": "alphabet-class-a",
+     "sha256": "5673a467eb209f21462c221a7fdb9d90025572b7bd5d5235b6e83c52fac82e12",
+     "regime": "weekend-dark"
+    },
+    {
+     "stock_id": "microstrategy",
+     "sha256": "da65a2f350ae5c7d63d5702777f4e00e376c778dfc5ec09fed97f4cabda9f673",
+     "regime": "weekend-dark"
+    },
+    {
+     "stock_id": "nvidia",
+     "sha256": "397aa5e1aadf62544b0138fa8c210658e97f26035f83ebb0378bcd96f96187db",
+     "regime": "weekend-dark"
+    },
+    {
+     "stock_id": "tesla",
+     "sha256": "333c868b52d97a2e1640b6ffb422252da50bbc26a18dc35577262e9dd649b7af",
+     "regime": "weekend-dark"
+    }
+   ]
+  }
+ ],
+ "receipts": [
+  {
+   "signature": "9skkRGFE8C7ERSMDwg8SGmUZpR1UX2AF3kg7RJAnGERBypkBhzJHqeaR5WyABhFof3BoC19D7TNDppC271PbWnL",
+   "snapshot": {
+    "stock_id": "nvidia",
+    "ts": "2026-12-12T05:29:05.049Z",
+    "ts_minute": "2026-12-12T05:29:00.000Z",
+    "sha256": "ec8355a7fc5f3b6e312d95e911ad86841a84b43b56c18630573a57bc366dfb68",
+    "P": 127.525,
+    "P_spot": 127.45,
+    "u_raw_bps": 29.064889237404426,
+    "u_bps": 29.064889237404426,
+    "move_bps": 0,
+    "ref_age_s": 127,
+    "n_venues": 87,
+    "n_classes": 3,
+    "n_eff": 8.990007038720918,
+    "verdict_ref": "OK",
+    "identity_only_excluded": 0,
+    "params_version": "params-v1.0-202612120503",
+    "usdc_usd": 0.999841,
+    "cg_aggregate": 127.48,
+    "regime": "weekend-dark",
+    "engine_version": "engine-v1.0",
+    "perp_share": 0.32999699999999993
+   },
+   "raw_file": "raw/2026-12-12T0529Z.json.gz",
+   "prev": {
+    "P": 127.525,
+    "ts": "2026-12-12T05:28:05.761Z"
+   }
+  },
+  {
+   "signature": "4GduwxDKYzH1PJ7Lcj7LBBUqQne9jEPykicr8u4n9oqUHvYWs3nnermorYNUBtarxbSrw6kHforu3se8kfQjdg55",
+   "snapshot": {
+    "stock_id": "microstrategy",
+    "ts": "2026-12-12T05:29:05.035Z",
+    "ts_minute": "2026-12-12T05:29:00.000Z",
+    "sha256": "156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e",
+    "P": 62.24,
+    "P_spot": 62.19,
+    "u_raw_bps": 33.34897172236517,
+    "u_bps": 33.34897172236517,
+    "move_bps": 0,
+    "ref_age_s": 127,
+    "n_venues": 62,
+    "n_classes": 3,
+    "n_eff": 7.659326048761764,
+    "verdict_ref": "OK",
+    "identity_only_excluded": 0,
+    "params_version": "params-v1.0-202612120503",
+    "usdc_usd": 0.999841,
+    "cg_aggregate": 62.25,
+    "regime": "weekend-dark",
+    "engine_version": "engine-v1.0",
+    "perp_share": 0.32999900000000004
+   },
+   "raw_file": "raw/2026-12-12T0529Z.json.gz",
+   "prev": {
+    "P": 62.24,
+    "ts": "2026-12-12T05:28:05.414Z"
+   }
+  }
+ ],
+ "mint_meta": {
+  "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh": {
+   "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "decimals": 8,
+   "mult": "1.001701196801074",
+   "new_mult": "1.0028200945446666",
+   "new_mult_effective_ts": 1796175000,
+   "extensions": [
+    "metadataPointer",
+    "permanentDelegate",
+    "defaultAccountState",
+    "scaledUiAmountConfig",
+    "pausableConfig",
+    "confidentialTransferMint",
+    "transferHook",
+    "tokenMetadata"
+   ],
+   "read_at": "2026-12-13T22:07:11.129Z"
+  },
+  "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB": {
+   "mint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "decimals": 8,
+   "mult": "1",
+   "new_mult": "1",
+   "new_mult_effective_ts": 0,
+   "extensions": [
+    "metadataPointer",
+    "permanentDelegate",
+    "defaultAccountState",
+    "scaledUiAmountConfig",
+    "pausableConfig",
+    "confidentialTransferMint",
+    "transferHook",
+    "tokenMetadata"
+   ],
+   "read_at": "2026-12-13T22:07:11.700Z"
+  },
+  "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ": {
+   "mint": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "decimals": 8,
+   "mult": "1",
+   "new_mult": "1",
+   "new_mult_effective_ts": 0,
+   "extensions": [
+    "metadataPointer",
+    "permanentDelegate",
+    "defaultAccountState",
+    "scaledUiAmountConfig",
+    "pausableConfig",
+    "confidentialTransferMint",
+    "transferHook",
+    "tokenMetadata"
+   ],
+   "read_at": "2026-12-13T22:07:11.886Z"
+  },
+  "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN": {
+   "mint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "decimals": 8,
+   "mult": "1.0023772500603487",
+   "new_mult": "1.0029181453141018",
+   "new_mult_effective_ts": 1796434200,
+   "extensions": [
+    "metadataPointer",
+    "permanentDelegate",
+    "defaultAccountState",
+    "scaledUiAmountConfig",
+    "pausableConfig",
+    "confidentialTransferMint",
+    "transferHook",
+    "tokenMetadata"
+   ],
+   "read_at": "2026-12-13T22:07:12.079Z"
+  },
+  "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp": {
+   "mint": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "decimals": 8,
+   "mult": "1.0032690125398187",
+   "new_mult": "1.0038023030588032",
+   "new_mult_effective_ts": 1794447000,
+   "extensions": [
+    "metadataPointer",
+    "permanentDelegate",
+    "defaultAccountState",
+    "scaledUiAmountConfig",
+    "pausableConfig",
+    "confidentialTransferMint",
+    "transferHook",
+    "tokenMetadata"
+   ],
+   "read_at": "2026-12-13T22:07:12.270Z"
+  },
+  "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1": {
+   "mint": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "decimals": 8,
+   "mult": "1",
+   "new_mult": "1",
+   "new_mult_effective_ts": 0,
+   "extensions": [
+    "metadataPointer",
+    "permanentDelegate",
+    "defaultAccountState",
+    "scaledUiAmountConfig",
+    "pausableConfig",
+    "confidentialTransferMint",
+    "transferHook",
+    "tokenMetadata"
+   ],
+   "read_at": "2026-12-13T22:07:12.460Z"
+  }
+ },
+ "mints": {
+  "nvidia": {
+   "solana": [
+    {
+     "coin_id": "nvidia-xstock",
+     "symbol": "nvdax",
+     "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+     "issuer": "xstocks-ecosystem"
+    },
+    {
+     "coin_id": "nvidia-ondo-tokenized-stock",
+     "symbol": "nvdaon",
+     "mint": "gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo",
+     "issuer": "ondo-tokenized-assets"
+    },
+    {
+     "coin_id": "nvidia-backpack-securities",
+     "symbol": "nvda",
+     "mint": "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv",
+     "issuer": "backpack-securities-ecosystem"
+    },
+    {
+     "coin_id": "nvdia-securitize-tokenized-stock",
+     "symbol": "nvda",
+     "mint": "6yqHep7MGiy3tTkQv54BkjiATGdVszWZCp36j1VPCsF3",
+     "issuer": "securitize-ecosystem"
+    }
+   ],
+   "primary": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+   "refreshed_at": "2026-12-13T02:02:05.917Z"
+  },
+  "tesla": {
+   "solana": [
+    {
+     "coin_id": "tesla-xstock",
+     "symbol": "tslax",
+     "mint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+     "issuer": "xstocks-ecosystem"
+    },
+    {
+     "coin_id": "tesla-ondo-tokenized-stock",
+     "symbol": "tslaon",
+     "mint": "KeGv7bsfR4MheC1CkmnAVceoApjrkvBhHYjWb67ondo",
+     "issuer": "ondo-tokenized-assets"
+    },
+    {
+     "coin_id": "tesla-backpack-securities",
+     "symbol": "tsla",
+     "mint": "TSLAqBbv4CNCnzWFeB7LmydAyEiNMJtve7DYKLpdK4S",
+     "issuer": "backpack-securities-ecosystem"
+    },
+    {
+     "coin_id": "tesla-securitize-tokenized-stock",
+     "symbol": "tsla",
+     "mint": "HMgreFGFGZswE8L2zF2hNeWaSunwFAV93gWiTB9tjFUv",
+     "issuer": "securitize-ecosystem"
+    }
+   ],
+   "primary": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+   "refreshed_at": "2026-12-13T02:02:06.278Z"
+  },
+  "microstrategy": {
+   "solana": [
+    {
+     "coin_id": "microstrategy-xstock",
+     "symbol": "mstrx",
+     "mint": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
+     "issuer": "xstocks-ecosystem"
+    },
+    {
+     "coin_id": "microstrategy-ondo-tokenized-stock",
+     "symbol": "mstron",
+     "mint": "FSz4ouiqXpHuGPcpacZfTzbMjScoj5FfzHkiyu2ondo",
+     "issuer": "ondo-tokenized-assets"
+    },
+    {
+     "coin_id": "strategy-backpack-securities",
+     "symbol": "mstr",
+     "mint": "MSTRdWXMeZxdE8osAQy3fA4rvTY5rgummDSMEx6U7Nz",
+     "issuer": "backpack-securities-ecosystem"
+    }
+   ],
+   "primary": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
+   "refreshed_at": "2026-12-13T02:02:06.609Z"
+  },
+  "alphabet-class-a": {
+   "solana": [
+    {
+     "coin_id": "alphabet-xstock",
+     "symbol": "googlx",
+     "mint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+     "issuer": "xstocks-ecosystem"
+    },
+    {
+     "coin_id": "alphabet-class-a-ondo-tokenized-stock",
+     "symbol": "googlon",
+     "mint": "bbahNA5vT9WJeYft8tALrH1LXWffjwqVoUbqYa1ondo",
+     "issuer": "ondo-tokenized-assets"
+    },
+    {
+     "coin_id": "alphabet-backpack-securities",
+     "symbol": "googl",
+     "mint": "GooGLMvZtJZXHdNZy95RUrAMCCKxV6ghK3qE5ddBgVm5",
+     "issuer": "backpack-securities-ecosystem"
+    },
+    {
+     "coin_id": "alphabet-class-a-securitize-tokenized-stock",
+     "symbol": "googl",
+     "mint": "2qXFRgxeYUkc19JBAzRvZZReAhVTWFd31m9qM2C3a2GK",
+     "issuer": "securitize-ecosystem"
+    }
+   ],
+   "primary": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+   "refreshed_at": "2026-12-13T02:02:07.005Z"
+  },
+  "apple": {
+   "solana": [
+    {
+     "coin_id": "apple-xstock",
+     "symbol": "aaplx",
+     "mint": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+     "issuer": "xstocks-ecosystem"
+    },
+    {
+     "coin_id": "apple-ondo-tokenized-stock",
+     "symbol": "aaplon",
+     "mint": "123mYEnRLM2LLYsJW3K6oyYh8uP1fngj732iG638ondo",
+     "issuer": "ondo-tokenized-assets"
+    },
+    {
+     "coin_id": "apple-backpack-securities",
+     "symbol": "aapl",
+     "mint": "AAPLEDt8RpzPgXyhvFzkMBofvFSQw9gpeMCoUdPdLnB8",
+     "issuer": "backpack-securities-ecosystem"
+    },
+    {
+     "coin_id": "apple-securitize-tokenized-stock",
+     "symbol": "aapl",
+     "mint": "3J7XcwApkHKUKnNL6bbrA5pmFhCKZ3RB9VG63aAukBzD",
+     "issuer": "securitize-ecosystem"
+    }
+   ],
+   "primary": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+   "refreshed_at": "2026-12-11T21:02:07.406Z"
+  },
+  "circle-internet-group": {
+   "solana": [
+    {
+     "coin_id": "circle-xstock",
+     "symbol": "crclx",
+     "mint": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+     "issuer": "xstocks-ecosystem"
+    },
+    {
+     "coin_id": "circle-internet-group-ondo-tokenized-stock",
+     "symbol": "crclon",
+     "mint": "6xHEyem9hmkGtVq6XGCiQUGpPsHBaoYuYdFNZa5ondo",
+     "issuer": "ondo-tokenized-assets"
+    },
+    {
+     "coin_id": "circle-internet-group-securitize-tokenized-stock",
+     "symbol": "crcl",
+     "mint": "8NxJNxfZKW2ST1ZmNbthRoHbXB9yB4Gi7V7vVV3KH38h",
+     "issuer": "securitize-ecosystem"
+    },
+    {
+     "coin_id": "circle-internet-group-backpack-securities",
+     "symbol": "crcl",
+     "mint": "CRCL4kkDNmBCRjfrKJGqSnx7UsboEnjFpTTEvs5KmNmi",
+     "issuer": "backpack-securities-ecosystem"
+    }
+   ],
+   "primary": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+   "refreshed_at": "2026-12-11T21:02:07.722Z"
+  }
+ }
+}

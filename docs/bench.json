@@ -1,0 +1,58 @@
+{
+ "measured_at": "2026-12-13T22:11:29.438Z",
+ "engine_version": "engine-v1.0",
+ "params_version": "params-v1.0-202612120503",
+ "machine": "Apple M1 Max, 10 cores, node v22.22.0",
+ "base_url": "https://composite-sand.vercel.app",
+ "http_n_per_endpoint": 30,
+ "cpu": {
+  "snapshot_build_from_raw_page": {
+   "n": 40,
+   "p50_ms": 7.41,
+   "p95_ms": 10.84,
+   "max_ms": 15.06,
+   "note": "4 frozen ticks × 10 repeats, 4 stocks per tick, includes gunzip + JSON parse"
+  },
+  "verify_recompute_core": {
+   "n": 1000,
+   "p50_ms": 0.08,
+   "p95_ms": 0.13,
+   "max_ms": 1.6,
+   "note": "T1 and T2, 500 repeats each: instruction parse + decision re-run + every check, no I/O"
+  }
+ },
+ "http": [
+  {
+   "label": "guard verdict, live (real Jupiter quote, NVDAx $500)",
+   "n": 30,
+   "p50_ms": 83.21,
+   "p95_ms": 146.69,
+   "max_ms": 885.32,
+   "failed": 0
+  },
+  {
+   "label": "guard verdict, replay (stored snapshot, MSTRx $5,000 @ 05:06 UTC)",
+   "n": 30,
+   "p50_ms": 84.89,
+   "p95_ms": 109.64,
+   "max_ms": 111,
+   "failed": 0
+  },
+  {
+   "label": "/api/verify (T1, chain read + stored snapshot + recompute)",
+   "n": 30,
+   "p50_ms": 821.03,
+   "p95_ms": 2202.29,
+   "max_ms": 3251.99,
+   "failed": 0
+  },
+  {
+   "label": "/api/verify (T2)",
+   "n": 30,
+   "p50_ms": 733.88,
+   "p95_ms": 915.8,
+   "max_ms": 2165.05,
+   "failed": 0
+  }
+ ]
+}
