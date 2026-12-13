@@ -2,8 +2,9 @@
 // architecture step 5 (USUAL vs POLICY), units from the mint account, the memo/decision16 format, and the on-chain
 // min-out arithmetic.
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { Keypair, PublicKey, TransactionInstruction, TransactionMessage, VersionedTransaction } from '@solana/web3.js';
-import { assertSwapIxs, signTimeCheck, decision16FromCanon, decodeRouteArgs, evaluate, fillOfTx, JUP_PROGRAM, lockLine, MEMO_PROGRAM, memoText, parseMemo, parseTxInstructions, USDC_MINT, verifyReceipt, type GuardInput, type JupQuote, type SwapIxs } from '../src/index.js';
+import { assertSwapIxs, signTimeCheck, decision16FromCanon, decodeRouteArgs, evaluate, fillOfTx, JUP_PROGRAM, lockLine, MEMO_PROGRAM, memoText, parseMemo, parseTxInstructions, USDC_MINT, verifyReceipt, memoOfTx, type Rpc, type GuardInput, type JupQuote, type SwapIxs } from '../src/index.js';
 
 const NOW = new Date('2026-12-12T03:00:40Z');
 const SHA = 'a'.repeat(64);
@@ -354,5 +355,28 @@ describe('review fixes (pre-freeze QA r1)', () => {
   });
   it('better-than-usual is only ever flagged on a FILL', () => {
     expect(evaluate(input(2, { cap_bps: 1 })).better_than_usual).toBe(false);
+  });
+});
+
+describe('P1d — memoOfTx survives a pruning RPC (the primary forgot the two receipts within two days)', () => {
+  const bundled = JSON.parse(readFileSync(new URL('../../../fixtures/receipt-txs.json', import.meta.url), 'utf8')) as Record<string, any>;
+  const T2 = '4GduwxDKYzH1PJ7Lcj7LBBUqQne9jEPykicr8u4n9oqUHvYWs3nnermorYNUBtarxbSrw6kHforu3se8kfQjdg55';
+  const rpcNull = (): Rpc => ({ url: 'http://127.0.0.1:9/never', headers: {} });
+  it('falls back to the history RPC, then to the bundled copy, and says which', async () => {
+    const realFetch = globalThis.fetch;
+    const calls: string[] = [];
+    globalThis.fetch = (async (url: any) => { calls.push(String(url)); return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: String(url).includes('history') ? bundled[T2] : null }), { status: 200 }); }) as any;
+    try {
+      const viaHistory = await memoOfTx({ url: 'http://primary', headers: {} }, T2, undefined, { history: { url: 'http://history', headers: {} }, bundled: {} });
+      expect(viaHistory?.source).toBe('rpc-history');
+      expect(viaHistory?.memo?.startsWith('composite:v1|')).toBe(true);
+      const viaBundle = await memoOfTx({ url: 'http://primary', headers: {} }, T2, undefined, { history: { url: 'http://primary2', headers: {} }, bundled });
+      expect(viaBundle?.source).toBe('bundled-copy');
+      expect(viaBundle?.slot).toBe(480488116);
+      expect(viaBundle?.err).toBeNull();
+      expect(await memoOfTx({ url: 'http://primary', headers: {} }, 'x'.repeat(88), undefined, { history: { url: 'http://primary2', headers: {} }, bundled })).toBeNull();
+    } finally { globalThis.fetch = realFetch; }
+    expect(calls.length).toBeGreaterThan(0);
+    void rpcNull;
   });
 });

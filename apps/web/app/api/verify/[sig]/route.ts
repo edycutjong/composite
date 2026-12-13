@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { decodeRouteArgs, memoOfTx, parseMemo, rpcFromEnv, verifyReceipt } from '@composite/guard';
+import { decodeRouteArgs, historyRpcFromEnv, memoOfTx, parseMemo, rpcFromEnv, verifyReceipt } from '@composite/guard';
 import receiptsJson from '../../../../../../fixtures/receipts.json';
+import receiptTxs from '../../../../../../fixtures/receipt-txs.json';
 import { STOCKS } from '@/lib/stocks';
 import { calibFor, pool, rowToSnapshot } from '@/lib/server/core';
 
@@ -32,7 +33,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ sig: string }> 
   }
   const r = rpcFromEnv();
   const memoGuess = rec ? parseMemo(rec.memo ?? '') : null;
-  const tx = await memoOfTx(r, sig, rec?.kind === 'T1' ? memoGuess?.mint : undefined);
+  const tx = await memoOfTx(r, sig, rec?.kind === 'T1' ? memoGuess?.mint : undefined, { history: historyRpcFromEnv(), bundled: receiptTxs as Record<string, any> });
   if (!tx) return NextResponse.json({ error: 'transaction not found on mainnet (or not a v0/legacy transaction)' }, { status: 404 });
   let memoOnchain = tx.memo;
   if (tamper && memoOnchain) {
@@ -48,7 +49,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ sig: string }> 
     : m ? (await pool().query('select * from snapshots where sha256 = $1 limit 1', [m.snapshot_sha256])).rows[0] : null;
   const red = row ? (await pool().query('select rederived_sha256, checked_at, engine_version from rederivations where stock_id = $1 and ts_minute = $2', [row.stock_id, row.ts_minute])).rows[0] : null;
   const snap = row ? rowToSnapshot(row) : null;
-  const header = { signature: sig, solscan: `https://solscan.io/tx/${sig}`, slot: tx.slot, block_time: tx.blockTime, memo: memoOnchain, memo_untampered: tamper ? tx.memo : undefined, tampered: tamper, fee_payer: tx.signer, source, stock: stockId,
+  const header = { signature: sig, solscan: `https://solscan.io/tx/${sig}`, tx_source: tx.source, slot: tx.slot, block_time: tx.blockTime, memo: memoOnchain, memo_untampered: tamper ? tx.memo : undefined, tampered: tamper, fee_payer: tx.signer, source, stock: stockId,
     snapshot: snap ? { ts_minute: snap.ts_minute, sha256: snap.sha256, P: snap.P, u_raw_bps: snap.u_raw_bps, move_bps: snap.move_bps, n_venues: snap.n_venues, n_eff: snap.n_eff, regime: snap.regime, engine_version: snap.engine_version, params_version: snap.params_version } : null,
     rederivation: red ? { sha256: red.rederived_sha256, checked_at: new Date(red.checked_at).toISOString(), engine_version: red.engine_version } : null };
   if (!rec) {

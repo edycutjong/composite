@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { VenueTable } from '@composite/engine';
-import { decodeRouteArgs, memoOfTx, parseMemo, rpcFromEnv, verifyReceipt, type VerifyCheck } from '@composite/guard';
+import { decodeRouteArgs, historyRpcFromEnv, memoOfTx, parseMemo, rpcFromEnv, verifyReceipt, type VerifyCheck } from '@composite/guard';
 import { readTick } from '../apps/collector/src/derive.js';
 import { readMintMeta, type MintMeta } from '../apps/collector/src/mint.js';
 import { deriveTickFull } from '../apps/collector/src/window.js';
@@ -28,7 +28,7 @@ let allPass = true;
 const out: unknown[] = [];
 for (const rec of receipts.filter((x) => !only || x.signature === only)) {
   const memo = parseMemo(rec.memo ?? '');
-  const tx = await memoOfTx(r, rec.signature, rec.kind === 'T1' ? memo?.mint : undefined);
+  const tx = await memoOfTx(r, rec.signature, rec.kind === 'T1' ? memo?.mint : undefined, { history: historyRpcFromEnv(), bundled: JSON.parse(fs.readFileSync(new URL('../fixtures/receipt-txs.json', import.meta.url), 'utf8')) });
   const row = (await c.query('select * from snapshots where stock_id = $1 and ts_minute = $2', [rec.stock, rec.snapshot_minute])).rows[0];
   let rederived: string | null = null;
   if (row?.raw_file && fs.existsSync(path.join(RAW, row.raw_file))) {

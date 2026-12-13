@@ -52,6 +52,7 @@ export function VerifyResult({ sig }: { sig: string }) {
           <table className="ledger" style={{ marginTop: 14 }}>
             <tbody>
               <tr><td>Signature</td><td className="hash"><a href={d.solscan} target="_blank" rel="noreferrer">{d.signature.slice(0, 20)}… on Solscan ↗</a></td></tr>
+              <tr><td>Transaction read from</td><td>{d.tx_source === 'bundled-copy' ? 'a copy of the confirmed transaction saved in the repo (fixtures/receipt-txs.json) — no RPC returned it; compare it on Solscan' : d.tx_source === 'rpc-history' ? 'a Solana history RPC (the primary RPC had pruned it)' : 'the Solana RPC'}</td></tr>
               <tr><td>Slot · time</td><td>{d.slot?.toLocaleString('en-US') ?? '–'} · {d.block_time ? utc(new Date(d.block_time * 1000).toISOString()) : '–'}</td></tr>
               <tr><td>Memo on chain{tamper ? ' (tampered copy)' : ''}</td><td className="hash" style={{ textAlign: 'left' }}>{d.memo ?? '–'}</td></tr>
               {d.snapshot && <tr><td>Stored snapshot<span className="cap">{d.snapshot.engine_version} · {d.snapshot.params_version}</span></td><td>{utc(d.snapshot.ts_minute)} · P ${fx(d.snapshot.P, 4)} · u_raw {fx(d.snapshot.u_raw_bps, 2)} bps · {d.snapshot.n_venues} venues · {d.snapshot.regime}</td></tr>}

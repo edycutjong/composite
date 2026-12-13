@@ -118,22 +118,36 @@ export function parseTxInstructions(base64: string, jupProgram = 'JUP6LkbZbjS1jK
   return out;
 }
 
-/** A confirmed transaction for /verify: its instructions (memo from the instruction data), status, and the fee payer's fill. */
-export async function memoOfTx(r: Rpc, sig: string, stockMint?: string): Promise<{ memo: string | null; memos: number; memo_signers: string[]; jupiter: string[]; slot: number | null; blockTime: number | null; err: unknown; signer: string | null; fill: TxFill | null } | null> {
-  let tx: any;
+/** Where /verify got the transaction: the primary RPC, a history-capable fallback RPC, or the immutable copy bundled in the repo. */
+export type TxSource = 'rpc' | 'rpc-history' | 'bundled-copy';
+
+/** RPC providers prune old transactions (the primary pruned the two receipts within two days). RPC_HISTORY_URL, else the public endpoint (read-only, no secret sent). */
+export function historyRpcFromEnv(env: NodeJS.ProcessEnv = process.env): Rpc {
+  return { url: env.RPC_HISTORY_URL || 'https://api.mainnet-beta.solana.com', headers: { 'content-type': 'application/json' } };
+}
+
+async function getTx(r: Rpc, sig: string): Promise<any | null> {
   try {
-    tx = await rpc(r, 'getTransaction', [sig, { encoding: 'base64', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
+    return await rpc(r, 'getTransaction', [sig, { encoding: 'base64', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
   } catch (e) {
     // Composite builds v0 transactions; a newer version (-32015) cannot be one of its receipts → "not found", not a crash.
     if (String(e).includes('-32015')) return null;
     throw e;
   }
+}
+
+/** A confirmed transaction for /verify: its instructions (memo from the instruction data), status, and the fee payer's fill. `bundled` = confirmed txs saved in the repo (fixtures/receipt-txs.json), used only when no RPC has the signature. */
+export async function memoOfTx(r: Rpc, sig: string, stockMint?: string, opts: { history?: Rpc; bundled?: Record<string, any> } = {}): Promise<{ memo: string | null; memos: number; memo_signers: string[]; jupiter: string[]; slot: number | null; blockTime: number | null; err: unknown; signer: string | null; fill: TxFill | null; source: TxSource } | null> {
+  let source: TxSource = 'rpc';
+  let tx: any = await getTx(r, sig);
+  if (!tx && opts.history) { try { tx = await getTx(opts.history, sig); source = 'rpc-history'; } catch { /* fall through to the bundled copy */ } }
+  if (!tx && opts.bundled?.[sig]) { tx = opts.bundled[sig]; source = 'bundled-copy'; }
   if (!tx) return null;
   const ixs = parseTxInstructions(tx.transaction[0]);
   const composite = ixs.memos.filter((m) => m.text.startsWith('composite:'));
   const signer = ixs.fee_payer;
   return {
     memo: composite.length === 1 ? composite[0]!.text : null, memos: composite.length, memo_signers: composite[0]?.signers ?? [], jupiter: ixs.jupiter,
-    slot: tx.slot ?? null, blockTime: tx.blockTime ?? null, err: tx.meta?.err ?? null, signer, fill: stockMint ? fillOfTx(tx, signer, stockMint) : null,
+    slot: tx.slot ?? null, blockTime: tx.blockTime ?? null, err: tx.meta?.err ?? null, signer, fill: stockMint ? fillOfTx(tx, signer, stockMint) : null, source,
   };
 }
