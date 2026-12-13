@@ -51,11 +51,11 @@ for (let rep = 0; rep < 500; rep++) for (const rec of receipts) {
   const fill = rec.kind === 'T1' && memo?.mint ? fillOfTx(tx, ixs.fee_payer, memo.mint) : null;
   const s = fx.snapshot;
   const v = verifyReceipt({
-    kind: rec.kind, memo_onchain: composite[0].text, tx_err: tx.meta?.err ?? null,
+    kind: rec.kind, memo_onchain: composite[0]!.text, tx_err: tx.meta?.err ?? null,
     receipt: { memo: rec.memo, snapshot_sha256: rec.snapshot_sha256, decision16: rec.decision16, decision_canon: rec.decision_canon, verdict: rec.verdict },
     stored_snapshot_sha256: s.sha256, rederived_snapshot_sha256: s.sha256,
     recheck: { snapshot: { P: s.P, u_raw_bps: s.u_raw_bps, move_bps: s.move_bps, ts: s.ts }, prev: fx.prev, calib: guardCalib(frozen, rec.stock, rec.size_usd), quote: rec.quote },
-    fill, fee_payer: ixs.fee_payer, memo_signers: composite[0].signers, wallet: rec.wallet, onchain_route: null,
+    fill, fee_payer: ixs.fee_payer, memo_signers: composite[0]!.signers, wallet: rec.wallet, onchain_route: null,
   });
   verifyMs.push(performance.now() - t0);
   if (!v.checks.length) throw new Error('verifyReceipt returned no checks');

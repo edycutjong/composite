@@ -6,7 +6,7 @@ import { fx, hhmmss, sg, usd, usd0, utc } from './format';
 const REPO = 'https://github.com/edycutjong/composite/blob/main';
 const REGIMES = ['after-hours', 'weekend-dark', 'pre-open'];
 
-export function Tape() {
+export function Tape({ summary = null }: { summary?: React.ReactNode }) {
   const [stock, setStock] = useState('nvidia');
   const [view, setView] = useState<'flags' | 'newest'>('flags');
   const [d, setD] = useState<any>(null);
@@ -48,7 +48,7 @@ export function Tape() {
       <h1 className="tape-title">What Solana buyers paid<br />while NYSE was closed.</h1>
       <p className="lede">Every recorded out-of-sample buy of the four xStocks (USDC-paired, primary xStocks mint), printed against the fair price of its minute. A buy beyond the usual-cost line, in a minute when the reference held still, gets stamped <b style={{ color: 'var(--before)' }}>WOULD REFUSE</b> — these trades executed; Composite did not exist for them.</p>
       {err && <div className="err">{err}</div>}
-      {!b && !err && <p className="cap">collecting — the first report prints after the calibration window closes; never a fake figure.</p>}
+      {!b && !err && (summary ?? <p className="cap">No report has been printed yet — the first one prints after the calibration window closes; never a fake figure.</p>)}
       {b && (
         <>
           <div className="figs" role="group" aria-label="Three figures, all four stocks">

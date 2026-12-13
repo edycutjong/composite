@@ -47,7 +47,7 @@ for (const rec of receipts) {
   const route = ixs?.jupiter.map((d: string) => decodeRouteArgs({ programId: '', accounts: [], data: d }, rec.quote.inAmount, rec.quote.outAmount)).find(Boolean) ?? null;
   const snap = fx.snapshot;
   const v = verifyReceipt({
-    kind: rec.kind, memo_onchain: composite.length === 1 ? composite[0].text : null, tx_err: tx ? (tx.meta?.err ?? null) : 'transaction not bundled',
+    kind: rec.kind, memo_onchain: composite.length === 1 ? composite[0]!.text : null, tx_err: tx ? (tx.meta?.err ?? null) : 'transaction not bundled',
     receipt: { memo: rec.memo, snapshot_sha256: rec.snapshot_sha256, decision16: rec.decision16, decision_canon: rec.decision_canon, verdict: rec.verdict },
     stored_snapshot_sha256: snap.sha256, rederived_snapshot_sha256: rederived.get(`${rec.stock}@${rec.snapshot_minute}`) ?? null,
     recheck: { snapshot: { P: snap.P, u_raw_bps: snap.u_raw_bps, move_bps: snap.move_bps, ts: snap.ts }, prev: fx.prev, calib: guardCalib(frozen, rec.stock, rec.size_usd), quote: rec.quote },
