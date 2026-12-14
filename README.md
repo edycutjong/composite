@@ -207,7 +207,7 @@ re-run at the end of it. Out of sample means the calibration window (Sat 01:00â€
 6. Which series is the fair value overnight (spot-only aggregate or the perp-index median) is not known in advance; the Guard shows both.
 7. No outside users yet: the usage evidence is the two signed transactions and the recorded data, not adoption.
 8. The recorder runs on a home Mac and stopped for 19.7 h on Sunday 2026-12-13, a system restart being the suspected cause ([`docs/RECORDER-GAP.md`](docs/RECORDER-GAP.md)); the calibration window and the Saturday snapshot above lie before the gap, but the final Tape run will have no data for those hours, and its `recorded_hours` figure does not subtract them, so read the gap note beside it.
-9. `pnpm audit` (2026-12-14) reports 1 high and 3 critical advisories; all four sit in the dev-only test runner (`vitest` 2.x and its `vite` / `tinypool` dependencies), none in code that runs in the deployed app or the collector. The audit also lists 14 moderate and 1 low advisories; four of the moderate ones are under `@solana/web3.js > jayson`, which does run. The patched versions need a major `vitest` upgrade, which we did not land because the transitive `vite` pin would not move in the time we had; it stays open.
+9. Dependencies are only as safe as the last audit: `pnpm audit` (2026-12-14) reports no known vulnerabilities after pinning patched `stream-json` and `uuid` under `@solana/web3.js > jayson` (`pnpm.overrides` in `package.json`), with Dependabot and CodeQL still running weekly. A new advisory can appear at any time.
 
 ## ğŸš€ Getting Started
 

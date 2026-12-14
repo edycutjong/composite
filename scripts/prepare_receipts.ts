@@ -164,7 +164,8 @@ if (SEND) {
   const onchain = await memoOfTx(r, sig, SEND === 'T1' ? j.quote.outputMint : undefined);
   const rec = { ...receiptJson(SEND, j), signature: sig, solscan: `https://solscan.io/tx/${sig}`, wallet: WALLET, status: st?.confirmationStatus ?? 'unknown', tx_err: onchain?.err ?? st?.err ?? null, slot: onchain?.slot ?? null, block_time: onchain?.blockTime ?? null, memo_onchain: onchain?.memo ?? null, fill: onchain?.fill ?? null, bytes: built.bytes };
   const fx = path.join(ROOT, 'fixtures/receipts.json');
-  const all = fs.existsSync(fx) ? JSON.parse(fs.readFileSync(fx, 'utf8')) : [];
+  let all: any[] = [];
+  try { all = JSON.parse(fs.readFileSync(fx, 'utf8')); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e; }
   all.push(rec);
   fs.mkdirSync(path.dirname(fx), { recursive: true });
   fs.writeFileSync(fx, JSON.stringify(all, null, 2) + '\n');

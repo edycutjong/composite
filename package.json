@@ -36,5 +36,11 @@
     "@composite/guard": "workspace:*",
     "@solana/web3.js": "^1.99.0",
     "pg": "^8.23.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "stream-json": ">=3.6.0",
+      "uuid@<11.1.1": "^11.1.1"
+    }
   }
 }
