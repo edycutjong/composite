@@ -19,6 +19,9 @@
   ![Jupiter](https://img.shields.io/badge/Jupiter-swap_API-c7f284?style=flat)
   ![Postgres](https://img.shields.io/badge/Postgres-Neon-4169E1?style=flat&logo=postgresql&logoColor=white)
   [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+  [![CI](https://github.com/edycutjong/composite/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/composite/actions/workflows/ci.yml)
+  [![CodeQL](https://github.com/edycutjong/composite/actions/workflows/codeql.yml/badge.svg)](https://github.com/edycutjong/composite/actions/workflows/codeql.yml)
+  [![Release](https://img.shields.io/github/v/release/edycutjong/composite?sort=semver)](https://github.com/edycutjong/composite/releases/latest)
 
 </div>
 
@@ -239,7 +242,23 @@ pnpm typecheck    # tsc, zero errors
 python3 -I scripts/check_submission_readiness.py   # README sections, secrets scan, .env.example completeness, receipts match
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same tests and type check; it is written to run once the repository is public.
+```bash
+pnpm lint         # eslint
+pnpm build        # Next.js production build of apps/web
+```
+
+Six GitHub Actions workflows run from `.github/workflows/`, none of them needs the collector or the live database:
+
+| Workflow | What it does |
+|---|---|
+| `ci.yml` | `pnpm install --frozen-lockfile`, lint, typecheck, the vitest suite on the offline fixtures, web build |
+| `codeql.yml` | CodeQL static analysis (JavaScript/TypeScript, `security-extended`), on push, PR and weekly |
+| `security.yml` | gitleaks over the full history, `pnpm audit` (high/critical fail the job, the rest is reported), dependency review on PRs |
+| `e2e.yml` | smoke test of the live site (`/`, `/verify`, `/tape` answer 200 with their key text) and Lighthouse CI via `@lhci/cli` |
+| `release.yml` | release-please opens a release PR from Conventional Commits; merging it tags the version, writes `CHANGELOG.md` and creates the GitHub Release |
+| `deploy.yml` | on a published release (or manually): `vercel deploy --prod`, recorded as a GitHub Deployment to `production`, then a post-deploy smoke test |
+
+Dependabot (npm and GitHub Actions, weekly, grouped) is configured in `.github/dependabot.yml`. Versioning rules are in [CONTRIBUTING](.github/CONTRIBUTING.md).
 
 ## 📁 Project Structure
 
