@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.1.0](https://github.com/edycutjong/composite/compare/v1.0.0...v1.1.0) (2026-12-14)
+
+
+### Features
+
+* **web:** pitch deck and judge guide pages ([1f7a244](https://github.com/edycutjong/composite/commit/1f7a2448d0fef689d069a1633434cbef13a38dce))
+
+
+### Bug Fixes
+
+* **security:** pin patched stream-json and uuid; read receipts without a check-then-use race ([d7b69ae](https://github.com/edycutjong/composite/commit/d7b69ae6261b1870c677837a193d2ce208231e00))
+* **web:** clamp /api/tape limit instead of a 500 below the flags window; 163 tests ([46e6feb](https://github.com/edycutjong/composite/commit/46e6feb43a20f62de39afa1ecb436d8c44594b1a))
+* **web:** show the pitch cover's typed lines by default, type them as an enhancement ([c7415a0](https://github.com/edycutjong/composite/commit/c7415a055176beaa8a52b0cd74a273b0439813a7))
+* **web:** steady the pitch cover while fonts load ([985a0b0](https://github.com/edycutjong/composite/commit/985a0b04949e3c230edad2734e821aa7d5660cb9))
+
 ## [1.0.0](https://github.com/edycutjong/composite/compare/v0.1.0...v1.0.0) (2026-12-14)
 
 
