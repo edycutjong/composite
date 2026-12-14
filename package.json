@@ -1,7 +1,7 @@
 {
   "name": "composite",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "One fair price per tokenized stock while NYSE sleeps, and a Solana swap that refuses to trade through it.",
   "license": "MIT",
   "type": "module",
