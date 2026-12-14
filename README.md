@@ -7,10 +7,14 @@
   <br/>
 
   [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-0f766e?style=for-the-badge)](https://composite.edycu.dev)
+  [![Demo Video](https://img.shields.io/badge/▶_Demo-Video_(3_min)-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/IlsNm-Flh5c)
   [![Verify a mainnet receipt](https://img.shields.io/badge/⛓️_Verify-Mainnet_receipt-14532d?style=for-the-badge)](https://composite.edycu.dev/verify)
   [![Pitch deck](https://img.shields.io/badge/🎞️_Pitch-12_slides-1b1a17?style=for-the-badge)](https://composite.edycu.dev/pitch)
   [![Judge's guide](https://img.shields.io/badge/🧭_Judge%27s_guide-60--second_path-8e1b1b?style=for-the-badge)](https://composite.edycu.dev/judge)
+  [![X Post](https://img.shields.io/badge/𝕏_Launch-Post-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/edycutjong/status/2132405973981749530)
+  [![dev.to](https://img.shields.io/badge/DEV-Write--up-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white)](https://dev.to/edycutjong/a-solana-pool-cant-vouch-for-itself-a-fair-price-guard-for-tokenized-stocks-while-nyse-sleeps-45p8)
   [![Built for Long Tail](https://img.shields.io/badge/Superteam_Earn-Long_Tail_×_CoinGecko-7c2d12?style=for-the-badge)](https://superteam.fun/earn/hackathon/long-tail/)
+  [![Track](https://img.shields.io/badge/🏁_Track-Trading_%26_Financial_Markets-b45309?style=for-the-badge)](https://superteam.fun/earn/hackathon/long-tail/)
 
   <br/>
 
