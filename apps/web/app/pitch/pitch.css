@@ -57,7 +57,12 @@ body:has(.deck) .mast, body:has(.deck) .foot { display: none; }
 /* typed by a cover that steps off each line: a transform animation, so it is composited — clip-path and max-width
    versions left the first frame painted in Chrome (blank lines) inside this animated slip */
 .pk-tty .ln { display: block; width: max-content; position: relative; overflow: hidden; }
-.pk-tty .ln::after { content: ''; position: absolute; inset: 0; background: var(--tape); animation: pk-type calc(var(--n) * 11ms) steps(var(--n)) var(--t) both; }
+/* progressive: the typed text is plain, visible text by default (no JS, old/odd engines, a stalled animation clock).
+   The cover's script sets data-typing for the length of the typing, then clears it, so the lines can never stay hidden. */
+.pk-tty .ln::after { content: ''; position: absolute; inset: 0; background: var(--tape); display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .deck[data-typing] .pk-tty .ln::after { display: block; animation: pk-type calc(var(--n) * 11ms) steps(var(--n)) var(--t) both; }
+}
 .pk-tty .ln:nth-child(-n+3) { color: var(--muted); }
 .pk-tty .ln.v { font-weight: 600; color: var(--before); }
 @keyframes pk-type { from { transform: translateX(0); } to { transform: translateX(100%); } }

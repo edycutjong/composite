@@ -36,6 +36,16 @@ export function Deck({ slides }: { slides: DeckSlide[] }) {
     root.current?.focus({ preventScroll: true });
   }, [n, go]);
 
+  // the cover's typed lines are visible text by default; the typing is an enhancement that this timer always ends,
+  // so an engine whose animation clock never advances still ends with the full text on screen
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    el.dataset.typing = '';
+    const t = window.setTimeout(() => { delete el.dataset.typing; }, 3400);
+    return () => { window.clearTimeout(t); delete el.dataset.typing; };
+  }, []);
+
   // the slide crossing the middle of the viewport is the current one
   useEffect(() => {
     const io = new IntersectionObserver((es) => {
