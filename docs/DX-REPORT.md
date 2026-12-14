@@ -1,7 +1,7 @@
 # DX report — building on the CoinGecko API
 
 What it was like to build a product that depends on CoinGecko's tokenized-stock (RWA) and onchain endpoints, written for the CoinGecko team and for the next
-builder. Everything here was observed while building Composite between 2026-12-11 and 2026-12-13; each row says how it was checked. The raw running log
+builder. Everything here was observed while building Composite on 2026-12-11 (the dates in the log) and in the backfill study that followed; each row says how it was checked. The raw running log
 (with exact timestamps) is [`DX-LOG.md`](DX-LOG.md). Nothing here is a benchmark of CoinGecko's service: it is what one integration saw on one key.
 
 [Powered by CoinGecko API](https://www.coingecko.com/en/api).
@@ -30,7 +30,7 @@ builder. Everything here was observed while building Composite between 2026-12-1
 | 8 | `/rwas/markets?include_non_tokenized=true` | for `nvidia,tesla` only `tokenized_market_data` came back, no exchange price | kill-test smoke run | not used as an NYSE anchor |
 | 9 | trades feed with `trading_period=30d&per_page=300` | works, but NVDAx alone printed at least 900 trades in 107 of 112 sampled weekend-dark hours, so paging 30 days is tens of thousands of calls | backfill | sample by hour with `/trades/range` |
 
-Also seen, not logged as separate tests: `/rwas/{id}/tickers` is paged (NVDA's 181 rows came on 2 pages at the Day-0 kill test), so a recorder has to page; and the reference ages measured at the kill test were p50 160–184 s, so "fresh" means fresh to CoinGecko, not to the second.
+Also seen, not logged as separate tests: `/rwas/{id}/tickers` is paged (NVDA's 181 rows came on 2 pages at the Day-0 kill test), so a recorder has to page; and the reference ages over the first recorded hour (20:03–21:03 UTC, four core stocks, `scripts/kill_rerun.ts`, [`KILL-TEST-RESULT.md`](KILL-TEST-RESULT.md)) were p50 160–184 s, so "fresh" means fresh to CoinGecko, not to the second.
 
 ## Suggestions (ours, from the above)
 

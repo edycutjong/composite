@@ -105,7 +105,7 @@ app holds no CoinGecko key and the browser never sees one.
 |---|---|---|
 | `GET /rwas/{id}/tickers` (`order=last_traded_at_desc`, `dex_pair_format=contract_address`, `depth=true`, paged) | the reference: every fresh ticker for every tokenized version of the stock, with CoinGecko's stale and anomaly flags; Solana-hosted venues are identified by mint and excluded | `apps/collector/raw-capture.mjs`, `packages/engine/src/reference.ts` |
 | `GET /derivatives?rwa_ids=` | perp-index constituents of the reference, freshness-filtered and class-capped | `raw-capture.mjs`, `packages/engine/src/reference.ts` |
-| `GET /rwas/markets` | CoinGecko's own aggregate, shown beside ours so the difference is public | `raw-capture.mjs`, `apps/web/lib/server/` |
+| `GET /rwas/markets` | CoinGecko's own aggregate, shown beside ours so the difference is public | `apps/collector/raw-capture.mjs` (call), `apps/collector/src/main.ts` (stored), `apps/web/lib/server/core.ts` (shown from the database) |
 | `GET /rwas/{id}?tokens=true` | stock → token map and the case-correct Solana mint | `scripts/kill_test.ts`, `scripts/backfill/mintmeta.ts` |
 | `GET /rwas/{id}/market_chart` | hourly series for the aggregate-referenced backfill study | `scripts/backfill/backfill.mjs` |
 | `GET /onchain/networks/solana/tokens/{mint}/trades` (polled by the collector); `…/trades/range` (backfill only) | the Tape: every Solana trade of the stock's mints, replayed against the snapshot of its minute | `apps/collector/raw-capture.mjs` (`/trades`), normalised by `apps/collector/src/trades.ts`; `scripts/backfill/backfill.mjs` (`/trades/range`) |
@@ -124,8 +124,7 @@ dispersion band, the refusal and the tape, and the Guard shows CoinGecko's aggre
 
 ## ⛓️ How Solana is used
 
-Composite uses real Solana mainnet, not a simulation of it. Every transaction is built by `packages/guard`. **No server or web code holds a key or signs**; the only signing code is `scripts/prepare_receipts.ts --send`,
-which reads a keypair file the human supplies, in a terminal, behind `COMPOSITE_HUMAN_SIGNER=yes`. Nothing here funds a wallet.
+Composite uses real Solana mainnet, not a simulation of it. Every transaction is built by `packages/guard`. **No server holds a key or signs.** Browser code only asks the user's own wallet to sign (`apps/web/components/Guard.tsx`). The only code that signs with a key file is `scripts/prepare_receipts.ts --send`, which reads a keypair the human supplies, in a terminal, behind `COMPOSITE_HUMAN_SIGNER=yes`; `scripts/kill_test.ts` also signs one throwaway, unfunded, never-sent key to measure transaction size. Nothing here funds a wallet.
 
 - **Jupiter swap, guarded.** The Guard gets a real Jupiter `/quote` (USDC → the stock's Token-2022 xStocks mint) and `/swap-instructions` and
   judges the quote before anything is signed. On `FILL`, the verdict's own line is written into the transaction as Jupiter's min-out/slippage so the
@@ -147,7 +146,7 @@ which reads a keypair file the human supplies, in a terminal, behind `COMPOSITE_
 Full signatures, memo text, hashes and slots are in [`fixtures/receipts.json`](fixtures/receipts.json). Re-check them yourself on the
 [`/verify`](https://composite-sand.vercel.app/verify) page, or offline with `pnpm tsx scripts/verify_fixtures.ts` (below).
 
-**Honest gap:** the in-app wallet button (Sign & swap, Publish refusal) is built and simulated server-side, but both mainnet transactions above were
+**Honest gap:** the in-app wallet button ("Sign & swap", "Publish receipt") is built and simulated server-side, but both mainnet transactions above were
 signed by a human with `scripts/prepare_receipts.ts --send` (a local keypair, in a terminal), not through the web wallet button. It has not yet been exercised in the browser by a human signature.
 
 ## 📊 Engineering Rigor
@@ -193,13 +192,13 @@ re-run at the end of it. Out of sample means the calibration window (Sat 01:00�
 
 1. Overnight, the reference is made of 24/7 venues only, not NYSE. If all of them drift together, Composite cannot see it.
 2. The Tape is a snapshot (07:11 UTC Saturday) until the window closes; its three figures will change and the README numbers are re-checked then.
-3. Tape precision is bounded by the trade poll, 60 s snapshots, CoinGecko's own ticker lag and venue timestamps (reference age at the kill test: p50 160–184 s); the usual-cost line was calibrated on one four-hour window and may not hold on other nights.
+3. Tape precision is bounded by the trade poll, 60 s snapshots, CoinGecko's own ticker lag and venue timestamps (reference age over the first recorded hour, 20:03–21:03 UTC: p50 160–184 s, [`docs/KILL-TEST-RESULT.md`](docs/KILL-TEST-RESULT.md)); the usual-cost line was calibrated on one four-hour window and may not hold on other nights.
 4. Five proprietary-AMM route venues Jupiter uses never appear as pools in CoinGecko's trades feed ([`docs/DX-REPORT.md`](docs/DX-REPORT.md)), so the Tape cannot see trades through them.
 5. A perp venue's `index` carries no timestamp, and several perp venues may share an oracle; perps are freshness-filtered, class-capped and never counted as independent beyond their class.
 6. Which series is the fair value overnight (spot-only aggregate or the perp-index median) is not known in advance; the Guard shows both.
 7. No outside users yet: the usage evidence is the two signed transactions and the recorded data, not adoption.
-8. The recorder runs on a home Mac and stopped for a long stretch on Sunday 2026-12-13 after a system restart ([`docs/RECORDER-GAP.md`](docs/RECORDER-GAP.md)); the calibration window and the Saturday snapshot above lie before the gap, but the final Tape run will have no data for those hours and says so.
-9. `pnpm audit` (2026-12-14) reports 1 high and 3 critical advisories; all four sit in the dev-only test runner (`vitest` 2.x and its `vite` / `tinypool` dependencies), none in code that runs in the deployed app or the collector. The patched versions need a major `vitest` upgrade, which we did not land because the transitive `vite` pin would not move in the time we had; it stays open.
+8. The recorder runs on a home Mac and stopped for 19.7 h on Sunday 2026-12-13, a system restart being the suspected cause ([`docs/RECORDER-GAP.md`](docs/RECORDER-GAP.md)); the calibration window and the Saturday snapshot above lie before the gap, but the final Tape run will have no data for those hours, and its `recorded_hours` figure does not subtract them, so read the gap note beside it.
+9. `pnpm audit` (2026-12-14) reports 1 high and 3 critical advisories; all four sit in the dev-only test runner (`vitest` 2.x and its `vite` / `tinypool` dependencies), none in code that runs in the deployed app or the collector. The audit also lists 14 moderate and 1 low advisories; four of the moderate ones are under `@solana/web3.js > jayson`, which does run. The patched versions need a major `vitest` upgrade, which we did not land because the transitive `vite` pin would not move in the time we had; it stays open.
 
 ## 🚀 Getting Started
 

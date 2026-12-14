@@ -14,7 +14,7 @@ flowchart LR
   subgraph Mac["Collector (a home Mac)"]
     RC["apps/collector/raw-capture.mjs<br/>once a minute, gzip raw pages"]
     DV["apps/collector/src/main.ts + derive.ts<br/>raw page → snapshot (frozen engine)"]
-    TR["apps/collector/src/trades.ts<br/>Solana trades → solana_trades"]
+    TR["apps/collector/src/trades.ts<br/>pure normaliser (multiplier, USDC re-price), used by main.ts"]
   end
 
   PG[("Postgres (Neon)<br/>raw_ticks · snapshots · jup_quotes<br/>solana_trades · cg_calls · key_reads")]
@@ -35,8 +35,8 @@ flowchart LR
   CHAIN[("Solana mainnet<br/>swap + Memo receipt")]
 
   CG --> RC --> DV --> PG
-  CG --> RC
-  RC --> TR --> PG
+  JUP --> RC
+  DV -. normalises trades .-> TR
   DV -. uses .-> EN
   PG --> API
   JUP --> GD
@@ -79,8 +79,8 @@ The web app never calls CoinGecko. It reads the snapshots the collector derived,
 | `snapshots` | one stock × one minute: reference `P` and `P_spot`, uncertainty, venue counts, reference age, move, CoinGecko's aggregate, USDC/USD, constituents, and a sha256 of the snapshot | deriver |
 | `jup_quotes` | one recorded Jupiter quote (stock × size × minute) with its effective price and its premium over `P`, `P_spot` and CoinGecko's aggregate | deriver |
 | `solana_trades` | one Solana print of a stock mint, with the multiplier and USDC re-pricing applied | deriver (`main.ts`, normalised by `trades.ts`) |
-| `cg_calls` | one CoinGecko call the collector made (endpoint, HTTP status, latency) | collector |
-| `key_reads` | one read of `/key` (used, remaining, monthly) | collector |
+| `cg_calls` | one CoinGecko call the recorder made (endpoint, HTTP status, latency), read from the call records in each raw capture file | deriver (`main.ts`) |
+| `key_reads` | one read of `/key` (used, remaining, monthly), from the raw capture file | deriver (`main.ts`) |
 
 Later migrations add `params_log` (002), `tape_lines`, `tape_reports`, `rederivations` (003) and `decisions` (004).
 
@@ -91,7 +91,7 @@ ingests them; the frozen offline subset used by `scripts/verify_fixtures.ts` is 
 
 ## Trust boundaries
 
-- No server or web code holds a private key or signs; the user's wallet does. The only signing code is the command-line `scripts/prepare_receipts.ts --send`, which reads a keypair the human supplies.
+- No server holds a private key or signs. Browser code only asks the user's own wallet to sign. The only code that signs with a key file is the command-line `scripts/prepare_receipts.ts --send` (a keypair the human supplies); `scripts/kill_test.ts` signs one throwaway, unfunded, never-sent key to measure transaction size.
 - CoinGecko key, database URL and RPC credentials are server-side environment variables only (never `NEXT_PUBLIC_*`).
 - The browser talks only to this app's own `/api/*`.
 
