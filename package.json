@@ -15,19 +15,26 @@
     "capture": "node apps/collector/raw-capture.mjs --out ./collector-out",
     "collector": "tsx apps/collector/src/main.ts",
     "kill-test": "tsx scripts/kill_test.ts",
-    "guard": "tsx scripts/guard_cli.ts"
+    "guard": "tsx scripts/guard_cli.ts",
+    "lint": "eslint .",
+    "build": "pnpm --filter @composite/web build"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@types/node": "^22.10.0",
     "@types/pg": "^8.23.1",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "typescript-eslint": "^8.75.0",
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@solana/web3.js": "^1.99.0",
-    "pg": "^8.23.1",
     "@composite/engine": "workspace:*",
-    "@composite/guard": "workspace:*"
+    "@composite/guard": "workspace:*",
+    "@solana/web3.js": "^1.99.0",
+    "pg": "^8.23.1"
   }
 }
