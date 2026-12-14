@@ -9,7 +9,7 @@ const body = Source_Serif_4({ subsets: ['latin'], variable: '--font-body', displ
 const data = IBM_Plex_Mono({ weight: ['400', '600'], subsets: ['latin'], variable: '--font-data', display: 'swap' });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://composite-sand.vercel.app'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://composite.edycu.dev'),
   title: 'Composite — a fair price for tokenized stocks while NYSE sleeps',
   description: 'One fair price per tokenized stock from the non-Solana venues CoinGecko lists, and a Solana swap that refuses to trade through it. Powered by CoinGecko API.',
   openGraph: { title: 'Composite', description: 'A Solana swap that refuses to trade through the fair price — with the reason and the dollar cost.', siteName: 'Composite', type: 'website', url: '/' },

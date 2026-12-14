@@ -2,7 +2,7 @@
 //   CPU (local, deterministic inputs from fixtures/offline): snapshot build from raw pages, and the /verify recompute core.
 //   HTTP (the deployed app, sequential, from this machine): guard verdict live (real Jupiter quote), guard verdict replay
 //   (stored snapshot, no quote fetch), /api/verify for a receipt.
-//   tsx scripts/bench.ts [--base https://composite-sand.vercel.app] [--n 30] [--write]   (--write → docs/bench.json + docs/BENCH.md)
+//   tsx scripts/bench.ts [--base https://composite.edycu.dev] [--n 30] [--write]   (--write → docs/bench.json + docs/BENCH.md)
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -16,7 +16,7 @@ import { guardCalib } from './lib/store.js';
 
 const a = process.argv.slice(2);
 const opt = (n: string, d: string) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1]! : d; };
-const BASE = opt('--base', 'https://composite-sand.vercel.app');
+const BASE = opt('--base', 'https://composite.edycu.dev');
 const N = Number(opt('--n', '30'));
 const ROOT = new URL('..', import.meta.url).pathname;
 const FX = path.join(ROOT, 'fixtures');

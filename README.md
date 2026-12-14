@@ -6,8 +6,8 @@
 
   <br/>
 
-  [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-0f766e?style=for-the-badge)](https://composite-sand.vercel.app)
-  [![Verify a mainnet receipt](https://img.shields.io/badge/⛓️_Verify-Mainnet_receipt-14532d?style=for-the-badge)](https://composite-sand.vercel.app/verify)
+  [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-0f766e?style=for-the-badge)](https://composite.edycu.dev)
+  [![Verify a mainnet receipt](https://img.shields.io/badge/⛓️_Verify-Mainnet_receipt-14532d?style=for-the-badge)](https://composite.edycu.dev/verify)
   [![Built for Long Tail](https://img.shields.io/badge/Superteam_Earn-Long_Tail_×_CoinGecko-7c2d12?style=for-the-badge)](https://superteam.fun/earn/hackathon/long-tail/)
 
   <br/>
@@ -28,7 +28,7 @@
 
 ## 📸 See it in Action
 
-<a href="https://composite-sand.vercel.app"><img src="docs/broll.gif" alt="The live Composite app, 11.7 seconds, looping. NYSE is closed, Solana isn't: the Guard replays a recorded MSTRx $5,000 buy and stamps it REFUSED, $36.82 above fair and 11.19 bps past its line, marked on the app's ruler. A different, smaller refusal already on Solana mainnet re-derives 13 of 13 checks on /verify; a local copy with one memo digit flipped fails 10 of 13. The same size 11.5 hours later, on a cheaper live quote, is FILL ARMED." width="100%"></a>
+<a href="https://composite.edycu.dev"><img src="docs/broll.gif" alt="The live Composite app, 11.7 seconds, looping. NYSE is closed, Solana isn't: the Guard replays a recorded MSTRx $5,000 buy and stamps it REFUSED, $36.82 above fair and 11.19 bps past its line, marked on the app's ruler. A different, smaller refusal already on Solana mainnet re-derives 13 of 13 checks on /verify; a local copy with one memo digit flipped fails 10 of 13. The same size 11.5 hours later, on a cheaper live quote, is FILL ARMED." width="100%"></a>
 
 These are real screenshots of the deployed app, joined by camera moves. It is not a continuous screen recording. The GIF was captured
 on 2026-12-12 at 16:35 UTC and the three stills at 16:54 UTC. Nothing is sped up; the two network waits after the clicks (0.38 s and
@@ -144,7 +144,7 @@ Composite uses real Solana mainnet, not a simulation of it. Every transaction is
 | T2 | memo only, $50 MSTRx buy, `REFUSE:POLICY` | [`4GduwxDK…dg55`](https://solscan.io/tx/4GduwxDKYzH1PJ7Lcj7LBBUqQne9jEPykicr8u4n9oqUHvYWs3nnermorYNUBtarxbSrw6kHforu3se8kfQjdg55) | premium 33.17 bps over a 20.00 bps cap (the usual line was 50.11) |
 
 Full signatures, memo text, hashes and slots are in [`fixtures/receipts.json`](fixtures/receipts.json). Re-check them yourself on the
-[`/verify`](https://composite-sand.vercel.app/verify) page, or offline with `pnpm tsx scripts/verify_fixtures.ts` (below).
+[`/verify`](https://composite.edycu.dev/verify) page, or offline with `pnpm tsx scripts/verify_fixtures.ts` (below).
 
 **Honest gap:** the in-app wallet button ("Sign & swap", "Publish receipt") is built and simulated server-side, but both mainnet transactions above were
 signed by a human with `scripts/prepare_receipts.ts --send` (a local keypair, in a terminal), not through the web wallet button. It has not yet been exercised in the browser by a human signature.
@@ -229,7 +229,7 @@ pnpm --filter ./apps/web dev          # http://localhost:3102 — needs DATABASE
 pnpm guard nvidia buy 50 --live       # command-line Guard on a real Jupiter quote (needs DATABASE_URL, RPC_URL)
 ```
 To record your own data: `pnpm capture` (raw CoinGecko pages, needs `COINGECKO_API_KEY`), then `pnpm collector` to derive snapshots into Postgres.
-The deployed app is the quickest way to try it: <https://composite-sand.vercel.app>.
+The deployed app is the quickest way to try it: <https://composite.edycu.dev>.
 
 ## 🧪 Testing & CI
 
@@ -264,7 +264,7 @@ docs/             KILL-TEST-RESULT, CALIBRATION, BACKFILL, TAPE, BENCH, DX-REPOR
 
 ## 📽️ Demo Materials
 
-- Live app: <https://composite-sand.vercel.app> (`/` Guard, `/tape`, `/verify`)
+- Live app: <https://composite.edycu.dev> (`/` Guard, `/tape`, `/verify`)
 - Walkthrough GIF: [`docs/broll.gif`](docs/broll.gif); screenshots in [`docs/screens/`](docs/screens)
 - Mainnet receipts: [T1](https://solscan.io/tx/9skkRGFE8C7ERSMDwg8SGmUZpR1UX2AF3kg7RJAnGERBypkBhzJHqeaR5WyABhFof3BoC19D7TNDppC271PbWnL) · [T2](https://solscan.io/tx/4GduwxDKYzH1PJ7Lcj7LBBUqQne9jEPykicr8u4n9oqUHvYWs3nnermorYNUBtarxbSrw6kHforu3se8kfQjdg55)
 - Step-by-step script for a reviewer: [`DEMO.md`](DEMO.md)
