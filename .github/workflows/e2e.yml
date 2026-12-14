@@ -14,19 +14,19 @@ jobs:
     name: smoke (live site)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: scripts/ci/smoke.sh "$SITE"
   lighthouse:
     name: lighthouse ci
     runs-on: ubuntu-latest
     needs: smoke
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       # Scoped package on purpose: bare `npx lhci` resolves to an unrelated squatted package.
       - run: npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: lighthouse-report
