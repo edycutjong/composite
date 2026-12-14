@@ -1,0 +1,415 @@
+{
+ "_what": "Provenance for the demo video (172.8 s, 1920x1080, 30 fps): every scene, its sources and capture times, the on-screen type, the voiceover (written form), and the page text the captures saw. Every number shown or spoken can be found here or in the docs it cites.",
+ "site": "https://composite.edycu.dev",
+ "method": "Headless Chromium against the deployed site, CDP screencast at 2x/3x CSS zoom; the edit adds camera moves, highlight boxes, a cursor drawn from the recorded mouse positions, captions and provenance tags. No product UI is retouched; no footage is sped up. Where a page was static, a real frame is held (fclip). The calls scene starts on the settled page after the calls panel was opened. In the line scene the formula card sits on a plain panel that covers the page's intro column at the left edge. The offline-verifier terminal is a re-rendered transcript of a real local run (term.json): commands and outputs as recorded, output lines at their recorded offsets. The Saturday minute is the app's own Replay mode (recorded 2026-12-12 05:06 UTC) and is labelled REPLAY on screen.",
+ "duration_s": 172.751,
+ "audio": "-16 LUFS integrated, true peak <= -1.5 dBTP; ElevenLabs voice over an instrumental bed from the author's earlier Suno generation",
+ "scenes": [
+  {
+   "id": "cold",
+   "start_s": 0.0,
+   "duration_s": 15.49,
+   "kind": "footage",
+   "sources": [
+    "refusal"
+   ],
+   "provenance_tags": [
+    "REPLAY · recorded Sat 12 Dec 05:06 UTC · widest gap of 123 judged minutes, 05:00–07:11 UTC"
+   ],
+   "on_screen_type": [
+    "NYSE closed. Solana open.",
+    "Refused before it fills."
+   ],
+   "voiceover": "Saturday, 05:06 UTC, a recorded minute. NYSE is closed. On Solana, a $5,000 MSTRx buy is quoted $36.82 above fair. Composite refuses it."
+  },
+  {
+   "id": "title",
+   "start_s": 15.49,
+   "duration_s": 4.61,
+   "kind": "title",
+   "sources": [],
+   "provenance_tags": [],
+   "on_screen_type": [],
+   "voiceover": "Composite: a fair-price guard for tokenized stocks on Solana."
+  },
+  {
+   "id": "problem",
+   "start_s": 20.1,
+   "duration_s": 12.75,
+   "kind": "problem",
+   "sources": [],
+   "provenance_tags": [
+    "diagram · times in UTC"
+   ],
+   "on_screen_type": [
+    "Solana trades all night.",
+    "NYSE: 6.5 hours a day.",
+    "Off-session: NBBO thin or gone.",
+    "It fills at the pool’s price.",
+    "NYSE 14:30–21:00 UTC, weekdays",
+    "NBBO thin or gone",
+    "Sat 05:06 UTC · quote $36.82 over fair"
+   ],
+   "voiceover": "Tokenized stocks trade all night on Solana. NYSE trades 6.5 hours. Off-session the NBBO is thin or gone, and the swap fills at whatever the pool says."
+  },
+  {
+   "id": "fair",
+   "start_s": 32.85,
+   "duration_s": 20.35,
+   "kind": "footage",
+   "sources": [
+    "live"
+   ],
+   "provenance_tags": [
+    "LIVE site · 14 Dec 04:04 UTC"
+   ],
+   "on_screen_type": [
+    "Fair price, from CoinGecko",
+    "RWA tickers + perp indices",
+    "Stale and outliers: quarantined",
+    "Solana venues: left out",
+    "Median ± band vs CoinGecko"
+   ],
+   "voiceover": "So Composite builds the reference from CoinGecko: every minute, the RWA tickers for each stock's tokenized versions, plus perp indices from the derivatives endpoint. Stale and outlier rows are quarantined, every Solana venue is left out, and a weighted median with its uncertainty band sits beside CoinGecko's own aggregate."
+  },
+  {
+   "id": "calls",
+   "start_s": 53.2,
+   "duration_s": 5.75,
+   "kind": "footage",
+   "sources": [
+    "calls"
+   ],
+   "provenance_tags": [
+    "LIVE site · 14 Dec 04:06 UTC"
+   ],
+   "on_screen_type": [
+    "CoinGecko calls behind the price, listed"
+   ],
+   "voiceover": "Every CoinGecko call behind the price is listed: endpoint, status, latency."
+  },
+  {
+   "id": "line",
+   "start_s": 58.95,
+   "duration_s": 20.36,
+   "kind": "footage",
+   "sources": [
+    "refusal"
+   ],
+   "provenance_tags": [
+    "REPLAY · recorded Sat 12 Dec 05:06 UTC"
+   ],
+   "on_screen_type": [
+    "Refused: $5.56 past the line",
+    "L = u 9.52 + move 0.00 + usual +53.49 + τ 0.00 = L 63.01 bps",
+    "premium +74.20 − line 63.01 = +11.19 bps = $5.56 past the line"
+   ],
+   "voiceover": "How does it decide? Back to Saturday. The recorded Jupiter quote, priced per share, is 74 bps over fair. The line is the reference's uncertainty, plus its latest move, plus this route's usual cost at this size, plus your tolerance: 63. 11 past it: $5.56. Refused."
+  },
+  {
+   "id": "strict",
+   "start_s": 79.31,
+   "duration_s": 17.27,
+   "kind": "footage",
+   "sources": [
+    "strict"
+   ],
+   "provenance_tags": [
+    "LIVE site · 14 Dec 04:21 UTC"
+   ],
+   "on_screen_type": [
+    "Live: MSTRx at $25,000",
+    "At its usual cost: it arms",
+    "Strict, no allowance: refused"
+   ],
+   "voiceover": "Now live, Monday before the open: MSTRx at $25,000 is about 148 bps over fair. That's this route's usual cost at this size, so it arms. Choose Strict, with no allowance for that usual cost, and it's refused."
+  },
+  {
+   "id": "chain",
+   "start_s": 96.58,
+   "duration_s": 16.41,
+   "kind": "footage",
+   "sources": [
+    "solscan-full.png",
+    "strict"
+   ],
+   "provenance_tags": [
+    "LIVE site · 14 Dec 04:21 UTC",
+    "solscan.io · Solana mainnet · T1"
+   ],
+   "on_screen_type": [
+    "The line becomes min-out",
+    "Above it, the swap reverts",
+    "Memo = snapshot hash",
+    "Real: $5 of NVDAx, 12 Dec"
+   ],
+   "voiceover": "When it arms, the line becomes Jupiter's minimum out, so the chain reverts rather than fill above it, and a memo in the same transaction commits to the snapshot hash. This one's real: $5 of tokenized Nvidia, signed on mainnet, 12 December."
+  },
+  {
+   "id": "verify",
+   "start_s": 112.99,
+   "duration_s": 11.411,
+   "kind": "footage",
+   "sources": [
+    "verify"
+   ],
+   "provenance_tags": [
+    "LIVE site · 14 Dec 04:07 UTC"
+   ],
+   "on_screen_type": [
+    "Read from chain, re-derived",
+    "17 of 17 checks pass"
+   ],
+   "voiceover": "Paste the signature into Verify. It reads the transaction from Solana, matches the memo to the stored snapshot, and re-runs the decision. 17 of 17 checks pass."
+  },
+  {
+   "id": "tamper",
+   "start_s": 124.401,
+   "duration_s": 5.16,
+   "kind": "footage",
+   "sources": [
+    "tamper"
+   ],
+   "provenance_tags": [
+    "LIVE site · 14 Dec 04:08 UTC"
+   ],
+   "on_screen_type": [
+    "Refusals get receipts too",
+    "One hex digit flipped: FAIL"
+   ],
+   "voiceover": "Refusals publish as receipts too. Flip one hex digit, and it fails."
+  },
+  {
+   "id": "tape",
+   "start_s": 129.561,
+   "duration_s": 21.96,
+   "kind": "footage",
+   "sources": [
+    "tape"
+   ],
+   "provenance_tags": [
+    "LIVE site · 14 Dec 04:25 UTC · data Fri 21:00–Sat 07:11 UTC"
+   ],
+   "on_screen_type": [
+    "Every recorded out-of-sample buy, same engine",
+    "$192.25 above fair, gross",
+    "180 trades past the tape line",
+    "Refused, then lower: 76 of 87"
+   ],
+   "voiceover": "The Tape runs every out-of-sample buy since Friday's close through the same engine. By Saturday morning, buys in quiet minutes had paid $192 above fair, gross, and 180 crossed the tape's line. After a refusal at $5,000, five minutes later the premium was lower 76 times in 87."
+  },
+  {
+   "id": "offline",
+   "start_s": 151.521,
+   "duration_s": 9.25,
+   "kind": "terminal",
+   "sources": [],
+   "provenance_tags": [
+    "real run · 14 Dec 04:17 UTC"
+   ],
+   "on_screen_type": [
+    "No network. Still verifies."
+   ],
+   "voiceover": "Don't trust our server: with the network denied, the repo re-derives 16 frozen snapshots and verifies both receipts."
+  },
+  {
+   "id": "end",
+   "start_s": 160.771,
+   "duration_s": 11.98,
+   "kind": "end",
+   "sources": [],
+   "provenance_tags": [],
+   "on_screen_type": [
+    "Limits, plainly.",
+    "4 stocks: NVDAx · TSLAx · MSTRx · GOOGLx",
+    "1 weekend of recorded data, with gaps",
+    "In-app wallet: no swap signed yet",
+    "composite.edycu.dev",
+    "github.com/edycutjong/composite",
+    "Powered by CoinGecko API",
+    "Solana mainnet · Jupiter · Memo receipts"
+   ],
+   "voiceover": "Limits, plainly: four stocks, one weekend of data, and the in-app wallet hasn't signed a swap yet. Composite. Powered by CoinGecko API."
+  }
+ ],
+ "captures": {
+  "refusal": {
+   "captured_at": "2026-12-14T04:20:58.437Z",
+   "url": "https://composite.edycu.dev",
+   "frame_px": {
+    "width": 3840,
+    "height": 3000
+   },
+   "css_zoom": 3,
+   "duration_s": 15.65,
+   "page_text": {
+    "slip-text": "INTENT · MSTRX\nLive\nReplay\nREFUSED\n$36.82 above fair on your $5,000.\nRefused: this route is dearer than its usual cost over the fair price, beyond the reference’s own uncertainty and latest move. Gap +11.19 bps = $5.56 beyond the line.\nRoute (Jupiter)\nrecorded quote 05:06:06 UTC\n\tBisonFi → Meteora DLMM → Raydium CLMM → Raydium CLMM · 4 hops\nEffective price\nimpact + fees included, mint-account units\n\t$62.7824\nPremium vs fair\t+74.20 bps = $36.82\nUsual cost here\nthis route usually costs 53.49 bps over the reference at $5,000 · own ($5,000 bucket)\n\t+53.49 bps\nLine L\nu 9.5 + move 0.0 + usual +53.5 + τ +0\n\t63.01 bps\n-10\nfair\n+10\n+20\n+30\n+40\n+50\n+60\n+70\n+80\n±u 9.5\nline 63.0\n+74.2\nWait — inside the line 47 of the last 54 recorded minutes at $5,000.\nLoosen — passes at τ +11 bps (accept $5.60 beyond the usual).\nAccept the cost — $36.82 above fair, $5.56 of it beyond the line.\nBUY\nSELL\nsell calibration not measured — no sell verdicts ship\nSize\n$5,000 (recorded size)\n$10\n$100\n$1k\n$10k\n$25k\nPolicy\nUsual line\nStrict\nUsual line: refuse beyond the usual cost of this route at this size.\nMax extra $ on this order beyond the usual\n$0.00\nτ = +0 bps (range −53 … +100; negative is stricter than usual)\nMax premium (bps), absolute cap\nlast 60 recorded minutes at $5,000 · red = beyond the line\nRecorded this minute on Solana: $50 +33.1 bps (beyond) · $500 +55.8 bps (beyond) · $25,000 +169.1 bps (beyond). The reference is a cross-venue price, not a venue you can trade at.\n05:06:06\nBUY\nMSTRx\n$5,000\n+74.2 bps\nREFUSED\nRead-only dry run on a real quote. Connect a wallet (top right) to sign — the swap is built only on FILL ARMED, simulated first, and signed by you; this server holds no key.\nVerify a receipt\nsnapshot 0161f3e5a2e6d814… · params-v1.0-202612120503 · Powered by CoinGecko API"
+   }
+  },
+  "live": {
+   "captured_at": "2026-12-14T04:04:01.285Z",
+   "url": "https://composite.edycu.dev",
+   "frame_px": {
+    "width": 2560,
+    "height": 2880
+   },
+   "css_zoom": 2,
+   "duration_s": 22.73,
+   "page_text": {
+    "fair-text": "NVDAx\nTSLAx\nMSTRx\nGOOGLx\nFAIR PRICE · NVIDIA (NVDA) · PRE-OPEN · SNAPSHOT 04:03:00 UTC\n$\n127.90\n± 5.8 bps · 79 eligible venues · n_eff 7.9 · top issuer 31 % · 3 classes · 152 excluded\nCoinGecko aggregate $127.90 (ours +0.0 bps vs theirs)\nspot-only $127.89 (+0.8 bps) · perp index $127.96 (+4.3 bps)\n\nA weighted median of last prices and perp indices from CoinGecko — an NBBO-style reference, not a best bid and offer. Every Solana venue is left out, so a Solana pool never validates itself. Powered by CoinGecko API\n\nAll 242 constituents →",
+    "slip-text": "INTENT · NVDAX\nLive\nReplay\nFILL ARMED\nInside the line by 1.4 bps.\nMin-out set from the line (slippage 1 bps): the swap reverts on-chain rather than fill above it.\nRoute (Jupiter)\nquote 4 s old\n\tGoonFi V2 → Whirlpool · 2 hops\nEffective price\nimpact + fees included, mint-account units\n\t$127.9374\nPremium vs fair\t+2.93 bps = $1.46\nUsual cost here\nSolana is usually 1.42 bps cheaper than the reference at $5,000 · own ($5,000 bucket)\n\t−1.42 bps\nLine L\nu 5.8 + move 0.0 + usual −1.4 + τ +0\n\t4.38 bps\n-10\n-5\nfair\n+5\n+10\n±u 5.8\nline 4.4\n+2.9\nBUY\nSELL\nsell calibration not measured — no sell verdicts ship\nSize\n$5,000\n$10\n$100\n$1k\n$10k\n$25k\nPolicy\nUsual line\nStrict\nUsual line: refuse beyond the usual cost of this route at this size.\nMax extra $ on this order beyond the usual\n$0.00\nτ = +0 bps (range +0 … +100; negative is stricter than usual)\nMax premium (bps), absolute cap\nlast 39 recorded minutes at $5,000 · red = beyond the line\nRecorded this minute on Solana: $50 +0.2 bps (inside) · $500 −0.6 bps (inside) · $25,000 +8.9 bps (inside). The reference is a cross-venue price, not a venue you can trade at.\n04:03:57\nBUY\nNVDAx\n$5,000\n+2.9 bps\nFILL ARMED\nRead-only dry run on a real quote. Connect a wallet (top right) to sign — the swap is built only on FILL ARMED, simulated first, and signed by you; this server holds no key.\nVerify a receipt\nsnapshot 72d4957846c7d7f4… · params-v1.0-202612120503 · Powered by CoinGecko API",
+    "drawer-text": "NVDAX · SNAPSHOT 2026-12-14 04:03 UTC\n242 constituents\nClose ✕\n\n90 eligible · 19 low-volume · 38 stale-age · 7 flag-anomaly · 31 flag-stale · 1 wide-spread · 10 unclassified · 46 solana-venue. The reference is the weighted median over one price per venue (venue cap, n_eff). Fresh rows only; stale tail rows are counted, not stored. Each venue links to its CoinGecko page. Powered by CoinGecko API\n\nvenue\tclass\ttoken\tprice\tweight\t24h vol\tage\tstatus\nbinance\tCEX_SPOT\tnvidia-bstocks\t127.90\t24.0 %\t26.2M\t130 s\tin the reference\naero-slipstream-base\tDEX_EVM\tnvidia-coinbase-tokenized-stock\t127.83\t22.5 %\t20.1M\t124 s\tin the reference\naero-slipstream-base\tDEX_EVM\tnvidia-coinbase-tokenized-stock\t127.92\t22.5 %\t4.5M\t124 s\tin the reference\nperp:binance_futures\tPERP_INDEX\tnull\t127.97\t6.4 %\t307.6M\t141 s\tin the reference\nlbank\tCEX_SPOT\tnvidia-bstocks\t128.14\t5.4 %\t5.8M\t127 s\tin the reference\nlbank\tCEX_SPOT\tnvidia-ondo-tokenized-stock\t127.82\t5.4 %\t34k\t127 s\tin the reference\naero-slipstream-robinhood\tDEX_EVM\tnvidia-robinhood-tokenized-stock\t127.76\t5.0 %\t2.8M\t128 s\tin the reference\naero-slipstream-robinhood\tDEX_EVM\tnvidia-robinhood-tokenized-stock\t127.83\t5.0 %\t2.6M\t128 s\tin the reference\nperp:weex-futures\tPERP_INDEX\tnull\t128.03\t4.3 %\t205.5M\t144 s\tin the reference\nbitget\tCEX_SPOT\tnvidia-rstock-2\t127.89\t3.4 %\t3.7M\t128 s\tin the reference\nuniswap-v3-robinhood\tDEX_EVM\tnvidia-robinhood-tokenized-stock\t127.76\t3.3 %\t2.6M\t127 s\tin the reference\nuniswap-v3-robinhood\tDEX_EVM\tnvidia-robinhood-tokenized-stock\t127.83\t3.3 %\t1.0M\t127 s\tin the reference\nperp:dipcoin-futures\tPERP_INDEX\tnull\t127.90\t2.9 %\t141.5M\t449 s\tin the reference\nperp:xt_derivatives\tPERP_INDEX\tnull\t128.03\t2.9 %\t78.4M\t141 s\tin the reference\nperp:xt_derivatives\tPERP_INDEX\tnull\t128.12\t2.9 %\t61.5M\t141 s\tin the reference\nperp:tapbit-futures\tPERP_INDEX\tnull\t128.01\t2.7 %\t129.3M\t147 s\tin the reference\nperp:okex_swap\tPERP_INDEX\tnull\t127.94\t1.7 %\t83.6M\t144 s\tin the reference\nperp:hyperliquid\tPERP_INDEX\tnull\t127.75\t1.2 %\t52.2M\t142 s\tin the reference\nperp:hyperliquid\tPERP_INDEX\tnull\t127.74\t1.2 %\t6.0M\t142 s\tin the reference\nperp:coinw_futures\tPERP_INDEX\tnull\t128.00\t1.2 %\t58.2M\t449 s\tin the reference\nperp:deepcoin_derivatives\tPERP_INDEX\tnull\t128.05\t1.2 %\t56.3M\t140 s\tin the reference\nperp:toobit_derivatives\tPERP_INDEX\tnull\t128.16\t1.0 %\t48.0M\t143 s\tin the reference\nperp:orangex_futures\tPERP_INDEX\tnull\t128.05\t0.9 %\t43.1M\t142 s\tin the reference\nperp:bitget_futures\tPERP_INDEX\tnull\t127.92\t0.8 %\t37.1M\t143 s\tin the reference\nperp:kcex-futures\tPERP_INDEX\tnull\t128.05\t0.6 %\t30.2M\t142 s\tin the reference\nperp:bybit\tPERP_INDEX\tnull\t127.96\t0.6 %\t28.9M\t142 s\tin the reference\nperp:hotcoin-futures\tPERP_INDEX\tnull\t128.04\t0.5 %\t24.7M\t142 s\tin the reference\nperp:ourbit-futures\tPERP_INDEX\tnull\t128.08\t0.5 %\t24.4M\t142 s\tin the reference\nperp:mxc_futures\tPERP_INDEX\tnull\t127.98\t0.5 %\t24.0M\t453 s\tin the reference\nmetric-bsc\tDEX_EVM\tnvidia-bstocks\t127.94\t0.5 %\t523k\t192 s\tin the reference\nperp:bitrue_futures\tPERP_INDEX\tnull\t127.93\t0.4 %\t21.2M\t144 s\tin the reference\nuniswap-v3-x-layer\tDEX_EVM\twrapped-nvidia-xstock\t128.11\t0.4 %\t476k\t131 s\tin the reference\npancakeswap-v3-bsc\tDEX_EVM\tnvidia-bstocks\t127.54\t0.4 %\t212k\t126 s\tin the reference\npancakeswap-v3-bsc\tDEX_EVM\tnvidia-bstocks\t127.86\t0.4 %\t132k\t126 s\tin the reference\npancakeswap-v3-bsc\tDEX_EVM\tnvidia-bstocks\t127.84\t0.4 %\t71k\t126 s\tin the reference\nperp:bydfi-futures\tPERP_INDEX\tnull\t127.96\t0.4 %\t17.8M\t142 s\tin the reference\nmetric-robinhood\tDEX_EVM\tnvidia-robinhood-tokenized-stock\t128.01\t0.3 %\t351k\t159 s\tin the reference\npoloniex\tCEX_SPOT\tnvidia-bstocks\t127.76\t0.3 %\t307k\t125 s\tin the reference\nperp:bitkan-futures\tPERP_INDEX\tnull\t127.89\t0.3 %\t12.9M\t135 s\tin the reference\narcus-spot\tDEX_EVM\tnvidia-robinhood-tokenized-stock\t128.07\t0.3 %\t281k\t193 s\tin the reference\nperp:bingx_futures\tPERP_INDEX\tnull\t127.99\t0.3 %\t12.4M\t145 s\tin the reference\nperp:lighter\tPERP_INDEX\tnull\t127.87\t0.2 %\t11.6M\t147 s\tin the reference\nperp:gate_futures\tPERP_INDEX\tnull\t127.96\t0.2 %\t11.4M\t144 s\tin the reference\nuniswap-v4-monad\tDEX_EVM\twrapped-nvidia-xstock\t128.06\t0.2 %\t250k\t126 s\tin the reference\nperp:bitunix_futures\tPERP_INDEX\tnull\t128.07\t0.2 %\t8.1M\t142 s\tin the reference\nperp:robinhood-chain-lighter-futures\tPERP_INDEX\tnull\t127.87\t0.2 %\t8.0M\t148 s\tin the reference\nperp:lbank-futures\tPERP_INDEX\tnull\t127.90\t0.2 %\t7.7M\t145 s\tin the reference\nmxc\tCEX_SPOT\tnvidia-ondo-tokenized-stock\t128.22\t0.1 %\t161k\t128 s\tin the reference\nblofin_spot\tCEX_SPOT\tnvidia-xstock\t127.97\t0.1 %\t160k\t154 s\tin the reference\nperp:alphax-futures\tPERP_INDEX\tnull\t127.92\t0.1 %\t6.8M\t147 s\tin the reference\nperp:extended\tPERP_INDEX\tnull\t127.96\t0.1 %\t5.6M\t141 s\tin the reference\nhyperliquid-spot\tDEX_EVM\tnvidia-xstock\t128.30\t0.1 %\t119k\t128 s\tin the reference\nperp:btse_futures\tPERP_INDEX\tnull\t127.93\t0.1 %\t4.5M\t144 s\tin the reference\nbingx\tCEX_SPOT\tnvidia-ondo-tokenized-stock\t127.70\t0.1 %\t57k\t125 s\tin the reference\nbingx\tCEX_SPOT\tnvidia-xstock\t127.89\t0.1 %\t33k\t125 s\tin the reference\nuniswap-v4-robinhood\tDEX_EVM\tnvidia-robinhood-tokenized-stock\t12"
+   }
+  },
+  "calls": {
+   "captured_at": "2026-12-14T04:06:09.360Z",
+   "url": "https://composite.edycu.dev",
+   "frame_px": {
+    "width": 2560,
+    "height": 1440
+   },
+   "css_zoom": 2,
+   "duration_s": 13.972,
+   "page_text": {
+    "calls-text": "CoinGecko calls behind this price — endpoints, status, latency\n\nThe collector (the only CoinGecko caller; it holds the key) has made 27,306 calls since 2026-12-11 20:03 UTC, 65 non-200. Last /key read 03:36 UTC: 430,448 of 500,000 monthly credits left on the key (≈ 824 credits/h used on the key by all callers). Powered by CoinGecko API\n\nENDPOINTS THAT FED THE 04:05 UTC SNAPSHOT\nendpoint\tcalls\tstatus\tavg ms\n/derivatives\t2\t200\t5663\n/rwas/markets\t1\t200\t9366\n/rwas/nvidia/tickers\t2\t200\t5818\n/simple/price\t1\t200\t6308\nLAST 50 CALLS\ntime (UTC)\tendpoint\tstock\tstatus\tms\n04:05:16\t/rwas/tesla/tickers\ttesla\t200\t676\n04:05:15\t/derivatives\t–\t200\t1069\n04:05:13\t/rwas/nvidia/tickers\tnvidia\t200\t3390\n04:05:05\t/simple/price\t–\t200\t6308\n04:05:05\t/rwas/markets\t–\t200\t9366\n04:05:05\t/rwas/alphabet-class-a/tickers\talphabet-class-a\t200\t9871\n04:05:05\t/derivatives\t–\t200\t10257\n04:05:05\t/rwas/microstrategy/tickers\tmicrostrategy\t200\t6723\n04:05:05\t/rwas/tesla/tickers\ttesla\t200\t11084\n04:05:05\t/rwas/nvidia/tickers\tnvidia\t200\t8245\n04:04:09\t/derivatives\t–\t200\t865\n04:04:08\t/rwas/tesla/tickers\ttesla\t200\t347\n04:04:06\t/rwas/nvidia/tickers\tnvidia\t200\t2404\n04:04:05\t/rwas/markets\t–\t200\t1750\n04:04:05\t/simple/price\t–\t200\t2707\n04:04:05\t/derivatives\t–\t200\t4047\n04:04:05\t/rwas/alphabet-class-a/tickers\talphabet-class-a\t200\t3364\n04:04:05\t/rwas/microstrategy/tickers\tmicrostrategy\t200\t3095\n04:04:05\t/rwas/tesla/tickers\ttesla\t200\t3359\n04:04:05\t/rwas/nvidia/tickers\tnvidia\t200\t1295\n04:03:09\t/derivatives\t–\t200\t885\n04:03:08\t/rwas/tesla/tickers\ttesla\t200\t523\n04:03:07\t/rwas/nvidia/tickers\tnvidia\t200\t2909\n04:03:05\t/simple/price\t–\t200\t1237\n04:03:05\t/rwas/markets\t–\t200\t1283\n04:03:05\t/derivatives\t–\t200\t3829\n04:03:05\t/rwas/alphabet-class-a/tickers\talphabet-class-a\t200\t2964\n04:03:05\t/rwas/microstrategy/tickers\tmicrostrategy\t200\t1327\n04:03:05\t/rwas/tesla/tickers\ttesla\t200\t3102\n04:03:05\t/rwas/nvidia/tickers\tnvidia\t200\t2002\n04:02:21\t/onchain/networks/solana/tokens/{address}/trades\ttesla\t200\t3563\n04:02:21\t/onchain/networks/solana/tokens/{address}/trades\talphabet-class-a\t200\t2896\n04:02:20\t/onchain/networks/solana/tokens/{address}/trades\tnvidia\t200\t2199\n04:02:12\t/onchain/networks/solana/tokens/{address}/trades\ttesla\t200\t9084\n04:02:12\t/onchain/networks/solana/tokens/{address}/trades\tmicrostrategy\t200\t8165\n04:02:12\t/onchain/networks/solana/tokens/{address}/trades\tnvidia\t200\t8124\n04:02:12\t/onchain/networks/solana/tokens/{address}/trades\talphabet-class-a\t200\t9279\n04:02:10\t/onchain/networks/solana/tokens/{address}/trades\ttesla\t200\t1670\n04:02:10\t/onchain/networks/solana/tokens/{address}/trades\tmicrostrategy\t200\t1758\n04:02:10\t/onchain/networks/solana/tokens/{address}/trades\tnvidia\t200\t1761\n04:02:10\t/onchain/networks/solana/tokens/{address}/trades\talphabet-class-a\t200\t1684\n04:02:09\t/rwas/nvidia/tickers\tnvidia\t200\t600\n04:02:09\t/derivatives\t–\t200\t379\n04:02:06\t/rwas/tesla/tickers\ttesla\t200\t184\n04:02:05\t/onchain/networks/solana/tokens/{address}/trades\talphabet-class-a\t200\t4624\n04:02:05\t/onchain/networks/solana/tokens/{address}/trades\t"
+   }
+  },
+  "strict": {
+   "captured_at": "2026-12-14T04:21:43.202Z",
+   "url": "https://composite.edycu.dev",
+   "frame_px": {
+    "width": 3840,
+    "height": 4320
+   },
+   "css_zoom": 3,
+   "duration_s": 27.195,
+   "page_text": {
+    "slip-5000": "INTENT · MSTRX\nLive\nReplay\nFILL ARMED\nInside the line by 16.6 bps.\nMin-out set from the line (slippage 16 bps): the swap reverts on-chain rather than fill above it.\nRoute (Jupiter)\nquote 2 s old\n\tBisonFi → Meteora DLMM → Raydium CLMM → Raydium CLMM · 4 hops\nEffective price\nimpact + fees included, mint-account units\n\t$61.9106\nPremium vs fair\t+56.95 bps = $28.30\nUsual cost here\nthis route usually costs 53.49 bps over the reference at $5,000 · own ($5,000 bucket)\n\t+53.49 bps\nLine L\nu 20.0 + move 0.0 + usual +53.5 + τ +0\n\t73.53 bps\n-20\n-10\nfair\n+10\n+20\n+30\n+40\n+50\n+60\n+70\n+80\n±u 20.0\nline 73.5\n+57.0\nBUY\nSELL\nsell calibration not measured — no sell verdicts ship\nSize\n$5,000\n$10\n$100\n$1k\n$10k\n$25k\nPolicy\nUsual line\nStrict\nUsual line: refuse beyond the usual cost of this route at this size.\nMax extra $ on this order beyond the usual\n$0.00\nτ = +0 bps (range −53 … +100; negative is stricter than usual)\nMax premium (bps), absolute cap\nlast 50 recorded minutes at $5,000 · red = beyond the line\nRecorded this minute on Solana: $50 +20.8 bps (inside) · $500 +27.2 bps (inside) · $25,000 +134.2 bps (inside). The reference is a cross-venue price, not a venue you can trade at.\n04:21:46\nBUY\nMSTRx\n$5,000\n+57.0 bps\nFILL ARMED\nRead-only dry run on a real quote. Connect a wallet (top right) to sign — the swap is built only on FILL ARMED, simulated first, and signed by you; this server holds no key.\nVerify a receipt\nsnapshot a5ef181014fa8026… · params-v1.0-202612120503 · Powered by CoinGecko API",
+    "slip-25000": "INTENT · MSTRX\nLive\nReplay\nFILL ARMED\nInside the line by 19.6 bps.\nMin-out set from the line (slippage 19 bps): the swap reverts on-chain rather than fill above it.\nRoute (Jupiter)\nquote 2 s old\n\tBisonFi → Meteora DLMM → Raydium CLMM → Raydium CLMM · 4 hops\nEffective price\nimpact + fees included, mint-account units\n\t$62.4687\nPremium vs fair\t+147.61 bps = $363.51\nUsual cost here\nthis route usually costs 147.14 bps over the reference at $25,000 · own ($25,000 bucket)\n\t+147.14 bps\nLine L\nu 20.0 + move 0.0 + usual +147.1 + τ +0\n\t167.18 bps\n-20\nfair\n+20\n+40\n+60\n+80\n+100\n+120\n+140\n+160\n±u 20.0\nline 167.2\n+147.6\nBUY\nSELL\nsell calibration not measured — no sell verdicts ship\nSize\n$25,000\n$10\n$100\n$1k\n$10k\n$25k\nPolicy\nUsual line\nStrict\nUsual line: refuse beyond the usual cost of this route at this size.\nMax extra $ on this order beyond the usual\n$0.00\nτ = +0 bps (range −147 … +100; negative is stricter than usual)\nMax premium (bps), absolute cap\nlast 50 recorded minutes at $25,000 · red = beyond the line\nRecorded this minute on Solana: $50 +20.8 bps (inside) · $500 +27.2 bps (inside) · $5,000 +49.3 bps (inside). The reference is a cross-venue price, not a venue you can trade at.\n04:21:53\nBUY\nMSTRx\n$25,000\n+147.6 bps\nFILL ARMED\nRead-only dry run on a real quote. Connect a wallet (top right) to sign — the swap is built only on FILL ARMED, simulated first, and signed by you; this server holds no key.\nVerify a receipt\nsnapshot a5ef181014fa8026… · params-v1.0-202612120503 · Powered by CoinGecko API",
+    "slip-strict": "INTENT · MSTRX\nLive\nReplay\nREFUSED\n· POLICY\n$337.09 above fair on your $25,000.\nRefused: Strict policy: no allowance for this route’s usual cost. Gap +116.69 bps = $287.69 beyond the line. The usual line (+147 bps usual cost on this route at this size) would fill it; Strict removes that allowance.\nRoute (Jupiter)\nquote 1 s old\n\tBisonFi → Meteora DLMM → Raydium CLMM → Raydium CLMM · 4 hops\nEffective price\nimpact + fees included, mint-account units\n\t$62.4017\nPremium vs fair\t+136.73 bps = $337.09\nUsual cost here\nthis route usually costs 147.14 bps over the reference at $25,000 · own ($25,000 bucket)\n\t+147.14 bps\nLine L\nu 20.0 + move 0.0 + usual +147.1 + τ −147\n\t20.04 bps\n-20\nfair\n+20\n+40\n+60\n+80\n+100\n+120\n+140\n±u 20.0\nline 20.0\n+136.7\nWait — inside the line 47 of the last 48 recorded minutes at $25,000.\nSwitch to Usual line — it allows this route’s usual cost (+147.1 bps) and would pass this quote.\nAccept the cost — $337.09 above fair, $287.69 of it beyond the line.\nBUY\nSELL\nsell calibration not measured — no sell verdicts ship\nSize\n$25,000\n$10\n$100\n$1k\n$10k\n$25k\nPolicy\nUsual line\nStrict\nStrict: no allowance for this route’s usual cost — the line is the fair price’s uncertainty plus its latest move (the usual cost stays in only where it is negative; τ = −max(usual, 0)).\nMax extra $ on this order beyond the usual\nnone\nStrict sets τ = −147 bps: the usual cost ($367.85 on this order) is not allowed.\nMax premium (bps), absolute cap\nlast 50 recorded minutes at $25,000 · red = beyond the line\nRecorded this minute on Solana: $50 +20.8 bps (inside) · $500 +27.2 bps (inside) · $5,000 +49.3 bps (inside). The reference is a cross-venue price, not a venue you can trade at.\n04:22:03\nBUY\nMSTRx\n$25,000\n+136.7 bps\nREFUSED\nRead-only dry run on a real quote. Connect a wallet (top right) to sign — the swap is built only on FILL ARMED, simulated first, and signed by you; this server holds no key.\nVerify a receipt\nsnapshot a5ef181014fa8026… · params-v1.0-202612120503 · Powered by CoinGecko API"
+   }
+  },
+  "verify": {
+   "captured_at": "2026-12-14T04:07:13.002Z",
+   "url": "https://composite.edycu.dev",
+   "frame_px": {
+    "width": 2560,
+    "height": 3600
+   },
+   "css_zoom": 2,
+   "duration_s": 23.962,
+   "page_text": {
+    "pass-text": "GUARDED SWAP + MEMO · FILL\nAs on chain\nTamper one hex digit\nPASS\n17 / 17 CHECKS\nEvery line re-derives.\nThe memo on chain names a stored snapshot, the frozen engine re-derived that snapshot’s hash offline from its stored raw pages, and the decision re-runs to the same verdict.\nSignature\t9skkRGFE8C7ERSMDwg8S… on Solscan ↗\nTransaction read from\ta Solana history RPC (the primary RPC had pruned it)\nSlot · time\t480,488,046 · 2026-12-12 05:29 UTC\nMemo on chain\tcomposite:v1|buy|Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh|ec8355a7fc5f3b6e312d95e911ad86841a84b43b56c18630573a57bc366dfb68|FILL|e3da65efbf2987d7\nStored snapshot\nengine-v1.0 · params-v1.0-202612120503\n\t2026-12-12 05:29 UTC · P $127.5250 · u_raw 29.06 bps · 87 venues · weekend-dark\nRe-derived hash\nfrom the stored raw pages, checked 2026-12-12 05:50 UTC\n\tec8355a7fc5f3b6e312d95e911ad86841a84b43b56c18630573a57bc366dfb68\nOn-chain fill\t5.000000 USDC in → 3907532 raw units out\nSource\tone of the two builder receipts, signed by a human on mainnet on 12 Dec 2026 (listed in the repo at fixtures/receipts.json)\n✓\ntransaction succeeded\nmeta.err = null\n✓\nmemo present and well-formed\ncomposite:v1|buy|Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh|ec8355a7fc5f3b6e312d95e911ad86841a84b43b56c18630573a57bc366dfb68|FILL|e3da65efbf2987d7\n✓\non-chain memo = receipt memo\ncomposite:v1|buy|Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh|ec8355a7fc5f3b6e312d95e911ad86841a84b43b56c18630573a57bc366dfb68|FILL|e3da65efbf2987d7\n✓\nverdict matches the receipt kind\nFILL\n✓\nsnapshot hash is stored\nec8355a7fc5f3b6e312d95e911ad86841a84b43b56c18630573a57bc366dfb68\n✓\nstored raw pages re-derive the same hash (frozen engine)\nec8355a7fc5f3b6e312d95e911ad86841a84b43b56c18630573a57bc366dfb68\n✓\ndecision16 recomputes from the stored decision inputs\ne3da65efbf2987d7\n✓\nmemo signed by the fee payer = the receipt wallet\npayer CezmyVwn8j9R9RRxBD9uCsRcRwoU4WS5NXgtW9jcBosx · memo signers CezmyVwn8j9R9RRxBD9uCsRcRwoU4WS5NXgtW9jcBosx\n✓\nu, move, usual cost re-derive from the stored snapshot + frozen params\nu 29.06 (stored 29.06) · move 0.00 (0.00) · usual -3.89 (-3.89)\n✓\nmove re-derives from the previous stored snapshot\n0.00 (stored 0.00)\n✓\nline L = u + move + usual + τ\n25.17 (stored 25.17)\n✓\npremium re-derives from the effective price and the stored reference\n-2.40 bps (stored -2.40)\n✓\nverdict follows from premium vs line\nexpected FILL, memo FILL\n✓\nmin-out keeps the worst possible fill inside the line\nworst 24.67 bps ≤ line 25.17\n✓\nthe on-chain swap instruction carries the judged quote and the line's min-out\nslippage 27 bps → min-out 3899531 (stored 3899531)\n✓\nspent exactly the judged USDC amount\n5000000 (judged 5000000)\n✓\nreceived at least min-out (the line, enforced on-chain)\n3907532 ≥ 3899531 · realised premium 4.15 bps\n\nRe-checked live from Solana mainnet (transaction instructions, not logs) and the stored snapshots. Powered by CoinGecko API · Verify another →"
+   }
+  },
+  "tamper": {
+   "captured_at": "2026-12-14T04:08:29.997Z",
+   "url": "https://composite.edycu.dev",
+   "frame_px": {
+    "width": 2560,
+    "height": 3600
+   },
+   "css_zoom": 2,
+   "duration_s": 13.342,
+   "page_text": {
+    "pass-text": "REFUSAL RECEIPT (MEMO ONLY) · REFUSE:POLICY\nAs on chain\nTamper one hex digit\nPASS\n13 / 13 CHECKS\nEvery line re-derives.\nThe memo on chain names a stored snapshot, the frozen engine re-derived that snapshot’s hash offline from its stored raw pages, and the decision re-runs to the same verdict.\nSignature\t4GduwxDKYzH1PJ7Lcj7L… on Solscan ↗\nTransaction read from\ta Solana history RPC (the primary RPC had pruned it)\nSlot · time\t480,488,116 · 2026-12-12 05:30 UTC\nMemo on chain\tcomposite:v1|buy|XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ|156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e|REFUSE:POLICY|acf3a31aae52153a\nStored snapshot\nengine-v1.0 · params-v1.0-202612120503\n\t2026-12-12 05:29 UTC · P $62.2400 · u_raw 33.35 bps · 62 venues · weekend-dark\nRe-derived hash\nfrom the stored raw pages, checked 2026-12-12 05:50 UTC\n\t156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e\nSource\tone of the two builder receipts, signed by a human on mainnet on 12 Dec 2026 (listed in the repo at fixtures/receipts.json)\n✓\ntransaction succeeded\nmeta.err = null\n✓\nmemo present and well-formed\ncomposite:v1|buy|XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ|156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e|REFUSE:POLICY|acf3a31aae52153a\n✓\non-chain memo = receipt memo\ncomposite:v1|buy|XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ|156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e|REFUSE:POLICY|acf3a31aae52153a\n✓\nverdict matches the receipt kind\nREFUSE:POLICY\n✓\nsnapshot hash is stored\n156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e\n✓\nstored raw pages re-derive the same hash (frozen engine)\n156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e\n✓\ndecision16 recomputes from the stored decision inputs\nacf3a31aae52153a\n✓\nmemo signed by the fee payer = the receipt wallet\npayer CezmyVwn8j9R9RRxBD9uCsRcRwoU4WS5NXgtW9jcBosx · memo signers CezmyVwn8j9R9RRxBD9uCsRcRwoU4WS5NXgtW9jcBosx\n✓\nu, move, usual cost re-derive from the stored snapshot + frozen params\nu 33.35 (stored 33.35) · move 0.00 (0.00) · usual 16.76 (16.76)\n✓\nmove re-derives from the previous stored snapshot\n0.00 (stored 0.00)\n✓\nline L = u + move + usual + τ\n50.11 (stored 50.11)\n✓\npremium re-derives from the effective price and the stored reference\n33.17 bps (stored 33.17)\n✓\nverdict follows from premium vs line\nexpected REFUSE:POLICY, memo REFUSE:POLICY\n\nRe-checked live from Solana mainnet (transaction instructions, not logs) and the stored snapshots. Powered by CoinGecko API · Verify another →",
+    "fail-text": "REFUSAL RECEIPT (MEMO ONLY) · REFUSE:POLICY\nAs on chain\nTamper one hex digit\nFAIL\n10 / 13 CHECKS\nTampered copy.\nOne hex digit of the memo’s snapshot hash was flipped before checking — a demonstration that a forged receipt fails. The chain’s memo is unchanged.\nSignature\t4GduwxDKYzH1PJ7Lcj7L… on Solscan ↗\nTransaction read from\ta Solana history RPC (the primary RPC had pruned it)\nSlot · time\t480,488,116 · 2026-12-12 05:30 UTC\nMemo on chain (tampered copy)\tcomposite:v1|buy|XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ|156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b80|REFUSE:POLICY|acf3a31aae52153a\nStored snapshot\nengine-v1.0 · params-v1.0-202612120503\n\t2026-12-12 05:29 UTC · P $62.2400 · u_raw 33.35 bps · 62 venues · weekend-dark\nRe-derived hash\nfrom the stored raw pages, checked 2026-12-12 05:50 UTC\n\t156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e\nSource\tone of the two builder receipts, signed by a human on mainnet on 12 Dec 2026 (listed in the repo at fixtures/receipts.json)\n✓\ntransaction succeeded\nmeta.err = null\n✓\nmemo present and well-formed\ncomposite:v1|buy|XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ|156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b80|REFUSE:POLICY|acf3a31aae52153a\n✗\non-chain memo = receipt memo\ncomposite:v1|buy|XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ|156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e|REFUSE:POLICY|acf3a31aae52153a\n✓\nverdict matches the receipt kind\nREFUSE:POLICY\n✗\nsnapshot hash is stored\n156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e\n✗\nstored raw pages re-derive the same hash (frozen engine)\n156885b561c4e748c16a6909b49f06471b2456941809becc3d5c4ac3e1b07b8e\n✓\ndecision16 recomputes from the stored decision inputs\nacf3a31aae52153a\n✓\nmemo signed by the fee payer = the receipt wallet\npayer CezmyVwn8j9R9RRxBD9uCsRcRwoU4WS5NXgtW9jcBosx · memo signers CezmyVwn8j9R9RRxBD9uCsRcRwoU4WS5NXgtW9jcBosx\n✓\nu, move, usual cost re-derive from the stored snapshot + frozen params\nu 33.35 (stored 33.35) · move 0.00 (0.00) · usual 16.76 (16.76)\n✓\nmove re-derives from the previous stored snapshot\n0.00 (stored 0.00)\n✓\nline L = u + move + usual + τ\n50.11 (stored 50.11)\n✓\npremium re-derives from the effective price and the stored reference\n33.17 bps (stored 33.17)\n✓\nverdict follows from premium vs line\nexpected REFUSE:POLICY, memo REFUSE:POLICY\n\nRe-checked live from Solana mainnet (transaction instructions, not logs) and the stored snapshots. Powered by CoinGecko API · Verify another →"
+   }
+  },
+  "tape": {
+   "captured_at": "2026-12-14T04:25:51.640Z",
+   "url": "https://composite.edycu.dev",
+   "frame_px": {
+    "width": 2560,
+    "height": 2880
+   },
+   "css_zoom": 2,
+   "duration_s": 16.585,
+   "page_text": {
+    "top-text": "THE TAPE · 2026-12-11 21:00 UTC → NOW (2026-12-12 07:11 UTC) · OUT-OF-SAMPLE\nWhat Solana buyers paid\nwhile NYSE was closed.\n\nEvery recorded out-of-sample buy of the four xStocks (USDC-paired, primary xStocks mint), printed against the fair price of its minute. A buy beyond the usual-cost line, in a minute when the reference held still, gets stamped WOULD REFUSE — these trades executed; Composite did not exist for them.\n\ntrades flagged beyond the tape line\n180\nof 3,325 lined quiet buys (5.4 %)\ndollars beyond the line\n$2.69\non $250,803 of quiet buys — small buyers, small gaps\ndollars paid above the fair price\n$192.25\ngross, quiet buys · median +4.48 bps\nNVDAx\nTSLAx\nMSTRx\nGOOGLx\nAround the latest flag\nNewest\n\nGOOGLx: 675 buys · 670 quiet · 128 flagged · $2.26 beyond the line · $75.21 above fair · median gross +5.47 bps · 180 lines around the latest flagged buy (00:14:52 UTC), time runs left → right\n\n23:49:37\nBUY 270.14\n+6.6 bps\n$182\n23:49:37\nBUY 270.13\n+6.2 bps\n$56\n23:49:40\nBUY 270.15\n+7.0 bps\n$35\n23:49:41\nBUY 270.16\n+7.2 bps\n$91\n23:49:48\nBUY 270.17\n+7.6 bps\n$27\n23:49:48\nBUY 270.16\n+7.5 bps\n$36\n23:49:48\nBUY 270.17\n+7.7 bps\n$36\n23:49:54\nBUY 270.18\n+8.2 bps\n$386\n23:49:54\nBUY 270.21\n+9.2 bps\n$136\n23:49:54\nBUY 270.23\n+10.0 bps\n$136\n23:49:54\nBUY 270.22\n+9.4 bps\n$136\n23:50:00\nBUY 270.22\n+9.1 bps\n$36\n23:50:00\nBUY 270.18\n+7.4 bps\n$56\nWOULD REFUSE · <$0.01 · +0.9 bps over\n23:50:00\nBUY 270.26\n+10.3 bps\n$35\n23:50:17\nBUY 270.08\n+3.7 bps\n$91\n23:50:17\nBUY 270.09\n+4.2 bps\n$182\n23:50:17\nBUY 270.11\n+4.9 bps\n$191\n23:50:45\nBUY 270.07\n+3.2 bps\n$91\n23:50:45\nBUY 270.08\n+3.7 bps\n$363\n23:50:50\nBUY 270.07\n+3.5 bps\n$136\n23:50:57\nBUY 270.05\n+2.7 bps\n$36\n23:50:58\nBUY 270.06\n+3.0 bps\n$192\n23:51:01\nBUY 270.06\n+3.1 bps\n$227\n23:51:01\nBUY 270.08\n+3.7 bps\n$90\n23:51:06\nBUY 270.09\n+4.2 bps\n$9\n23:51:06\nBUY 270.09\n+4.0 bps\n$91\n23:51:06\nBUY 270.10\n+4.6 bps\n$195\n23:51:14\nBUY 270.12\n+5.3 bps\n$186\n23:51:14\nBUY 270.14\n+6.1 bps\n$180\n23:51:14\nBUY 270.13\n+5.7 bps\n$18\n23:51:19\nBUY 270.17\n+7.1 bps\n$91\n23:51:19\nBUY 270.16\n+6.6 bps\n$182\n23:51:29\nBUY 270.17\n+6.9 bps\n$180\n23:51:29\nBUY 270.19\n+7.7 bps\n$227\n23:51:35\nBUY 270.21\n+8.6 bps\n$181\n23:51:35\nBUY 270.19\n+7.9 bps\n$182\n23:51:35\nBUY 270.28\n+11.1 bps\n$907\n23:51:40\nBUY 270.21\n+8.7 bps\n$91\n23:51:40\nBUY 270.20\n+8.3 bps\n$91\n23:51:42\nBUY 270.25\n+10.1 bps\n$546\nWOULD REFUSE · <$0.01 · +0.7 bps over\n23:51:45\nBUY 270.26\n+10.4 bps\n$91\n23:51:45\nBUY 270.24\n+9.5 bps\n$181\n23:51:46\nBUY 270.24\n+9.5 bps\n$54\nWOULD REFUSE\n23:51:51\nBUY 270.23\n+9.2 bps\n$36\nWOULD REFUSE\n23:51:56\nBUY 270.24\n+9.8 bps\n$2\n23:51:56\nBUY 270.24\n+9.5 bps\n$136\nWOULD REFUSE · $0.02 · +0.5 bps over\n23:51:56\nBUY 270.25\n+10.2 bps\n$363\n23:52:04\nBUY 270.24\n+11.2 bps\n$182\n23:52:04\nBUY 270.23\n+10.7 bps\n$91\n23:52:08\nBUY 270.23\n+10.8 bps\n$184\n23:52:08\nBUY 270.23\n+10.7 bps\n$181\n23:52:09\nBUY 270.23\n+10.7 bps\n$181\n23:52:14\nBUY 270.21\n+10.2 bps\n$54\n23:52:14\nBUY 270.23\n+10.6 bps\n$185\n23:52:16\nBUY 270.22\n+10.4 bps\n$182\n23:52:19\nBUY 270.21\n+10.0 bps\n$182\n23:52:19\nBUY 270.22\n+10.3 bps\n$9\n23:52:19\nBUY 270.22\n+10.5 "
+   }
+  }
+ },
+ "solscan_t1": {
+  "url": "https://solscan.io/tx/9skkRGFE8C7ERSMDwg8SGmUZpR1UX2AF3kg7RJAnGERBypkBhzJHqeaR5WyABhFof3BoC19D7TNDppC271PbWnL",
+  "captured_at": "2026-12-14T04:10:39.982Z",
+  "memo_instruction_data": "composite:v1|buy|Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh|ec8355a7fc5f3b6e312d95e911ad86841a84b43b56c18630573a57bc366dfb68|FILL|e3da65efbf2987d7",
+  "page_text_top": "$57.77 \n+0.17%\nAvg Fee: 0.00002039\nAnalytics\nDefi\nLeaderboard\nBlockchain\nResources\nAPI\nSign in\nTransaction Details\nJupiter: Swap\n/\nSolscan - Sponsored slots available. Book your slot here!\nBuy\nPrediction\nPlay\nGaming\nOverview\nBalance Changes\nRaw\nAPI\nSummary\nSwap\n5\n$5\nUSDC\nEPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\nfor\n0.039185516096763103\n$5.01\nNVDAx\nXsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh\non\nJupiter Aggregator v6\nJUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4\n(\n0.27%\n0%\n)\nAI Explanation\nSignature\n9skkRGFE8C7ERSMDwg8SGmUZpR1UX2AF3kg7RJAnGERBypkBhzJHqeaR5WyABhFof3BoC19D7TNDppC271PbWnL\nInspect Tx\nBlock & Timestamp\n480488046\n1 day 22 hours ago\n05:29:56 Dec 12, 2026 (UTC)\nResult\nSUCCESS\nFinalized (MAX Confirmations)\nSigner\nCezmyVwn8j9R9RRxBD9uCsRcRwoU4WS5NXgtW9jcBosx\nTransaction Actions\n3 Transfer(s)\nLegacy Mode\nSummary Mode\nKey Actions\nToken Account\nTx Maps\nSwap\n5\n$5\nUSDC\nEPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\nfor\n0.039185516096763103\n$5.01\nNVDAx\nXsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh\non\nJupiter Aggregator v6\nJUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4\n(\n0.27%\n0%\n)\nSwap\n5\n$5\nUSDC\nEPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\nfor\n0.039185516096763103\n$5.01\nNVDAx\nXsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh\non\nWhirlpools Program\nwhirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc\nSponsored\nFee\n0.000005 SOL\n($0.0002888)\nTransaction cost\n153,088\nCompute Units Consumed / Limit\n145,641\n/ 182,748\n(79.69%)\nTransaction Version\n0\nLookup Table Account(s)\n5sVmsySHBnQjC761vD9iaoxMTj1R3HrF"
+ },
+ "offline_run": {
+  "_what": "Real run of the offline verifier under a network-deny sandbox, as in build/docs/BENCH.md; t = seconds since the command started.",
+  "cwd": "build/",
+  "started_at": "2026-12-14T04:17:51.559Z",
+  "profile": "(version 1)(allow default)(deny network-outbound (remote ip))(deny network-outbound (remote tcp))(deny network-outbound (remote udp))",
+  "steps": [
+   {
+    "shown": "sandbox-exec -p \"$P\" node -e \"fetch('https://api.mainnet-beta.solana.com')…\"",
+    "exit": 0,
+    "duration_s": 1.308,
+    "lines": [
+     {
+      "t": 1.303,
+      "text": "fetch failed: EPERM"
+     }
+    ]
+   },
+   {
+    "shown": "sandbox-exec -p \"$P\" npx tsx scripts/verify_fixtures.ts",
+    "exit": 0,
+    "duration_s": 3.093,
+    "lines": [
+     {
+      "t": 2.965,
+      "text": "snapshots: 16 stored hashes re-derived from raw pages with engine-v1.0 (running engine-v1.0): 16 match, 0 mismatch"
+     },
+     {
+      "t": 2.966,
+      "text": "T1 FILL nvidia $5 9skkRGFE8C7E…: PASS (17/17)"
+     },
+     {
+      "t": 2.996,
+      "text": "T2 REFUSE:POLICY microstrategy $50 4GduwxDKYzH1…: PASS (13/13)"
+     },
+     {
+      "t": 2.996,
+      "text": "verify_fixtures: ALL PASS · 326 ms · no network, no database · Powered by CoinGecko API"
+     }
+    ]
+   }
+  ]
+ },
+ "tape_window_note": "The Tape figures in the video (180 / $2.69 / $192.25; refused 90 of 1417, lower in 76 of 87) are the first-night snapshot shown by /tape at capture time: 2026-12-11 21:00 UTC -> 2026-12-12 07:11 UTC (docs/TAPE.md).",
+ "derived_numbers": [
+  {
+   "shown": "76 of 87",
+   "scene": "tape",
+   "how": "docs/tape-report.json outcome[\"5000\"].wait[\"5m\"]: n = 87, waiting_lost = 11, so 87 - 11 = 76 refusals at $5,000 saw a premium no higher five minutes later (waiting_lost counts gain < 0 only, so a tie counts as lower); /tape computes the same (apps/web/components/Tape.tsx, w.n - w.waiting_lost)."
+  },
+  {
+   "shown": "L 63.01 bps = u 9.52 + move 0.00 + usual +53.49 + tau 0.00",
+   "scene": "line",
+   "how": "fixtures/hero-refusal.json result: u_bps, move_bps, structural_bps, tau_bps, L_bps."
+  },
+  {
+   "shown": "+11.19 bps = $5.56; $36.82 above fair",
+   "scene": "line",
+   "how": "packages/guard/src/verdict.ts: usd = (bps / 1e4) * usd_in / (1 + premium / 1e4), i.e. dollars on the fair value of what the $5,000 buys (premium 74.20 bps), so 11.19 bps is $5.56, not 11.19 bps of $5,000."
+  },
+  {
+   "shown": "$192.25 above fair, gross",
+   "scene": "tape",
+   "how": "docs/tape-report.json usd_above_fair 192.25; net of buys below fair usd_net_vs_fair 166.14 (docs/TAPE.md line 11)."
+  },
+  {
+   "shown": "180 trades past the tape line",
+   "scene": "tape",
+   "how": "docs/TAPE.md: 180 of 3325 lined quiet buys (5.4 %), $2.69 beyond the tape line in total; the tape line, not the routed-quote line."
+  }
+ ],
+ "notes": [
+  "Cold open: 05:06 UTC is the hero minute picked by the docs/TAPE.md replay rule - the widest $5,000 gap of 123 judged MSTRx minutes (fixtures/hero-refusal.json _why_this_minute); the median candidate minute was a FILL at -30.08 bps. The on-screen tag says so.",
+  "Strict scene: two live quotes of the same route, 10 s apart. Usual line: +147.61 bps, FILL ARMED (inside the line by 19.6 bps). Choosing Strict re-quotes; the new quote, +136.73 bps, is refused with a gap of +116.69 bps = $287.69 (see captures strict and slip-strict).",
+  "Offline run: 326 ms is what this run printed; run time depends on machine load (docs/BENCH.md records 1.1 s under heavy load and 5.1 s).",
+  "Problem diagram: NYSE regular session 14:30-21:00 UTC on weekdays (December, EST). Outside it the consolidated quote is thin (extended hours) or absent (overnight, weekends) - hence \"NBBO thin or gone\"."
+ ]
+}
