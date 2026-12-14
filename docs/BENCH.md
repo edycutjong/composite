@@ -23,4 +23,20 @@ These include network round trips from this machine to Vercel (sin1) and, for th
 a database read; the replay row has no quote fetch. The numbers describe one machine on one evening, not a service level.
 Snapshot build cost per minute in production = the CPU row (the collector derives all four stocks once a minute).
 
+## Offline verifier with the network denied
+
+Run on macOS under `sandbox-exec` with outbound network denied; the same profile makes a `fetch` to Solana RPC fail with `EPERM` (shown first as proof):
+
+```bash
+P='(version 1)(allow default)(deny network-outbound (remote ip))(deny network-outbound (remote tcp))(deny network-outbound (remote udp))'
+sandbox-exec -p "$P" node -e "fetch('https://api.mainnet-beta.solana.com').then(()=>console.log('REACHED')).catch(e=>console.log('fetch failed:',e.cause?.code||e.message))"   # fetch failed: EPERM
+sandbox-exec -p "$P" npx tsx scripts/verify_fixtures.ts
+# snapshots: 16 stored hashes re-derived from raw pages with engine-v1.0: 16 match, 0 mismatch
+# T1 FILL nvidia $5 9skkRGFE8C7E…: PASS (17/17)
+# T2 REFUSE:POLICY microstrategy $50 4GduwxDKYzH1…: PASS (13/13)
+# verify_fixtures: ALL PASS · 1125 ms · no network, no database
+```
+
+Measured 2026-12-14 on the same machine (under heavy load from other jobs; the 1.1 s is the verifier's own timer).
+
 Powered by CoinGecko API.
