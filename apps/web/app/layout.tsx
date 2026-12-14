@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Link from 'next/link';
 import { Archivo_Black, IBM_Plex_Mono, Source_Serif_4 } from 'next/font/google';
 import { Masthead } from '@/components/Masthead';
 import { Providers } from '@/components/Providers';
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
           <footer className="foot">
             <span>Composite · fair-price guard for tokenized stocks on Solana · MIT</span>
+            <span><Link href="/pitch">Pitch deck</Link> · <Link href="/judge">Judge’s guide</Link></span>
             <span>Market data: <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">Powered by CoinGecko API</a> · routes: Jupiter · settlement: Solana mainnet</span>
           </footer>
         </Providers>

@@ -8,6 +8,8 @@
 
   [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-0f766e?style=for-the-badge)](https://composite.edycu.dev)
   [![Verify a mainnet receipt](https://img.shields.io/badge/⛓️_Verify-Mainnet_receipt-14532d?style=for-the-badge)](https://composite.edycu.dev/verify)
+  [![Pitch deck](https://img.shields.io/badge/🎞️_Pitch-12_slides-1b1a17?style=for-the-badge)](https://composite.edycu.dev/pitch)
+  [![Judge's guide](https://img.shields.io/badge/🧭_Judge%27s_guide-60--second_path-8e1b1b?style=for-the-badge)](https://composite.edycu.dev/judge)
   [![Built for Long Tail](https://img.shields.io/badge/Superteam_Earn-Long_Tail_×_CoinGecko-7c2d12?style=for-the-badge)](https://superteam.fun/earn/hackathon/long-tail/)
 
   <br/>
@@ -158,7 +160,7 @@ All figures are printed by a script in this repository; the script is named besi
 
 | What | Result | Source |
 |---|---|---|
-| Unit and property tests | 147 vitest tests, all passing | `pnpm test` |
+| Unit and property tests | 155 vitest tests, all passing | `pnpm test` |
 | Day-0 kill test (NYSE closed, 21:00:49 UTC Fri) | decided test 10/10 stocks, binding gate 10/10, swap + memo fits in 860 of 1,232 bytes | [`docs/KILL-TEST-RESULT.md`](docs/KILL-TEST-RESULT.md) |
 | Calibration window | 240/240 minutes (Sat 01:00–05:00 UTC), parameters frozen at `params-v1.0-202612120503` before any result was reported | [`docs/CALIBRATION.md`](docs/CALIBRATION.md) |
 | Offline verifier, network denied | 16/16 snapshot hashes re-derived; T1 17/17, T2 13/13 | `pnpm tsx scripts/verify_fixtures.ts` |

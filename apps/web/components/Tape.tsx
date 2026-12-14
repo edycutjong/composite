@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CG_ATTR, STOCKS, stockById } from '@/lib/stocks';
 import { fx, hhmmss, sg, usd, usd0, utc } from './format';
+import { TapeLines } from './TapeStrip';
 
 const REPO = 'https://github.com/edycutjong/composite/blob/main';
 const REGIMES = ['after-hours', 'weekend-dark', 'pre-open'];
@@ -70,23 +71,7 @@ export function Tape({ summary = null }: { summary?: React.ReactNode }) {
 
           <div className="strip-wrap">
             <div className="strip" ref={strip} tabIndex={0} aria-label={`${st.ticker} tape strip, scroll horizontally`}>
-              <div className="strip-inner">
-                {d.lines.map((l: any, i: number) => {
-                  // a full stamp runs ~2 columns wide: when one of the next two buys is also flagged, stamp the short form so
-                  // stamps never overprint each other (the details stay in the tooltip)
-                  const detail = l.beyond ? `${l.beyond_usd >= 0.01 ? usd(l.beyond_usd) : '<$0.01'}${l.L != null ? ` · ${sg(l.dev_bps - l.L, 1)} bps over` : ''}` : '';
-                  const crowded = l.beyond && (d.lines[i + 1]?.beyond || d.lines[i + 2]?.beyond);
-                  return (
-                  <div key={l.tx} className={`tl ${l.beyond ? 'beyond' : ''} ${l.status === 'moving' ? 'moving' : ''} ${d.anchor === l.ts ? 'anchor' : ''}`} style={{ animationDelay: `${Math.min(i, 60) * 6}ms` }} title={`${l.ts} · $${fx(l.usd)} · ${l.status}${l.beyond ? ` · would refuse: ${detail}` : ''}${l.page_full ? ' · near a feed gap' : ''}`}>
-                    {l.beyond && <span className="wr">{crowded ? 'WOULD REFUSE' : `WOULD REFUSE · ${detail}`}</span>}
-                    <span className="t">{hhmmss(l.ts)}</span>
-                    <span className="p">BUY {fx(l.price, 2)}</span>
-                    <span className={`d ${l.dev_bps > 0 ? 'pos' : ''}`}>{sg(l.dev_bps, 1)} bps</span>
-                    <span className="t">{usd0(l.usd)}{l.status === 'moving' ? ' · moving' : ''}</span>
-                  </div>
-                  );
-                })}
-              </div>
+              <TapeLines lines={d.lines} anchor={d.anchor} />
             </div>
           </div>
           {cov && <p className="cap">Coverage: the feed recorded {usd0(cov.tape_24h_volume_usd)} of {st.ticker} volume over the {fx(cov.recorded_hours, 1)} h recorded in the last 24 h, against CoinGecko’s 24 h volume of the mint’s Solana tickers {usd0(cov.cg_24h_volume_usd)}; {persona?.all?.distinct_wallets.toLocaleString('en-US')} distinct buying wallets across the four stocks. {b.counts.coverage_gaps} feed holes ({fx(b.counts.gap_minutes, 1)} min) make counts near them lower bounds. Quiet rule: a buy is judged only if the reference moved less than its own uncertainty between the two snapshots around it. <a href={`${REPO}/docs/TAPE.md`} target="_blank" rel="noreferrer">Method →</a> · <a href={CG_ATTR} target="_blank" rel="noreferrer">Powered by CoinGecko API</a></p>}
